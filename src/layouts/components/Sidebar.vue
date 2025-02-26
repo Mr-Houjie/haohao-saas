@@ -54,10 +54,10 @@
           </div>
         </template>
         <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200">
-          <div class="w-[50px] h-[50px] rounded-full bg-gray-300"></div>
-          <div class="ml-[20px] font-bold">
-            <div class="text-[16px]">房好好</div>
-            <div>...</div>
+          <div class="w-[50px] h-[50px] rounded-full bg-gray-300 shrink-0"></div>
+          <div class="ml-[12px] overflow-hidden">
+            <div class="text-[16px] font-bold">房好好</div>
+            <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">心选好房房产中介公司</div>
           </div>
         </div>
       </a-popover>
