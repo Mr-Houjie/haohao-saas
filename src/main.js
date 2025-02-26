@@ -3,15 +3,20 @@ import './assets/main.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
-import 'ant-design-vue/dist/reset.css'
 
 import App from './App.vue'
 import router from './router'
+import setLayouts from './layouts'
+import IconBase from './components/IconBase.vue'
 
 const app = createApp(App)
+
+setLayouts(app)
 
 app.use(createPinia())
 app.use(router)
 app.use(Antd)
+
+app.component('IconBase', IconBase)
 
 app.mount('#app')

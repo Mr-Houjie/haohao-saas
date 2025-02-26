@@ -1,5 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import Home from '@/views/Home.vue'
+import Houses from '@/views/Houses.vue'
+import Clients from '@/views/Clients.vue'
+import Settings from '@/views/Settings.vue'
+import Notifications from '@/views/Notifications.vue'
+import Accounts from '@/views/Accounts.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -7,16 +12,60 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: HomeView,
+      component: Home,
+      meta: {
+        layout: 'app',
+      },
     },
     {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      path: '/houses',
+      name: 'houses',
+      component: Houses,
+      meta: {
+        layout: 'app',
+      },
     },
+    {
+      path: '/clients',
+      name: 'clients',
+      component: Clients,
+      meta: {
+        layout: 'app',
+      },
+    },
+    {
+      path: '/settings',
+      name: 'setttings',
+      component: Settings,
+      meta: {
+        layout: 'app',
+      },
+    },
+    {
+      path: '/notifications',
+      name: 'notifications',
+      component: Notifications,
+      meta: {
+        layout: 'app',
+      },
+    },
+    {
+      path: '/accounts',
+      name: 'accounts',
+      component: Accounts,
+      meta: {
+        layout: 'app',
+      },
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/Login.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)',
+      redirect: '/',
+    }
   ],
 })
 
