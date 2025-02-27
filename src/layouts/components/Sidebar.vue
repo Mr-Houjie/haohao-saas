@@ -35,7 +35,7 @@
       <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">快捷操作</div>
       <div class="flex flex-col gap-y-4 font-bold text-gray-600">
         <a class="group rounded-full cursor-pointer hover:bg-white hover:text-black hover:inset-ring-2"
-          v-for="(item, index) in shortcutsMenus" :key="index">
+          v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
           <div class="flex items-center py-[8px] px-[16px]">
             <div
               class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow group-hover:shadow-none">
@@ -46,7 +46,7 @@
         </a>
       </div>
     </div>
-    <div class="leading-none px-[18px] py-[10px]">
+    <div class="leading-none px-[16px] py-[10px]">
       <a-popover trigger="click">
         <template #content>
           <div class="w-[170px]">
@@ -54,7 +54,7 @@
           </div>
         </template>
         <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200">
-          <div class="w-[50px] h-[50px] rounded-full bg-gray-300 shrink-0"></div>
+          <div class="w-[48px] h-[48px] rounded-full bg-gray-300 shrink-0"></div>
           <div class="ml-[12px] overflow-hidden">
             <div class="text-[16px] font-bold">房好好</div>
             <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">心选好房房产中介公司</div>
@@ -66,6 +66,18 @@
 </template>
 
 <script setup>
+import { useHouseFormStore, useClientFormStore } from '@/stores/form';
+const houseFormStore = useHouseFormStore()
+const clientFormStore = useClientFormStore()
+
+const shortcutsMenuClicked = (item) => {
+  if (item.id === 'newHouse') {
+    houseFormStore.show()
+  } else if (item.id === 'newClient') {
+    clientFormStore.show()
+  }
+}
+
 const mainMenus = [
   {
     name: '首页',
@@ -103,11 +115,13 @@ const accountMenus = [
 
 const shortcutsMenus = [
   {
+    id: 'newHouse',
     name: '新增房源',
     path: '/',
     icon: 'userAdd'
   },
   {
+    id: 'newClient',
     name: '新增客源',
     path: '/',
     icon: 'houseAdd'

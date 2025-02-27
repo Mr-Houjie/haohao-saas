@@ -4,13 +4,13 @@
 <template>
   <section class="pr-[20px]">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] backdrop-blur-lg bg-[#fafafa/90] z-10 leading-none">
-      <div class="text-[20px] font-bold flex items-center">
+      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] backdrop-blur-lg bg-[#fafafa/90] z-10 leading-none min-h-[30px]">
+      <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>客源中心</span>
       </div>
       <div>
         <div
-          class="border rounded px-[12px] py-[8px] font-medium cursor-pointer text-white bg-blue-500/95 text-[14px]">
+          class="rounded px-[12px] py-[8px] font-medium cursor-pointer text-white bg-blue-500/95 text-[14px]" @click="formStore.show">
           +添加客源</div>
       </div>
     </nav>
@@ -52,6 +52,9 @@
 
 <script setup>
 import { reactive } from 'vue';
+import { useClientFormStore } from '@/stores/form';
+const formStore = useClientFormStore()
+
 const sharedOnCell = (_, index) => {
   if (index === 4) {
     return {

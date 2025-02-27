@@ -5,8 +5,12 @@
 			<RouterView />
 		</main>
 	</div>
+	<HouseForm />
+	<ClientForm />
 </template>
 
 <script setup>
-import Sidebar from './components/Sidebar.vue'
+import Sidebar from './components/Sidebar.vue';
+import HouseForm from '@/components/HouseForm.vue';
+import ClientForm from '@/components/ClientForm.vue';
 </script>
