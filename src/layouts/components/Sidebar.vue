@@ -11,7 +11,7 @@
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in mainMenus" :key="index">
           <div class="flex items-center rounded py-[8px] px-[16px]"
             :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
-            <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow"
+            <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6"
               :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
@@ -24,7 +24,7 @@
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
           <div class="flex items-center py-[8px] px-[16px]"
             :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
-            <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow"
+            <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6"
               :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
@@ -41,7 +41,7 @@
           v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
           <div class="flex items-center py-[8px] px-[16px]">
             <div
-              class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow group-hover:shadow-none">
+              class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6 group-hover:shadow-none">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
             <div class="ml-[20px] leading-none">{{ item.name }}</div>
