@@ -1,18 +1,18 @@
 <template>
   <aside class="relative w-[230px] flex flex-col justify-between">
-    <div class="flex-1 px-[20px] py-[12px] overflow-auto">
-      <h1 class="flex items-center text-xl pt-[8px] pl-[0px] text-gray-900 mb-0">
+    <div class="flex-1 px-[20px] py-[10px] overflow-auto">
+      <h1 class="flex items-center text-[22px] pt-[8px] text-black mb-0 pb-[16px] border-b border-gray-100">
         <img class="block w-[36px] h-[36px] mr-[12px]" src="https://admin.amillion.cn/logo.svg" />
-        <div class="leading-none">
-          <div>好好选房</div>
+        <div class="leading-none pt-[2px]">
+          <img class="block h-[32px] mr-[12px]" src="../../assets/images/logo-text.png" />
         </div>
       </h1>
-      <div class="flex w-full flex-col gap-y-2 mt-[24px] font-bold text-gray-600">
-        <router-link :to="item.path" v-slot="{ isActive }" class="rounded" v-for="(item, index) in mainMenus"
-          :key="index">
-          <div class="flex items-center py-[8px] px-[16px]">
+      <div class="flex w-full flex-col gap-y-[8px] mt-[16px] font-bold text-gray-600">
+        <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in mainMenus" :key="index">
+          <div class="flex items-center rounded py-[8px] px-[16px]"
+            :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
             <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow"
-              :class="{ '!bg-blue-500 text-white shadow-none': isActive }">
+              :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
             <div class="ml-[20px] leading-none">{{ item.name }}</div>
@@ -20,20 +20,23 @@
         </router-link>
       </div>
       <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">账户</div>
-      <div class="flex flex-col gap-y-4 font-bold text-gray-600">
-        <router-link :to="item.path" v-slot="{ isActive }" class="rounded" v-for="(item, index) in accountMenus"
-          :key="index">
-          <div class="flex items-center py-[8px] px-[16px]">
+      <div class="flex flex-col gap-y-[8px] font-bold text-gray-600">
+        <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
+          <div class="flex items-center py-[8px] px-[16px]"
+            :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
             <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow"
-              :class="{ '!bg-blue-500 text-white shadow-none': isActive }">
+              :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
-            <div class="ml-[20px] leading-none">{{ item.name }}</div>
+            <div class="relative ml-[20px] leading-none">
+              <span>{{ item.name }}</span>
+              <span class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]" v-if="item.path === '/notifications'">10</span>
+            </div>
           </div>
         </router-link>
       </div>
       <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">快捷操作</div>
-      <div class="flex flex-col gap-y-4 font-bold text-gray-600">
+      <div class="flex flex-col gap-y-[8px] font-bold text-gray-600">
         <a class="group rounded-full cursor-pointer hover:bg-white hover:text-black hover:inset-ring-2"
           v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
           <div class="flex items-center py-[8px] px-[16px]">
@@ -50,14 +53,19 @@
       <a-popover trigger="click">
         <template #content>
           <div class="w-[170px]">
-            <div class="text-center py-[2px] color-black font-bold cursor-pointer hover:text-blue-500" @click="hide">退出登录</div>
+            <div class="flex justify-center py-[2px] color-black font-bold cursor-pointer hover:text-(--color-primary)"
+              @click="logout">
+              <IconBase width="20" height="20" name="logout" />
+              <span class="ml-[8px]">退出登录</span>
+            </div>
           </div>
         </template>
         <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200">
           <div class="w-[48px] h-[48px] rounded-full bg-gray-300 shrink-0"></div>
           <div class="ml-[12px] overflow-hidden">
             <div class="text-[16px] font-bold">房好好</div>
-            <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">心选好房房产中介公司</div>
+            <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">心选好房房产中介公司
+            </div>
           </div>
         </div>
       </a-popover>
@@ -102,7 +110,7 @@ const accountMenus = [
     icon: 'userGroup'
   },
   {
-    name: '消息提醒',
+    name: '消息通知',
     path: '/notifications',
     icon: 'notification'
   },
@@ -115,28 +123,20 @@ const accountMenus = [
 
 const shortcutsMenus = [
   {
-    id: 'newHouse',
-    name: '新增房源',
+    id: 'newClient',
+    name: '新增客源',
     path: '/',
     icon: 'userAdd'
   },
   {
-    id: 'newClient',
-    name: '新增客源',
+    id: 'newHouse',
+    name: '新增房源',
     path: '/',
     icon: 'houseAdd'
   },
 ]
+
+const logout = () => {
+  location.replace('/login')
+}
 </script>
-
-<style scoped>
-.router-link-active {
-  color: #141414;
-  background-color: #fff;
-  box-shadow: 0 20px 27px rgba(0, 0, 0, .05);
-}
-
-.activeIcons {
-  background-color: blue;
-}
-</style>

@@ -3,9 +3,10 @@
       :title="!store.payload.id ? '添加客源' : '编辑客源'"
       :width="720"
       :open="store.isOpen"
-      :body-style="{ paddingBottom: '80px' }"
       :footer-style="{ textAlign: 'right' }"
       @close="store.close"
+      :closable="false"
+      :header-style="{ border: 'none' }"
     >
       <a-form :model="form" :rules="rules" layout="vertical">
         <a-row :gutter="16">
@@ -76,9 +77,11 @@
         </a-row>
       </a-form>
       <template #extra>
-        <a-space>
-          <a class="rounded-full !text-white !bg-black px-[32px] py-[8px] text-[15px] font-bold shadow hover:opacity-90" @click="store.close">保存</a>
-        </a-space>
+        <div
+          class="flex items-center gap-[6px] leading-none rounded-full px-[32px] py-[8px] font-bold cursor-pointer shadow outline-black text-white bg-black text-[15px] transition-transform hover:scale-105"
+          @click="store.close">
+          <span>保存</span>
+        </div>
       </template>
     </a-drawer>
   </template>

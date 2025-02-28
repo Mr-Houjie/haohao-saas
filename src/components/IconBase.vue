@@ -2,7 +2,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" :width="width" :height="height" viewBox="0 0 24 24" fill="none"
         :aria-labelledby="name" role="presentation">
         <g :fill="color">
-            <component :is="Icons[componentName]" />
+            <component :is="AllIcons[componentName]" />
         </g>
     </svg>
 </template>
@@ -10,9 +10,6 @@
 <script setup>
 import { computed } from 'vue'
 import AllIcons from './icons'
-const Icons = {
-    ...AllIcons
-}
 const props = defineProps({
     name: {
         type: String,

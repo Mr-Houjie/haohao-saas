@@ -4,14 +4,17 @@
 <template>
   <section class="pr-[20px]">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] backdrop-blur-lg bg-[#fafafa/90] z-10 leading-none min-h-[30px]">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>消息中心</span>
       </div>
       <div>
         <div
-          class="border rounded-full px-[12px] py-[8px] font-medium bg-gray-50 cursor-pointer text-[12px] hover:bg-black hover:text-white">
-          全部标记为已读</div>
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
+          @click="formStore.show">
+          <IconBase width="18" height="18" name="check" />
+          <span>标记为已读</span>
+        </div>
       </div>
     </nav>
     <div class="bg-white rounded p-[20px]">

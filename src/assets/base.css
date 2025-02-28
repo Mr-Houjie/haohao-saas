@@ -2,8 +2,9 @@
   box-sizing: border-box;
 }
 :root {
-  --color-background: #fafafa;
+  --color-primary: #2b7fff;
   --color-text: #2c3e50;
+  --color-bg: #fafafa;
 }
 p, h1, h2, h3, h4, h5 {
   margin-bottom: 0;
@@ -12,7 +13,7 @@ p, h1, h2, h3, h4, h5 {
 body {
   min-height: 100vh;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-bg);
   transition:
     color 0.5s,
     background-color 0.5s;

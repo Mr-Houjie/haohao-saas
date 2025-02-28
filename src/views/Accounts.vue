@@ -4,14 +4,16 @@
 <template>
   <section class="pr-[20px]">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] backdrop-blur-lg bg-[#fafafa/90] z-10 leading-none min-h-[30px]">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>账号中心</span>
       </div>
       <div>
         <div
-          class="rounded px-[12px] py-[8px] font-medium cursor-pointer text-white bg-blue-500/95 text-[14px]">
-          +添加账号</div>
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105">
+          <IconBase width="18" height="18" name="plus" />
+          <span>添加账号</span>
+        </div>
       </div>
     </nav>
     <div class="bg-white rounded p-[20px]">
