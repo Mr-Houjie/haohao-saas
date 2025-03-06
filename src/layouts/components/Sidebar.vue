@@ -74,6 +74,7 @@
 </template>
 
 <script setup>
+import { accountApi } from '@/services'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
 const houseFormStore = useHouseFormStore()
 const clientFormStore = useClientFormStore()
@@ -105,7 +106,7 @@ const mainMenus = [
 ]
 const accountMenus = [
   {
-    name: '账号中心',
+    name: '成员管理',
     path: '/accounts',
     icon: 'userGroup'
   },
@@ -137,6 +138,7 @@ const shortcutsMenus = [
 ]
 
 const logout = () => {
+  accountApi.logout()
   location.replace('/login')
 }
 </script>
