@@ -2,7 +2,7 @@ import { message } from 'ant-design-vue';
 import axios from 'axios';
 
 const service = axios.create({
-    baseURL: 'http://192.168.110.57:8000/api',
+    baseURL: 'http://192.168.110.30:8000/api',
     timeout: 10000,
 });
 

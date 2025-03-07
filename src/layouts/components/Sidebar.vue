@@ -106,20 +106,20 @@ const mainMenus = [
 ]
 const accountMenus = [
   {
-    name: '成员管理',
-    path: '/accounts',
-    icon: 'userGroup'
-  },
-  {
     name: '消息通知',
     path: '/notifications',
     icon: 'notification'
   },
   {
-    name: '设置',
+    name: '个人设置',
     path: '/settings',
     icon: 'setting'
-  }
+  },
+  {
+    name: '账号中心',
+    path: '/accounts',
+    icon: 'userGroup'
+  },
 ]
 
 const shortcutsMenus = [
