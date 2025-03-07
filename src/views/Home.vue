@@ -1,5 +1,3 @@
-<script setup></script>
-
 <template>
   <section class="pr-[20px] leading-none h-[2000px]">
     <nav
@@ -323,3 +321,14 @@
     </div>
   </section>
 </template>
+
+<script setup>
+import { onMounted } from 'vue'
+import { clientsApi, accountApi } from '@/services'
+
+onMounted(async () => {
+
+  const userInfo = await accountApi.get()
+  console.log(userInfo)
+})
+</script>
