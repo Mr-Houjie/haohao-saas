@@ -1,5 +1,5 @@
 <template>
-  <section class="pr-[20px] leading-none h-[2000px]">
+  <section class="pr-[20px] leading-none">
     <nav
       class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
@@ -233,13 +233,8 @@
 
 <script setup>
 import { onMounted } from 'vue'
-import { clientsApi, accountApi } from '@/services'
 
 onMounted(async () => {
-  const res = await clientsApi.list()
-  console.log(res)
 
-  const userInfo = await accountApi.get()
-  console.log(userInfo)
 })
 </script>

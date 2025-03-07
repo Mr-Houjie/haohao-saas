@@ -15,11 +15,14 @@ export const accountApi = {
         localStorage.removeItem('refreshToken');
     },
     list: async (payload) => {
-        return await request.get('/accounts/', payload).catch(() => {});
+        return await request.get('/accounts/', { params: payload }).catch(() => {});
     },
     get: async (id = 'me') => {
         return await request.get(`/accounts/${id}/`).catch(() => {});
     },
+    manage: async (id, payload) => {
+        return await request.patch(`/accounts/manage/${id}/`, payload).catch(() => {});
+    }
 }
 
 export const clientsApi = {

@@ -60,11 +60,14 @@
             </div>
           </div>
         </template>
-        <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200">
-          <div class="w-[48px] h-[48px] rounded-full bg-gray-300 shrink-0"></div>
+        <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200" v-if="userStore.user">
+          <div class="w-[48px] h-[48px] rounded-full bg-gray-300 shrink-0">
+            <img class="w-full h-full object-cover rounded-full" :src="userStore.user.avatar" v-if="userStore.user.avatar" />
+          </div>
           <div class="ml-[12px] overflow-hidden">
-            <div class="text-[16px] font-bold">房好好</div>
-            <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">心选好房房产中介公司
+            <div class="text-[16px] font-bold">{{  userStore.user.name  }}</div>
+            <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">
+              {{ userStore.user.org_info.name }}
             </div>
           </div>
         </div>
@@ -75,9 +78,12 @@
 
 <script setup>
 import { accountApi } from '@/services'
+import { useUserStore } from '@/stores/user'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
 const houseFormStore = useHouseFormStore()
 const clientFormStore = useClientFormStore()
+
+const userStore = useUserStore()
 
 const shortcutsMenuClicked = (item) => {
   if (item.id === 'newHouse') {
