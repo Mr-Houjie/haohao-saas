@@ -168,7 +168,8 @@ onMounted(() => {
               class="avatar-uploader"
               :show-upload-list="false"
               :action="accountApi.upload"
-  
+              :before-upload="beforeUpload"
+              @change="handleChange"
             >
               <img
                 v-if="formState.avatar"
