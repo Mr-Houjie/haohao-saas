@@ -19,7 +19,8 @@ export const useUserStore = defineStore('user', () => {
                 const { role } = response.data
                 user.value = {
                     ...response.data,
-                    isAdmin: role === 'super' || role === 'admin'
+                    isAdmin: role === 'super' || role === 'admin',
+                    token: localStorage.getItem('token')
                 }
                 return user.value
             }

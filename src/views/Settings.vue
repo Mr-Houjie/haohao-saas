@@ -1,19 +1,16 @@
 <script setup>
-import { useRouter, useRoute } from "vue-router";
+import { useRoute } from "vue-router";
 import { reactive, ref, onMounted } from "vue";
 import {
-  PlusOutlined,
-  LoadingOutlined,
   EditOutlined,
 } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
-import { accountApi } from "@/services";
-const router = useRouter();
+import Uploader from "@/components/Uploader.vue";
+
 const route = useRoute();
 const userStore = useUserStore();
 const isModalOpen = ref(false);
 const formState = reactive({});
-const loading = ref(false);
 const fileList = ref([]);
 const handleOk = () => {}; // 上传前的验证
 // const beforeUpload = (file) => {
@@ -49,7 +46,6 @@ onMounted(() => {
   for (const key in userStore.user) {
     formState[key] = userStore.user[key];
   }
-  console.log(formState);
 
   const show = JSON.parse(route.query.showModel);
   if (show) {
@@ -161,26 +157,14 @@ onMounted(() => {
             />
           </a-form-item>
           <a-form-item label="头像上传">
-            <a-upload
+            <Uploader
               v-model:file-list="fileList"
               name="file"
               list-type="picture-card"
-              class="avatar-uploader"
-              :show-upload-list="false"
-              :action="accountApi.upload"
-  
-            >
-              <img
-                v-if="formState.avatar"
-                :src="formState.avatar"
-                alt="avatar"
-              />
-              <div v-else>
-                <loading-outlined v-if="loading"></loading-outlined>
-                <plus-outlined v-else></plus-outlined>
-                <div class="ant-upload-text">选择照片</div>
-              </div>
-            </a-upload>
+              accept="image/*"
+              :max-count="1"
+              :show-upload-list="true"
+            ></Uploader>
           </a-form-item>
         </a-form>
       </div>
