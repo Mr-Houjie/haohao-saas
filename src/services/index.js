@@ -23,8 +23,15 @@ export const accountApi = {
     get: async (id = 'me') => {
         return await request.get(`/accounts/${id}/`).catch(() => {});
     },
+
+    signup: async (payload) => {
+        return await request.post('/signup/', payload).catch(() => {})
+    },
     manage: async (id, payload) => {
         return await request.patch(`/accounts/manage/${id}/`, payload).catch(() => {});
+    },
+    upload: async (payload) => {
+        return await request.post(`/upload/`, payload).catch(() => {});
     }
 }
 

@@ -1,18 +1,27 @@
 <template>
   <section class="pr-[20px] leading-none">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
+      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur"
+    >
       <div class="text-[20px] font-bold leading-[30px]">
         <span>数据看板</span>
       </div>
     </nav>
     <div class="flex gap-[24px]">
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95">
+      <div
+        class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100"
+      >
+        <div
+          class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95"
+        >
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="userAdd" />
           </div>
-          <div class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block">客源</div>
+          <div
+            class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block"
+          >
+            客源
+          </div>
         </div>
         <div class="flex flex-1">
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
@@ -37,12 +46,20 @@
           </div>
         </div>
       </div>
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95">
+      <div
+        class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100"
+      >
+        <div
+          class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95"
+        >
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="houseAdd" />
           </div>
-          <div class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block">房源</div>
+          <div
+            class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block"
+          >
+            房源
+          </div>
         </div>
         <div class="flex flex-1">
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
@@ -72,24 +89,33 @@
     <div class="mt-[18px] flex gap-[24px]">
       <div class="flex-1 bg-white rounded p-[24px] border-1 border-gray-100">
         <div>
-          <div class="text-[18px] font-medium text-(--color-text)">本周之星</div>
+          <div class="text-[18px] font-medium text-(--color-text)">
+            本周之星
+          </div>
           <div class="mt-[8px]">
             <ul role="list" class="divide-y divide-gray-100">
               <li class="py-3 sm:py-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-1.jpg" alt="Neil image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-1.jpg"
+                      alt="Neil image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
                       Neil Sims
                     </p>
-                    <p class="text-sm text-gray-500 truncate dark:text-gray-400">
+                    <p
+                      class="text-sm text-gray-500 truncate dark:text-gray-400"
+                    >
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $320
                   </div>
                 </div>
@@ -97,8 +123,11 @@
               <li class="py-3 sm:py-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-3.jpg"
+                      alt="Bonnie image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
@@ -108,7 +137,9 @@
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $3467
                   </div>
                 </div>
@@ -116,18 +147,25 @@
               <li class="py-3 sm:py-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="Michael image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-2.jpg"
+                      alt="Michael image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
                       Michael Gough
                     </p>
-                    <p class="text-sm text-gray-500 truncate dark:text-gray-400">
+                    <p
+                      class="text-sm text-gray-500 truncate dark:text-gray-400"
+                    >
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $67
                   </div>
                 </div>
@@ -135,18 +173,25 @@
               <li class="py-3 sm:py-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-4.jpg" alt="Lana image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-4.jpg"
+                      alt="Lana image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
                       Lana Byrd
                     </p>
-                    <p class="text-sm text-gray-500 truncate dark:text-gray-400">
+                    <p
+                      class="text-sm text-gray-500 truncate dark:text-gray-400"
+                    >
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $367
                   </div>
                 </div>
@@ -154,18 +199,25 @@
               <li class="py-3 sm:py-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-4.jpg" alt="Lana image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-4.jpg"
+                      alt="Lana image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
                       Lana Byrd
                     </p>
-                    <p class="text-sm text-gray-500 truncate dark:text-gray-400">
+                    <p
+                      class="text-sm text-gray-500 truncate dark:text-gray-400"
+                    >
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $367
                   </div>
                 </div>
@@ -173,18 +225,25 @@
               <li class="pt-3 pb-0 sm:pt-4">
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0">
-                    <img class="w-8 h-8 rounded-full"
-                      src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Thomas image">
+                    <img
+                      class="w-8 h-8 rounded-full"
+                      src="https://flowbite.com/docs/images/people/profile-picture-5.jpg"
+                      alt="Thomas image"
+                    />
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 truncate">
                       Thomes Lean
                     </p>
-                    <p class="text-sm text-gray-500 truncate dark:text-gray-400">
+                    <p
+                      class="text-sm text-gray-500 truncate dark:text-gray-400"
+                    >
                       email@windster.com
                     </p>
                   </div>
-                  <div class="inline-flex items-center text-base font-semibold text-gray-900">
+                  <div
+                    class="inline-flex items-center text-base font-semibold text-gray-900"
+                  >
                     $2367
                   </div>
                 </div>
@@ -193,36 +252,68 @@
           </div>
         </div>
       </div>
-      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+      <div
+        class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col"
+      >
         <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
           <defs>
-            <pattern id="pattern-e14a" x="0" y="0" width="10" height="10"
-              patternUnits="userSpaceOnUse">
+            <pattern
+              id="pattern-e14a"
+              x="0"
+              y="0"
+              width="10"
+              height="10"
+              patternUnits="userSpaceOnUse"
+            >
               <path d="M-3 13 15-5M-5 5l18-18M-1 21 17 3"></path>
             </pattern>
           </defs>
-          <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%">
-          </rect>
+          <rect
+            stroke="none"
+            fill="url(#pattern-e14a)"
+            width="100%"
+            height="100%"
+          ></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">今日待办</div>
-        <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
+        <div class="text-[18px] font-medium text-(--color-text) relative">
+          今日待办
+        </div>
+        <h1
+          class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative"
+        >
           <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>
           <div class="text-3xl">正在建设中...</div>
         </h1>
       </div>
-      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+      <div
+        class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col"
+      >
         <svg class="absolute inset-0 size-full" fill="none">
           <defs>
-            <pattern id="pattern-e14a" x="0" y="0" width="10" height="10"
-              patternUnits="userSpaceOnUse">
+            <pattern
+              id="pattern-e14a"
+              x="0"
+              y="0"
+              width="10"
+              height="10"
+              patternUnits="userSpaceOnUse"
+            >
               <path d="M-3 13 15-5M-5 5l18-18M-1 21 17 3"></path>
             </pattern>
           </defs>
-          <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%">
-          </rect>
+          <rect
+            stroke="none"
+            fill="url(#pattern-e14a)"
+            width="100%"
+            height="100%"
+          ></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">最新动态</div>
-        <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
+        <div class="text-[18px] font-medium text-(--color-text) relative">
+          最新动态
+        </div>
+        <h1
+          class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative"
+        >
           <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>
           <div class="text-3xl">正在建设中...</div>
         </h1>
