@@ -18,7 +18,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] h-[2000px]">
+    <div class="bg-white rounded p-[20px]">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
@@ -35,7 +35,7 @@
                 <p class="mt-1 truncate text-[13px] text-gray-500">[{{ rolesMap[item.role] }}] @{{ item.username }}</p>
               </div>
             </div>
-            <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end">
+            <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end" v-if="userStore.user && userStore.user.role !== 'user'">
               <a-popover title="更多操作" :open="activeMoreMenu === index" @openChange="onMoreMenuPopoverChange"
                 trigger="click">
                 <template #content>
@@ -59,8 +59,8 @@
                     </div>
                   </div>
                 </template>
-                <div class="cursor-default text-gray-300"
-                  :class="{ 'text-gray-600 !cursor-pointer hover:text-black': canChangeThisAccount(item.role), '!text-blue-600': activeMoreMenu === index }"
+                <div class="cursor-default text-gray-200"
+                  :class="{ 'text-gray-500 !cursor-pointer hover:text-black': canChangeThisAccount(item.role), 'text-black': activeMoreMenu === index }"
                   @click="showMoreMenu(index)">
                   <IconBase width="18" height="18" name="more" />
                 </div>
@@ -90,23 +90,26 @@
           <IconBase width="20" height="20" name="user" />
           <span class="ml-[8px]">账号登录信息</span>
         </div>
-        <div class="my-[36px]">
+        <div class="my-[24px] p-[20px] bg-gray-100 rounded">
           <div class="flex text-[15px]">
-            <div class="font-bold min-w-[60px]">组织ID</div>
-            <div class="text-gray-500">{{ createdUserInfo.org_id }}</div>
+            <div class="font-bold min-w-[60px]">企业码</div>
+            <div class="text-gray-600">{{ createdUserInfo.org_info.id }}</div>
           </div>
           <div class="flex mt-[12px] text-[15px]">
             <div class="font-bold min-w-[60px]">姓名</div>
-            <div class="text-gray-500">{{ createdUserInfo.name }}</div>
+            <div class="text-gray-600">{{ createdUserInfo.name }}</div>
           </div>
           <div class="flex mt-[12px] text-[15px]">
             <div class="font-bold min-w-[60px]">密码</div>
-            <div class="text-gray-500">{{ createdUserInfo.password }}</div>  
+            <div class="text-gray-600">{{ createdUserInfo.password }}</div>
           </div>
         </div>
-        <div class="text-gray-500 text-[12px] mt-[32px]">请将该信息复制发送给对方进行登录</div>
+        <div class="text-gray-500 text-[12px] mt-[24px]">请将该信息发送给对方进行登录</div>
         <div class="mt-[8px]">
-          <button class="w-full rounded-md cursor-pointer bg-blue-600 px-3 py-2 font-semibold !text-white shadow-xs hover:bg-blue-500">复制账户信息给对方</button>
+          <button
+            class="w-full rounded-md cursor-pointer bg-blue-600 px-3 py-2 font-semibold !text-white shadow-xs hover:bg-blue-500"
+            @click="copyUserInfo(createdUserInfo)"
+          >复制账户信息给对方</button>
         </div>
       </div>
     </a-modal>
@@ -132,12 +135,8 @@ const formState = reactive({
 })
 const activeMoreMenu = ref(null);
 const isModalOpen = ref(false);
-const isUserInfoModalOpen = ref(true)
-const createdUserInfo = ref({
-  org_id: 10000,
-  name: '小李子',
-  password: 'Aa123456',
-})
+const isUserInfoModalOpen = ref(false)
+const createdUserInfo = ref({})
 
 const rolesByCreate = [
   {
@@ -175,6 +174,7 @@ const onChangeRole = (index, role) => {
   closeMoreMenu()
   const payload = { role }
   if (role === 'super') {
+    payload.is_admin = true
     payload.is_superuser = true
   } else if (role === 'admin') {
     payload.is_admin = true
@@ -255,23 +255,23 @@ const handleCreateUser = async () => {
   if (res && res.code === 0) {
     message.success('创建成功')
     isModalOpen.value = false
+    createdUserInfo.value = res.data
+    isUserInfoModalOpen.value = true
     fetchList()
   }
 }
 
 const copyUserInfo = (info) => {
   const text = `账号登录信息：
-组织ID：${info.org_id}
+企业码：${info.org_info.id}
 姓名：${info.name}
-密码：${info.password}
-
-请使用以上信息登录系统。`;
+密码：${info.password}`;
 
   try {
     navigator.clipboard.writeText(text).then(() => {
       message.success('已复制到剪贴板');
     });
-  } catch (err) {
+  } catch {
     // 降级方案：为不支持 clipboard API 的浏览器提供兼容
     const textarea = document.createElement('textarea');
     textarea.value = text;

@@ -59,7 +59,7 @@
               layout="vertical"
             >
               <a-form-item
-                label="组织"
+                label="企业码"
                 name="orgid"
                 :rules="[{ required: true, message: '请输入你的组织!' }]"
               >
@@ -67,11 +67,11 @@
               </a-form-item>
 
               <a-form-item
-                label="用户名"
+                label="账号"
                 name="userid"
                 :rules="[{ required: true, message: '请输入用户名!' }]"
               >
-                <a-input v-model:value="formState.userid" />
+                <a-input v-model:value="formState.userid" placeholder="用户名/姓名/电话" />
               </a-form-item>
 
               <a-form-item
@@ -112,9 +112,10 @@
               :model="formState"
               autocomplete="off"
               layout="horizontal"
+              :label-col="{ style: { width: '80px' } }"
             >
               <a-form-item
-                label="组织名称"
+                label="企业名称"
                 name="orgname"
                 :rules="[{ required: true, message: '请输入你的组织名称!' }]"
               >
@@ -144,7 +145,7 @@
                 <a-input-password v-model:value="formState.password" />
               </a-form-item>
               <a-form-item
-                label="请确认密码"
+                label="确认密码"
                 name="confirm_password"
                 :rules="[
                   { required: true, message: '' },
@@ -177,7 +178,6 @@ import { useRouter } from "vue-router";
 import { reactive, ref, onMounted } from "vue";
 import { accountApi } from "@/services";
 import { message } from "ant-design-vue";
-import { getOverflowOptions } from "ant-design-vue/es/_util/placements";
 
 const formState = reactive({
   userid: "",
@@ -229,7 +229,7 @@ const register = async () => {
       }
     });
 };
-const validateconfirmPassword = (rule, value, callback) => {
+const validateconfirmPassword = (rule, value) => {
   return new Promise((resolve, reject) => {
     if (value !== formState.password) {
       reject("两次输入的密码不一致！"); // 验证失败
