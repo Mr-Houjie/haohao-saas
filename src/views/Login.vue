@@ -82,7 +82,7 @@
                 <a-input-password v-model:value="formState.password" />
               </a-form-item>
               <p
-                class="w-full bg-[#5667FC] text-center text-white py-[10px] pb-[10px] rounded-lg"
+                class="w-full bg-[#5667FC] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer"
                 @click="onFinish"
               >
                 登录
@@ -91,7 +91,7 @@
             <p class="text-[14px] text-[#000000] pt-2">
               没有账号?
               <span
-                class="text-[#5667FC] cursor-pointer underline"
+                class="text-[#5667FC] cursor-pointer underline cursor-pointer"
                 @click="showSign"
                 >立即注册</span
               >
@@ -154,7 +154,7 @@
                 <a-input-password v-model:value="formState.confirm_password" />
               </a-form-item>
               <p
-                class="w-full bg-[#5667FC] text-center text-white py-[10px] pb-[10px] rounded-lg"
+                class="w-full bg-[#5667FC] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer"
                 @click="register"
               >
                 注册
@@ -174,7 +174,7 @@
 
 <script setup>
 import { useRouter } from "vue-router";
-import { reactive, ref } from "vue";
+import { reactive, ref, onMounted } from "vue";
 import { accountApi } from "@/services";
 import { message } from "ant-design-vue";
 import { getOverflowOptions } from "ant-design-vue/es/_util/placements";
@@ -217,9 +217,6 @@ const register = async () => {
       console.log(values);
       delete values.confirm_password;
       const res = await accountApi.signup(values);
-      // message.loading({ content: "注册中", key });
-
-      console.log(res);
       if (res && res.code === 0) {
         const { org_info } = res.data;
         message.success({ content: "注册成功!", key, duration: 2 });
@@ -241,6 +238,12 @@ const validateconfirmPassword = (rule, value, callback) => {
     }
   });
 };
+onMounted(() => {
+  const orgid = localStorage.getItem('orgid');
+  if(localStorage.getItem('orgid')){
+    formState.orgid = orgid;
+  }
+})
 </script>
 
 <style scoped></style>

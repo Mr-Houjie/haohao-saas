@@ -26,6 +26,9 @@ export const accountApi = {
     },
     manage: async (id, payload) => {
         return await request.patch(`/accounts/manage/${id}/`, payload).catch(() => {});
+    },
+    upload: async (payload) => {
+        return await request.post(`/upload/`, payload).catch(() => {});
     }
 }
 

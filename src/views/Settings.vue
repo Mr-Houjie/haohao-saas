@@ -1,85 +1,189 @@
 <script setup>
+import { useRouter, useRoute } from "vue-router";
+import { reactive, ref, onMounted } from "vue";
+import {
+  PlusOutlined,
+  LoadingOutlined,
+  EditOutlined,
+} from "@ant-design/icons-vue";
+import { useUserStore } from "@/stores/user";
+import { accountApi } from "@/services";
+const router = useRouter();
+const route = useRoute();
+const userStore = useUserStore();
+const isModalOpen = ref(false);
+const formState = reactive({});
+const loading = ref(false);
+const fileList = ref([]);
+const handleOk = () => {}; // 上传前的验证
+// const beforeUpload = (file) => {
+//       const isImage = file.type.startsWith('image/');
+//       if (!isImage) {
+//         message.error('只能上传图片文件!');
+//         return false;
+//       }
+//       const isLt2M = file.size / 1024 / 1024 < 2;
+//       if (!isLt2M) {
+//         message.error('图片大小不能超过 2MB!');
+//         return false;
+//       }
+//       return true;
+//     };
+
+//     const handleChange = (info) => {
+//       if (info.file.status === 'uploading') {
+//         loading.value = true;
+//         return;
+//       }
+//       if (info.file.status === 'done') {
+//         loading.value = false;
+//         formState.value.avatar = info.file.response.url;
+//         message.success('上传成功!');
+//       }
+//       if (info.file.status === 'error') {
+//         loading.value = false;
+//         message.error('上传失败!');
+//       }
+//     };
+onMounted(() => {
+  for (const key in userStore.user) {
+    formState[key] = userStore.user[key];
+  }
+  console.log(formState);
+
+  const show = JSON.parse(route.query.showModel);
+  if (show) {
+    isModalOpen.value = true;
+  }
+});
 </script>
+<style scoped>
+.edit {
+  display: flex;
+  align-items: center;
+}
+</style>
 
 <template>
   <section class="pr-[20px]">
     <div class="bg-white rounded p-[20px] mt-[20px]">
       <div class="max-w-[800px] m-auto">
         <div class="px-4 sm:px-0">
-          <h3 class="text-base/7 font-semibold text-gray-900">Applicant Information</h3>
-          <p class="mt-1 max-w-2xl text-sm/6 text-gray-500">Personal details and application.</p>
+          <h3 class="text-base/7 font-semibold text-gray-900">个人信息</h3>
+          <p class="mt-1 max-w-2xl text-sm/6 text-gray-500 text-[12px]">
+            请完善你的个人信息
+          </p>
+        </div>
+        <div class="mt-2 border-gray-100 flex justify-end">
+          <a-button
+            type="primary"
+            class="edit"
+            size="small"
+            @click="isModalOpen = true"
+          >
+            <template #icon><EditOutlined /></template>
+            编辑
+          </a-button>
         </div>
         <div class="mt-6 border-t border-gray-100">
           <dl class="divide-y divide-gray-100">
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Full name</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">Margot Foster</dd>
+              <dt class="text-sm/6 font-medium text-gray-900">姓名</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ formState.name }}
+              </dd>
+            </div>
+
+            <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+              <dt class="text-sm/6 font-medium text-gray-900">头像</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                Backend Developer
+              </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Application for</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">Backend Developer</dd>
+              <dt class="text-sm/6 font-medium text-gray-900">用户名</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ formState.username }}
+              </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Email address</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">margotfoster@example.com</dd>
+              <dt class="text-sm/6 font-medium text-gray-900">所属组织</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ formState.org_info?.name }}
+              </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Salary expectation</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">$120,000</dd>
+              <dt class="text-sm/6 font-medium text-gray-900">电话号码</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ formState.phone || "-" }}
+              </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">About</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">Fugiat ipsum ipsum deserunt culpa aute sint
-                do
-                nostrud anim incididunt cillum culpa consequat. Excepteur qui ipsum aliquip consequat sint. Sit id
-                mollit
-                nulla mollit nostrud in ea officia proident. Irure nostrud pariatur mollit ad adipisicing reprehenderit
-                deserunt qui eu.</dd>
+              <dt class="text-sm/6 font-medium text-gray-900">角色</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ formState.role === "super" ? "超级管理员" : "普通用户" }}
+              </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Attachments</dt>
-              <dd class="mt-2 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                <ul role="list" class="divide-y divide-gray-100 rounded-md border border-gray-200">
-                  <li class="flex items-center justify-between py-4 pr-5 pl-4 text-sm/6">
-                    <div class="flex w-0 flex-1 items-center">
-                      <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor"
-                        aria-hidden="true" data-slot="icon">
-                        <path fill-rule="evenodd"
-                          d="M15.621 4.379a3 3 0 0 0-4.242 0l-7 7a3 3 0 0 0 4.241 4.243h.001l.497-.5a.75.75 0 0 1 1.064 1.057l-.498.501-.002.002a4.5 4.5 0 0 1-6.364-6.364l7-7a4.5 4.5 0 0 1 6.368 6.36l-3.455 3.553A2.625 2.625 0 1 1 9.52 9.52l3.45-3.451a.75.75 0 1 1 1.061 1.06l-3.45 3.451a1.125 1.125 0 0 0 1.587 1.595l3.454-3.553a3 3 0 0 0 0-4.242Z"
-                          clip-rule="evenodd" />
-                      </svg>
-                      <div class="ml-4 flex min-w-0 flex-1 gap-2">
-                        <span class="truncate font-medium">resume_back_end_developer.pdf</span>
-                        <span class="shrink-0 text-gray-400">2.4mb</span>
-                      </div>
-                    </div>
-                    <div class="ml-4 shrink-0">
-                      <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">Download</a>
-                    </div>
-                  </li>
-                  <li class="flex items-center justify-between py-4 pr-5 pl-4 text-sm/6">
-                    <div class="flex w-0 flex-1 items-center">
-                      <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor"
-                        aria-hidden="true" data-slot="icon">
-                        <path fill-rule="evenodd"
-                          d="M15.621 4.379a3 3 0 0 0-4.242 0l-7 7a3 3 0 0 0 4.241 4.243h.001l.497-.5a.75.75 0 0 1 1.064 1.057l-.498.501-.002.002a4.5 4.5 0 0 1-6.364-6.364l7-7a4.5 4.5 0 0 1 6.368 6.36l-3.455 3.553A2.625 2.625 0 1 1 9.52 9.52l3.45-3.451a.75.75 0 1 1 1.061 1.06l-3.45 3.451a1.125 1.125 0 0 0 1.587 1.595l3.454-3.553a3 3 0 0 0 0-4.242Z"
-                          clip-rule="evenodd" />
-                      </svg>
-                      <div class="ml-4 flex min-w-0 flex-1 gap-2">
-                        <span class="truncate font-medium">coverletter_back_end_developer.pdf</span>
-                        <span class="shrink-0 text-gray-400">4.5mb</span>
-                      </div>
-                    </div>
-                    <div class="ml-4 shrink-0">
-                      <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">Download</a>
-                    </div>
-                  </li>
-                </ul>
+              <dt class="text-sm/6 font-medium text-gray-900">密码</dt>
+              <dd
+                class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0 underline cursor-pointer"
+              >
+                点击重置密码
               </dd>
             </div>
           </dl>
         </div>
       </div>
     </div>
+    <a-modal
+      v-model:open="isModalOpen"
+      title="完善个人信息"
+      ok-text="保存"
+      cancel-text="取消"
+      @ok="handleOk"
+    >
+      <div class="my-[20px]">
+        <a-form layout="vertical" :model="formState">
+          <a-form-item label="用户名">
+            <a-input
+              size="large"
+              v-model:value="formState.username"
+              placeholder="请输入姓名"
+            />
+          </a-form-item>
+          <a-form-item label="电话号码">
+            <a-input
+              size="large"
+              v-model:value="formState.phone"
+              placeholder="请输入电话号码"
+              type="number"
+            />
+          </a-form-item>
+          <a-form-item label="头像上传">
+            <a-upload
+              v-model:file-list="fileList"
+              name="file"
+              list-type="picture-card"
+              class="avatar-uploader"
+              :show-upload-list="false"
+              :action="accountApi.upload"
+  
+            >
+              <img
+                v-if="formState.avatar"
+                :src="formState.avatar"
+                alt="avatar"
+              />
+              <div v-else>
+                <loading-outlined v-if="loading"></loading-outlined>
+                <plus-outlined v-else></plus-outlined>
+                <div class="ant-upload-text">选择照片</div>
+              </div>
+            </a-upload>
+          </a-form-item>
+        </a-form>
+      </div>
+    </a-modal>
   </section>
 </template>
