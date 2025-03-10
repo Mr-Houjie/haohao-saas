@@ -8,12 +8,13 @@
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>账号中心</span>
+        <span class="ml-1" v-if="totalUserCount"> ({{ totalUserCount }})</span>
       </div>
       <div @click="showModal" v-if="userStore.user && userStore.user.isAdmin">
         <div
           class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105">
           <IconBase width="18" height="18" name="plus" />
-          <span>添加账号</span>
+          <span>新增账号</span>
         </div>
       </div>
     </nav>
@@ -31,7 +32,7 @@
                   <span class="ml-[12px] text-[12px] bg-red-400 px-[6px] text-white rounded-[2px]"
                     v-if="!item.is_active">已停用</span>
                 </p>
-                <p class="mt-1 truncate text-[13px] text-gray-500">{{ rolesMap[item.role] }}</p>
+                <p class="mt-1 truncate text-[13px] text-gray-500">[{{ rolesMap[item.role] }}] @{{ item.username }}</p>
               </div>
             </div>
             <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end">
@@ -59,7 +60,7 @@
                   </div>
                 </template>
                 <div class="cursor-default text-gray-300"
-                  :class="{ '!text-gray-600 !cursor-pointer hover:text-black': canChangeThisAccount(item.role) }"
+                  :class="{ 'text-gray-600 !cursor-pointer hover:text-black': canChangeThisAccount(item.role), '!text-blue-600': activeMoreMenu === index }"
                   @click="showMoreMenu(index)">
                   <IconBase width="18" height="18" name="more" />
                 </div>
@@ -69,19 +70,44 @@
         </ul>
       </div>
     </div>
-    <a-modal v-model:open="isModalOpen" title="创建账号" ok-text="创建" cancel-text="取消" @ok="handleOk">
+    <a-modal v-model:open="isModalOpen" title="创建账号" ok-text="创建" cancel-text="取消" @ok="handleCreateUser">
       <div class="my-[20px]">
-        <a-form layout="vertical" :model="formState">
-          <a-form-item label="姓名">
-            <a-input size="large" v-model:value="formState.name" placeholder="请输入姓名" :maxlength="6" />
+        <a-form :model="formState">
+          <a-form-item label="">
+            <div class="mb-2 font-medium text-sm">姓名</div>
+            <a-input v-model:value="formState.name" placeholder="请输入姓名" :maxlength="6" />
           </a-form-item>
-          <a-form-item label="角色">
-            <a-radio-group v-model:value="formState.is_admin">
-              <a-radio-button value="0">普通</a-radio-button>
-              <a-radio-button value="1">管理员</a-radio-button>
-            </a-radio-group>
+          <a-form-item label="">
+            <div class="mb-2 font-medium text-sm">角色</div>
+            <a-radio-group v-model:value="formState.is_admin" :options="rolesByCreate" />
           </a-form-item>
         </a-form>
+      </div>
+    </a-modal>
+    <a-modal v-model:open="isUserInfoModalOpen" :maskClosable="false" :width="350" title="" :footer="null">
+      <div class="my-[20px] px-[24px]">
+        <div class="flex items-center text-[18px] font-bold leading-none">
+          <IconBase width="20" height="20" name="user" />
+          <span class="ml-[8px]">账号登录信息</span>
+        </div>
+        <div class="my-[36px]">
+          <div class="flex text-[15px]">
+            <div class="font-bold min-w-[60px]">组织ID</div>
+            <div class="text-gray-500">{{ createdUserInfo.org_id }}</div>
+          </div>
+          <div class="flex mt-[12px] text-[15px]">
+            <div class="font-bold min-w-[60px]">姓名</div>
+            <div class="text-gray-500">{{ createdUserInfo.name }}</div>
+          </div>
+          <div class="flex mt-[12px] text-[15px]">
+            <div class="font-bold min-w-[60px]">密码</div>
+            <div class="text-gray-500">{{ createdUserInfo.password }}</div>  
+          </div>
+        </div>
+        <div class="text-gray-500 text-[12px] mt-[32px]">请将该信息复制发送给对方进行登录</div>
+        <div class="mt-[8px]">
+          <button class="w-full rounded-md cursor-pointer bg-blue-600 px-3 py-2 font-semibold !text-white shadow-xs hover:bg-blue-500">复制账户信息给对方</button>
+        </div>
       </div>
     </a-modal>
   </section>
@@ -98,15 +124,42 @@ const loading = ref(false)
 const hasNext = ref(false)
 const page = ref(1)
 const userList = ref([])
+const totalUserCount = ref(null)
 const userStore = useUserStore()
 const formState = reactive({
   name: '',
-  is_admin: '0',
+  is_admin: false,
 })
 const activeMoreMenu = ref(null);
+const isModalOpen = ref(false);
+const isUserInfoModalOpen = ref(true)
+const createdUserInfo = ref({
+  org_id: 10000,
+  name: '小李子',
+  password: 'Aa123456',
+})
+
+const rolesByCreate = [
+  {
+    label: '普通账号',
+    value: false
+  },
+  {
+    label: '管理员',
+    value: true
+  }
+]
+const rolesMap = {
+  'super': '超级管理员',
+  'admin': '管理员',
+  'user': '普通账号',
+}
+
 const showMoreMenu = (index) => {
   if (canChangeThisAccount(userList.value[index].role)) {
     activeMoreMenu.value = index
+  } else {
+    message.warning('你没有权限修改该账号')
   }
 }
 const closeMoreMenu = () => {
@@ -165,19 +218,14 @@ const canChangeThisAccount = (role) => {
   return true
 }
 
-const rolesMap = {
-  'super': '超级管理员',
-  'admin': '管理员',
-  'user': '普通用户',
-}
-
 const fetchList = async (page = 1) => {
   loading.value = true
   const res = await accountApi.list({ page })
   if (res && res.code === 0) {
-    const { results, next } = res.data
+    const { results, next, count } = res.data
     hasNext.value = !!next
     userList.value = [...userList.value, ...results]
+    totalUserCount.value = count
   }
   loading.value = false
 }
@@ -191,11 +239,49 @@ onMounted(async () => {
   fetchList()
 })
 
-const isModalOpen = ref(false);
 const showModal = () => {
   isModalOpen.value = true;
 }
-const handleOk = () => {
-  isModalOpen.value = false;
+const handleCreateUser = async () => {
+  const { name, is_admin } = formState
+  if (!name || !name.trim().length) {
+    message.error('请输入姓名')
+    return
+  }
+  const res = await accountApi.create({ 
+    name,
+    is_admin: !!is_admin
+  })
+  if (res && res.code === 0) {
+    message.success('创建成功')
+    isModalOpen.value = false
+    fetchList()
+  }
+}
+
+const copyUserInfo = (info) => {
+  const text = `账号登录信息：
+组织ID：${info.org_id}
+姓名：${info.name}
+密码：${info.password}
+
+请使用以上信息登录系统。`;
+
+  try {
+    navigator.clipboard.writeText(text).then(() => {
+      message.success('已复制到剪贴板');
+    });
+  } catch (err) {
+    // 降级方案：为不支持 clipboard API 的浏览器提供兼容
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    message.success('已复制到剪贴板');
+  }
 }
 </script>

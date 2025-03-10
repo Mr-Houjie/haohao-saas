@@ -17,6 +17,9 @@ export const accountApi = {
     list: async (payload) => {
         return await request.get('/accounts/', { params: payload }).catch(() => {});
     },
+    create: async (payload) => {
+        return await request.post('/accounts/', payload).catch(() => {});
+    },
     get: async (id = 'me') => {
         return await request.get(`/accounts/${id}/`).catch(() => {});
     },
