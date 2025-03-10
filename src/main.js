@@ -8,6 +8,7 @@ import App from './App.vue'
 import router from './router'
 import setLayouts from './layouts'
 import IconBase from './components/IconBase.vue'
+import LoadMore from './directives/loadmore';
 
 const app = createApp(App)
 
@@ -16,6 +17,7 @@ setLayouts(app)
 app.use(createPinia())
 app.use(router)
 app.use(Antd)
+app.use(LoadMore)
 
 app.component('IconBase', IconBase)
 
