@@ -5,7 +5,7 @@
   <section class="pr-[20px] h-full overflow-y-auto" v-loadmore="loadMore" :loadMore-disabled="!hasNext"
     :loadmore-loading="loading" :loadmore-distance="100">
     <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>账号中心</span>
         <span class="ml-1" v-if="totalUserCount"> ({{ totalUserCount }})</span>
@@ -46,12 +46,12 @@
                       设为普通角色</div>
                     <div
                       class="px-[12px] py-[8px] border text-gray-600 font-medium rounded text-center cursor-pointer hover:opacity-90"
-                      v-if="item.role !== 'admin'" @click="onChangeRole(index, 'admin')">
+                      v-if="item.role !== 'admin' && item.is_active" @click="onChangeRole(index, 'admin')">
                       设为管理员</div>
                     <div
                       class="px-[12px] py-[8px] bg-blue-500 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
-                      v-if="userStore.user.role === 'super'" @click="onChangeRole(index, 'super')">
-                      设为超级管理员</div>
+                      v-if="userStore.user.role === 'super' && item.is_active" @click="onChangeRole(index, 'super')">
+                      转移超级管理员</div>
                     <div
                       class="px-[12px] py-[8px] bg-red-400 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
                       @click="onChangeAccountStatus(index)">
@@ -123,7 +123,7 @@ import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL } from '@/config'
 import Loading from '@/components/Loading'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 
 const loading = ref(false)
 const hasNext = ref(false)
@@ -175,20 +175,32 @@ const onMoreMenuPopoverChange = (val) => {
 const onChangeRole = (index, role) => {
   closeMoreMenu()
   const payload = { role }
+  let content = ''
+  const name = userList.value[index].name
   if (role === 'super') {
     payload.is_admin = true
     payload.is_superuser = true
+    content = `是否将超级管理员权限转移给「${name}」？转移后您将失去超级管理员权限`
   } else if (role === 'admin') {
+    content = `是否确认给「${name}」添加管理员权限？`
     payload.is_admin = true
   } else if (role === 'user') {
+    content = `是否确认将「${name}」设为普通账号？`
     payload.is_admin = false
     payload.is_superuser = false
   }
-  updateAccount(index, payload)
+  Modal.confirm({
+    title: '提示',
+    content,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      updateAccount(index, payload)
+    }
+  })
 }
 
 const updateAccount = async (index, payload) => {
-  closeMoreMenu()
   const item = userList.value[index]
   const res = await accountApi.manage(item.id, payload)
   if (res && res.code === 0) {
@@ -201,9 +213,18 @@ const updateAccount = async (index, payload) => {
 }
 
 const onChangeAccountStatus = async (index) => {
+  closeMoreMenu()
   const item = userList.value[index]
-  updateAccount(index, {
-    is_active: !item.is_active,
+  Modal.confirm({
+    title: '提示',
+    content: `是否确认${item.is_active ? '停用' : '启用'}该账号`,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      updateAccount(index, {
+        is_active: !item.is_active,
+      })
+    }
   })
 }
 
