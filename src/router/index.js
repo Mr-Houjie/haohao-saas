@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import Loading from '@/components/Loading'
 import Home from '@/views/Home.vue'
 import Houses from '@/views/Houses.vue'
 import Clients from '@/views/Clients.vue'
@@ -68,5 +69,11 @@ const router = createRouter({
     }
   ],
 })
+
+router.beforeEach((to, from, next) => {
+  Loading.closeAll()
+  next()
+})
+
 
 export default router

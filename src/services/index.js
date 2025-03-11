@@ -1,4 +1,5 @@
-import request, { baseURL } from '@/utils/request';
+import request from '@/utils/request';
+import { API_BASE_URL } from '@/config';
 
 export const accountApi = {
     login: async (payload) => {
@@ -45,4 +46,4 @@ export const clientsApi = {
     }
 }
 
-export const uploadUrl = `${baseURL}/upload/`;
+export const uploadUrl = `${API_BASE_URL}/upload/`;

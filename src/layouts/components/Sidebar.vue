@@ -62,7 +62,7 @@
         </template>
         <div class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200" v-if="userStore.user">
           <div class="w-[48px] h-[48px] rounded-full bg-gray-300 shrink-0">
-            <img class="w-full h-full object-cover rounded-full" :src="userStore.user.avatar" v-if="userStore.user.avatar" />
+            <img class="w-full h-full object-cover rounded-full" :src="userStore.user.avatar || DEFAULT_AVATAR_URL" />
           </div>
           <div class="ml-[12px] overflow-hidden">
             <div class="text-[16px] font-bold">{{  userStore.user.name  }}</div>
@@ -79,6 +79,7 @@
 <script setup>
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
+import { DEFAULT_AVATAR_URL } from '@/config'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
 const houseFormStore = useHouseFormStore()
 const clientFormStore = useClientFormStore()

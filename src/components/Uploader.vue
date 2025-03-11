@@ -1,5 +1,5 @@
 <template>
-    <a-upload v-bind="attrs" :headers="makeUploadHeader()" :action="uploadUrl" @change="handleChange">
+    <a-upload v-bind="attrs" :headers="headers" :action="uploadUrl" @change="handleChange">
         <div v-if="showUploadButton">
             <loading-outlined v-if="loading"></loading-outlined>
             <plus-outlined v-else></plus-outlined>
@@ -10,11 +10,11 @@
 
 <script setup>
 import { useAttrs, ref, computed } from 'vue'
+import { useUserStore } from '@/stores/user'
 import {
     PlusOutlined,
     LoadingOutlined,
 } from "@ant-design/icons-vue";
-import { makeUploadHeader } from '@/utils/helper'
 import { uploadUrl } from "@/services";
 
 const props = defineProps({
@@ -25,6 +25,18 @@ const props = defineProps({
     fileList: {
         type: Array,
         default: () => []
+    }
+})
+
+const userStore = useUserStore()
+
+const headers = computed(() => {
+    if (!userStore.user) {
+        return {}
+    }
+    return {
+        'X-Requested-With': null,
+        'Authorization': `Bearer ${userStore.user.token}`
     }
 })
 

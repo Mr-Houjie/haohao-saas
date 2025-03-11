@@ -118,7 +118,7 @@ export const loadmore = {
       };
   
       // 初始检查
-      el._loadmore.check();
+      // el._loadmore.check();
     },
   
     updated(el, binding) {

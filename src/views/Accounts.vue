@@ -24,7 +24,7 @@
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
             <div class="flex min-w-0 gap-x-4 px-2">
               <div class="w-[48px] h-[48px] flex-none rounded-full bg-gray-100">
-                <img class="block w-full h-full rounded-full" :src="item.avatar" v-if="item.avatar">
+                <img class="block w-full h-full rounded-full" :src="item.avatar || DEFAULT_AVATAR_URL">
               </div>
               <div class="min-w-0 flex-auto">
                 <p class="flex items-center text-[16px] font-semibold text-gray-900">
@@ -121,6 +121,8 @@ import { ref, reactive } from "vue";
 import { onMounted } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
+import { DEFAULT_AVATAR_URL } from '@/config'
+import Loading from '@/components/Loading'
 import { message } from 'ant-design-vue'
 
 const loading = ref(false)
@@ -219,6 +221,11 @@ const canChangeThisAccount = (role) => {
 }
 
 const fetchList = async (page = 1) => {
+  const loading = Loading.show({
+    text: '加载中...',
+    type: 'dot',
+    mask: false
+  })
   loading.value = true
   const res = await accountApi.list({ page })
   if (res && res.code === 0) {
@@ -228,9 +235,11 @@ const fetchList = async (page = 1) => {
     totalUserCount.value = count
   }
   loading.value = false
+  loading.close()
 }
 
 const loadMore = () => {
+  console.log('123')
   page.value += 1
   fetchList(page.value)
 }
