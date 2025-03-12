@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute } from "vue-router";
-import { reactive, ref, onMounted,watch } from "vue";
+import { reactive, ref, onMounted, watch } from "vue";
 import { useUserStore } from "@/stores/user";
 import Uploader from "@/components/Uploader.vue";
 import { accountApi } from "@/services";
@@ -15,23 +15,28 @@ onMounted(() => {
   if (shows) {
     isModalOpen.value = true;
   }
-  console.log(userStore,'userStore');
+  console.log(userStore, "userStore");
 });
 watch(
-  () => userStore.user,
-  (newUser) => {
-
-    fileList.value=[{url:userStore.user?.avatar}]
+  () => userStore.user?.avatar,
+  (newAvatar) => {
+    if (newAvatar) {
+      fileList.value = [{ url: newAvatar }];
+    } else {
+      fileList.value = [];
+    }
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 );
 const handleOk = async () => {
   const { username, phone } = userStore.user;
-  const avatar = fileList.value[0]?.response?.data?.url;
+  const avatar =
+    fileList.value[0]?.response?.data?.url || userStore.user.avatar;
   const res = await accountApi.editor({ username, phone, avatar });
   if (res && res.code === 0) {
     message.success({ content: "保存成功!", duration: 2 });
     isModalOpen.value = false;
+    userStore.setUserInfo({ username, phone, avatar });
   }
 };
 </script>
@@ -55,7 +60,8 @@ const handleOk = async () => {
         <div class="flex justify-end leading-none">
           <div
             class="absolute top-0 right-0 flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
-            @click="isModalOpen = true">
+            @click="isModalOpen = true"
+          >
             <IconBase width="16" height="16" name="setting" />
             <span>编辑账号</span>
           </div>
@@ -72,7 +78,10 @@ const handleOk = async () => {
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">头像</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-                <div class="w-18 h-18 rounded-full overflow-hidden"  v-if="userStore.user.avatar" >
+                <div
+                  class="w-18 h-18 rounded-full overflow-hidden"
+                  v-if="userStore.user.avatar"
+                >
                   <img
                     class="w-full h-full object-cover"
                     :src="userStore.user.avatar"
@@ -107,12 +116,16 @@ const handleOk = async () => {
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">角色</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-                {{ userStore.user.role === "super" ? "超级管理员" : "普通用户" }}
+                {{
+                  userStore.user.role === "super" ? "超级管理员" : userStore.user.role === 'user' ? '普通用户' : '管理员'
+                }}
               </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">密码</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0 underline cursor-pointer">
+              <dd
+                class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0 underline cursor-pointer"
+              >
                 点击重置密码
               </dd>
             </div>
@@ -120,18 +133,39 @@ const handleOk = async () => {
         </div>
       </div>
     </div>
-    <a-modal v-model:open="isModalOpen" title="完善个人信息" ok-text="保存" cancel-text="取消" @ok="handleOk">
+    <a-modal
+      v-model:open="isModalOpen"
+      title="完善个人信息"
+      ok-text="保存"
+      cancel-text="取消"
+      @ok="handleOk"
+    >
       <div class="my-[20px]">
         <a-form layout="vertical" :model="userStore.user">
           <a-form-item label="用户名">
-            <a-input size="large" v-model:value="userStore.user.username" placeholder="请输入姓名" />
+            <a-input
+              size="large"
+              v-model:value="userStore.user.username"
+              placeholder="请输入姓名"
+            />
           </a-form-item>
           <a-form-item label="电话号码">
-            <a-input size="large" v-model:value="userStore.user.phone" placeholder="请输入电话号码" type="number" />
+            <a-input
+              size="large"
+              v-model:value="userStore.user.phone"
+              placeholder="请输入电话号码"
+              type="number"
+            />
           </a-form-item>
           <a-form-item label="头像上传">
-            <Uploader v-model:file-list="fileList" name="file" list-type="picture-card" accept="image/*" :max-count="1"
-              :show-upload-list="true"></Uploader>
+            <Uploader
+              v-model:file-list="fileList"
+              name="file"
+              list-type="picture-card"
+              accept="image/*"
+              :max-count="1"
+              :show-upload-list="true"
+            ></Uploader>
           </a-form-item>
         </a-form>
       </div>

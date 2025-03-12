@@ -1,17 +1,16 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { accountApi } from '@/services'
+import { message } from 'ant-design-vue'
 
 export const useUserStore = defineStore('user', () => {
     const user = ref(null)
     const isLoading = ref(false)
-    const error = ref(null)
 
     const getUserInfo = async () => {
         if (user.value) return user.value
 
         isLoading.value = true
-        error.value = null
 
         try {
             const response = await accountApi.get()
@@ -24,10 +23,9 @@ export const useUserStore = defineStore('user', () => {
                 }
                 return user.value
             }
-            throw new Error(response?.message || '获取用户信息失败')
-        } catch (err) {
-            error.value = err.message
-            throw err
+            message.error('获取用户信息失败')
+        } catch {
+            message.error('获取用户信息失败')
         } finally {
             isLoading.value = false
         }
@@ -35,7 +33,13 @@ export const useUserStore = defineStore('user', () => {
 
     const clearUser = () => {
         user.value = null
-        error.value = null
+    }
+
+    const setUserInfo = (payload) => {
+        user.value = {
+            ...user.value,
+            ...payload
+        }
     }
 
     getUserInfo().catch(err => console.error('初始化用户信息失败:', err))
@@ -43,8 +47,8 @@ export const useUserStore = defineStore('user', () => {
     return {
         user,
         isLoading,
-        error,
         getUserInfo,
+        setUserInfo,
         clearUser
     }
 })
