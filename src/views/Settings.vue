@@ -1,61 +1,41 @@
 <script setup>
-import { useRouter, useRoute } from "vue-router";
-import { reactive, ref, onMounted } from "vue";
-import {
-  PlusOutlined,
-  LoadingOutlined,
-  EditOutlined,
-} from "@ant-design/icons-vue";
+import { useRoute } from "vue-router";
+import { reactive, ref, onMounted,watch } from "vue";
+import { EditOutlined } from "@ant-design/icons-vue";
 import { useUserStore } from "@/stores/user";
+import Uploader from "@/components/Uploader.vue";
 import { accountApi } from "@/services";
-const router = useRouter();
+import { message } from "ant-design-vue";
 const route = useRoute();
 const userStore = useUserStore();
 const isModalOpen = ref(false);
 const formState = reactive({});
-const loading = ref(false);
 const fileList = ref([]);
-const handleOk = () => {}; // 上传前的验证
-// const beforeUpload = (file) => {
-//       const isImage = file.type.startsWith('image/');
-//       if (!isImage) {
-//         message.error('只能上传图片文件!');
-//         return false;
-//       }
-//       const isLt2M = file.size / 1024 / 1024 < 2;
-//       if (!isLt2M) {
-//         message.error('图片大小不能超过 2MB!');
-//         return false;
-//       }
-//       return true;
-//     };
-
-//     const handleChange = (info) => {
-//       if (info.file.status === 'uploading') {
-//         loading.value = true;
-//         return;
-//       }
-//       if (info.file.status === 'done') {
-//         loading.value = false;
-//         formState.value.avatar = info.file.response.url;
-//         message.success('上传成功!');
-//       }
-//       if (info.file.status === 'error') {
-//         loading.value = false;
-//         message.error('上传失败!');
-//       }
-//     };
 onMounted(() => {
-  for (const key in userStore.user) {
-    formState[key] = userStore.user[key];
-  }
-  console.log(formState);
-
   const show = JSON.parse(route.query.showModel);
   if (show) {
     isModalOpen.value = true;
   }
 });
+watch(
+  () => userStore.user,
+  (newUser) => {
+    for (const key in newUser) {
+      formState[key] = newUser[key];
+    }
+    fileList.value=[{url:formState?.avatar}]
+  },
+  { immediate: true, deep: true }
+);
+const handleOk = async () => {
+  const { username, phone } = formState;
+  const avatar = fileList.value[0]?.response?.data?.url;
+  const res = await accountApi.editor({ username, phone, avatar });
+  if (res && res.code === 0) {
+    message.success({ content: "保存成功!", duration: 2 });
+    isModalOpen.value = false;
+  }
+};
 </script>
 <style scoped>
 .edit {
@@ -97,7 +77,18 @@ onMounted(() => {
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">头像</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-                Backend Developer
+                <div class="w-18 h-18 rounded-full overflow-hidden"  v-if="formState.avatar" >
+                  <img
+                    class="w-full h-full object-cover"
+                    :src="formState.avatar"
+                    alt="avatar"
+                  />
+                </div>
+                <span
+                  v-else
+                  class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0"
+                  >-</span
+                >
               </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
@@ -161,27 +152,14 @@ onMounted(() => {
             />
           </a-form-item>
           <a-form-item label="头像上传">
-            <a-upload
+            <Uploader
               v-model:file-list="fileList"
               name="file"
               list-type="picture-card"
-              class="avatar-uploader"
-              :show-upload-list="false"
-              :action="accountApi.upload"
-              :before-upload="beforeUpload"
-              @change="handleChange"
-            >
-              <img
-                v-if="formState.avatar"
-                :src="formState.avatar"
-                alt="avatar"
-              />
-              <div v-else>
-                <loading-outlined v-if="loading"></loading-outlined>
-                <plus-outlined v-else></plus-outlined>
-                <div class="ant-upload-text">选择照片</div>
-              </div>
-            </a-upload>
+              accept="image/*"
+              :max-count="1"
+              :show-upload-list="true"
+            ></Uploader>
           </a-form-item>
         </a-form>
       </div>
