@@ -1,24 +1,20 @@
 <template>
-  <a-upload
-    v-bind="attrs"
-    :headers="makeUploadHeader()"
-    :action="uploadUrl"
-    @change="handleChange"
-    :file-list="fileList"
-
-  >
-    <div v-if="showUploadButton">
-      <loading-outlined v-if="loading"></loading-outlined>
-      <plus-outlined v-else></plus-outlined>
-      <div class="ant-upload-text">上传</div>
-    </div>
-  </a-upload>
+    <a-upload v-bind="attrs" :headers="headers" :action="uploadUrl" :file-list="fileList" @change="handleChange">
+        <div v-if="showUploadButton">
+            <loading-outlined v-if="loading"></loading-outlined>
+            <plus-outlined v-else></plus-outlined>
+            <div class="ant-upload-text">上传</div>
+        </div>
+    </a-upload>
 </template>
 
 <script setup>
-import { useAttrs, ref, computed,watchEffect } from "vue";
-import { PlusOutlined, LoadingOutlined } from "@ant-design/icons-vue";
-import { makeUploadHeader } from "@/utils/helper";
+import { useAttrs, ref, computed } from 'vue'
+import { useUserStore } from '@/stores/user'
+import {
+    PlusOutlined,
+    LoadingOutlined,
+} from "@ant-design/icons-vue";
 import { uploadUrl } from "@/services";
 
 const props = defineProps({
@@ -32,8 +28,20 @@ const props = defineProps({
   },
 });
 
-const loading = ref(false);
-const attrs = useAttrs();
+const userStore = useUserStore()
+
+const headers = computed(() => {
+    if (!userStore.user) {
+        return {}
+    }
+    return {
+        'X-Requested-With': null,
+        'Authorization': `Bearer ${userStore.user.token}`
+    }
+})
+
+const loading = ref(false)
+const attrs = useAttrs()
 
 const showUploadButton = computed(() => {
   return props.fileList.length < props.maxCount;

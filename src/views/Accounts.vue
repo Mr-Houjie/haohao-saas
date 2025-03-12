@@ -5,7 +5,7 @@
   <section class="pr-[20px] h-full overflow-y-auto" v-loadmore="loadMore" :loadMore-disabled="!hasNext"
     :loadmore-loading="loading" :loadmore-distance="100">
     <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>账号中心</span>
         <span class="ml-1" v-if="totalUserCount"> ({{ totalUserCount }})</span>
@@ -18,13 +18,13 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] h-[2000px]">
+    <div class="bg-white rounded p-[20px]">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
             <div class="flex min-w-0 gap-x-4 px-2">
               <div class="w-[48px] h-[48px] flex-none rounded-full bg-gray-100">
-                <img class="block w-full h-full rounded-full" :src="item.avatar" v-if="item.avatar">
+                <img class="block w-full h-full rounded-full" :src="item.avatar || DEFAULT_AVATAR_URL">
               </div>
               <div class="min-w-0 flex-auto">
                 <p class="flex items-center text-[16px] font-semibold text-gray-900">
@@ -35,7 +35,7 @@
                 <p class="mt-1 truncate text-[13px] text-gray-500">[{{ rolesMap[item.role] }}] @{{ item.username }}</p>
               </div>
             </div>
-            <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end">
+            <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end" v-if="userStore.user && userStore.user.role !== 'user'">
               <a-popover title="更多操作" :open="activeMoreMenu === index" @openChange="onMoreMenuPopoverChange"
                 trigger="click">
                 <template #content>
@@ -46,12 +46,12 @@
                       设为普通角色</div>
                     <div
                       class="px-[12px] py-[8px] border text-gray-600 font-medium rounded text-center cursor-pointer hover:opacity-90"
-                      v-if="item.role !== 'admin'" @click="onChangeRole(index, 'admin')">
+                      v-if="item.role !== 'admin' && item.is_active" @click="onChangeRole(index, 'admin')">
                       设为管理员</div>
                     <div
                       class="px-[12px] py-[8px] bg-blue-500 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
-                      v-if="userStore.user.role === 'super'" @click="onChangeRole(index, 'super')">
-                      设为超级管理员</div>
+                      v-if="userStore.user.role === 'super' && item.is_active" @click="onChangeRole(index, 'super')">
+                      转移超级管理员</div>
                     <div
                       class="px-[12px] py-[8px] bg-red-400 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
                       @click="onChangeAccountStatus(index)">
@@ -59,8 +59,8 @@
                     </div>
                   </div>
                 </template>
-                <div class="cursor-default text-gray-300"
-                  :class="{ 'text-gray-600 !cursor-pointer hover:text-black': canChangeThisAccount(item.role), '!text-blue-600': activeMoreMenu === index }"
+                <div class="cursor-default text-gray-200"
+                  :class="{ 'text-gray-500 !cursor-pointer hover:text-black': canChangeThisAccount(item.role), 'text-black': activeMoreMenu === index }"
                   @click="showMoreMenu(index)">
                   <IconBase width="18" height="18" name="more" />
                 </div>
@@ -90,23 +90,26 @@
           <IconBase width="20" height="20" name="user" />
           <span class="ml-[8px]">账号登录信息</span>
         </div>
-        <div class="my-[36px]">
+        <div class="my-[24px] p-[20px] bg-gray-100 rounded">
           <div class="flex text-[15px]">
-            <div class="font-bold min-w-[60px]">组织ID</div>
-            <div class="text-gray-500">{{ createdUserInfo.org_id }}</div>
+            <div class="font-bold min-w-[60px]">企业码</div>
+            <div class="text-gray-600">{{ createdUserInfo.org_info.id }}</div>
           </div>
           <div class="flex mt-[12px] text-[15px]">
             <div class="font-bold min-w-[60px]">姓名</div>
-            <div class="text-gray-500">{{ createdUserInfo.name }}</div>
+            <div class="text-gray-600">{{ createdUserInfo.name }}</div>
           </div>
           <div class="flex mt-[12px] text-[15px]">
             <div class="font-bold min-w-[60px]">密码</div>
-            <div class="text-gray-500">{{ createdUserInfo.password }}</div>  
+            <div class="text-gray-600">{{ createdUserInfo.password }}</div>
           </div>
         </div>
-        <div class="text-gray-500 text-[12px] mt-[32px]">请将该信息复制发送给对方进行登录</div>
+        <div class="text-gray-500 text-[12px] mt-[24px]">请将该信息发送给对方进行登录</div>
         <div class="mt-[8px]">
-          <button class="w-full rounded-md cursor-pointer bg-blue-600 px-3 py-2 font-semibold !text-white shadow-xs hover:bg-blue-500">复制账户信息给对方</button>
+          <button
+            class="w-full rounded-md cursor-pointer bg-blue-600 px-3 py-2 font-semibold !text-white shadow-xs hover:bg-blue-500"
+            @click="copyUserInfo(createdUserInfo)"
+          >复制账户信息给对方</button>
         </div>
       </div>
     </a-modal>
@@ -118,7 +121,9 @@ import { ref, reactive } from "vue";
 import { onMounted } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
-import { message } from 'ant-design-vue'
+import { DEFAULT_AVATAR_URL } from '@/config'
+import Loading from '@/components/Loading'
+import { message, Modal } from 'ant-design-vue'
 
 const loading = ref(false)
 const hasNext = ref(false)
@@ -132,12 +137,8 @@ const formState = reactive({
 })
 const activeMoreMenu = ref(null);
 const isModalOpen = ref(false);
-const isUserInfoModalOpen = ref(true)
-const createdUserInfo = ref({
-  org_id: 10000,
-  name: '小李子',
-  password: 'Aa123456',
-})
+const isUserInfoModalOpen = ref(false)
+const createdUserInfo = ref({})
 
 const rolesByCreate = [
   {
@@ -174,19 +175,32 @@ const onMoreMenuPopoverChange = (val) => {
 const onChangeRole = (index, role) => {
   closeMoreMenu()
   const payload = { role }
+  let content = ''
+  const name = userList.value[index].name
   if (role === 'super') {
+    payload.is_admin = true
     payload.is_superuser = true
+    content = `是否将超级管理员权限转移给「${name}」？转移后您将失去超级管理员权限`
   } else if (role === 'admin') {
+    content = `是否确认给「${name}」添加管理员权限？`
     payload.is_admin = true
   } else if (role === 'user') {
+    content = `是否确认将「${name}」设为普通账号？`
     payload.is_admin = false
     payload.is_superuser = false
   }
-  updateAccount(index, payload)
+  Modal.confirm({
+    title: '提示',
+    content,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      updateAccount(index, payload)
+    }
+  })
 }
 
 const updateAccount = async (index, payload) => {
-  closeMoreMenu()
   const item = userList.value[index]
   const res = await accountApi.manage(item.id, payload)
   if (res && res.code === 0) {
@@ -199,9 +213,18 @@ const updateAccount = async (index, payload) => {
 }
 
 const onChangeAccountStatus = async (index) => {
+  closeMoreMenu()
   const item = userList.value[index]
-  updateAccount(index, {
-    is_active: !item.is_active,
+  Modal.confirm({
+    title: '提示',
+    content: `是否确认${item.is_active ? '停用' : '启用'}该账号`,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      updateAccount(index, {
+        is_active: !item.is_active,
+      })
+    }
   })
 }
 
@@ -219,6 +242,11 @@ const canChangeThisAccount = (role) => {
 }
 
 const fetchList = async (page = 1) => {
+  const loading = Loading.show({
+    text: '加载中...',
+    type: 'dot',
+    mask: false
+  })
   loading.value = true
   const res = await accountApi.list({ page })
   if (res && res.code === 0) {
@@ -228,9 +256,11 @@ const fetchList = async (page = 1) => {
     totalUserCount.value = count
   }
   loading.value = false
+  loading.close()
 }
 
 const loadMore = () => {
+  console.log('123')
   page.value += 1
   fetchList(page.value)
 }
@@ -255,23 +285,23 @@ const handleCreateUser = async () => {
   if (res && res.code === 0) {
     message.success('创建成功')
     isModalOpen.value = false
+    createdUserInfo.value = res.data
+    isUserInfoModalOpen.value = true
     fetchList()
   }
 }
 
 const copyUserInfo = (info) => {
   const text = `账号登录信息：
-组织ID：${info.org_id}
+企业码：${info.org_info.id}
 姓名：${info.name}
-密码：${info.password}
-
-请使用以上信息登录系统。`;
+密码：${info.password}`;
 
   try {
     navigator.clipboard.writeText(text).then(() => {
       message.success('已复制到剪贴板');
     });
-  } catch (err) {
+  } catch {
     // 降级方案：为不支持 clipboard API 的浏览器提供兼容
     const textarea = document.createElement('textarea');
     textarea.value = text;
