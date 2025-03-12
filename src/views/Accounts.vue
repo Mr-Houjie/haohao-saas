@@ -204,6 +204,14 @@ const updateAccount = async (index, payload) => {
   const item = userList.value[index]
   const res = await accountApi.manage(item.id, payload)
   if (res && res.code === 0) {
+    // 如果是转移超级管理员，去掉自己的超级管理员身份
+    if (payload.is_superuser) {
+      const findIndex = userList.value.findIndex(item => item.id === userStore.user?.id)
+      userList.value[findIndex]['role'] = 'admin'
+      userStore.setUserInfo({
+        role: 'admin'
+      })
+    }
     userList.value[index] = {
       ...item,
       ...payload
@@ -260,7 +268,6 @@ const fetchList = async (page = 1) => {
 }
 
 const loadMore = () => {
-  console.log('123')
   page.value += 1
   fetchList(page.value)
 }
