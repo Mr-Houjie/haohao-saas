@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute } from "vue-router";
-import { reactive, ref, onMounted, watch } from "vue";
+import { reactive, ref, onMounted } from "vue";
 import { useUserStore } from "@/stores/user";
 import Uploader from "@/components/Uploader.vue";
 import { accountApi } from "@/services";
@@ -8,26 +8,15 @@ import { message } from "ant-design-vue";
 const route = useRoute();
 const userStore = useUserStore();
 const isModalOpen = ref(false);
-const formState = reactive({});
 const fileList = ref([]);
-onMounted(() => {
+onMounted(async() => {
   const shows = route.query.show;
-  if (shows) {
+  if (shows) {  
     isModalOpen.value = true;
   }
-  console.log(userStore, "userStore");
+ const userinfo =  await userStore.getUserInfo();
+ fileList.value = userinfo.avatar ? [{ url: userinfo.avatar }] : [];
 });
-watch(
-  () => userStore.user?.avatar,
-  (newAvatar) => {
-    if (newAvatar) {
-      fileList.value = [{ url: newAvatar }];
-    } else {
-      fileList.value = [];
-    }
-  },
-  { immediate: true }
-);
 const handleOk = async () => {
   const { username, phone } = userStore.user;
   const avatar =
