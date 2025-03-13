@@ -20,11 +20,11 @@ class Loading {
         // 默认配置
         const defaultOptions = {
             visible: true,
-            type: 'spin'
+            type: 'dot'
         }
 
         let extraOptions = {}
-        if (!options.mask) {
+        if (options.mask === false) {
             extraOptions = {
                 color: 'var(--color-primary)',
                 textColor: 'var(--color-primary)'

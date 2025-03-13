@@ -19,32 +19,17 @@
     </nav>
     <div class="bg-white px-[20px] py-[12px] mb-[16px] rounded">
       <div class="items-center justify-between gap-x-4">
-        <div class="mb-[8px]">
-          <h5>筛选</h5>
-        </div>
-        <a-form layout="inline" :model="formState" @finish="handleFinish" @finishFailed="handleFinishFailed">
-          <a-form-item>
-            <a-input v-model:value="formState.user" placeholder="Username" />
-          </a-form-item>
-          <a-form-item>
-            <a-input v-model:value="formState.password" type="password" placeholder="Password" />
-          </a-form-item>
-          <a-form-item>
-            <a-button type="primary" html-type="submit">
-              搜索
-            </a-button>
-          </a-form-item>
-        </a-form>
+        <a-input-search enter-button v-model:value="formState.user" placeholder="输入名字或电话或备注进行搜索" />
       </div>
     </div>
     <div class="bg-white rounded px-[20px] py-[12px]">
-      <h5>房源列表</h5>
+      <h5>客源列表(0)</h5>
 
       <div class="mt-[20px]">
-        <a-table :columns="columns" :data-source="data" bordered>
+        <a-table :columns="columns" :data-source="clientList" bordered>
           <template #bodyCell="{ column, text }">
             <template v-if="column.dataIndex === 'name'">
-              <a href="javascript:;">{{ text }}</a>
+              <a style="color:var(--color-primary);font-weight: 500;">{{ text }}</a>
             </template>
           </template>
         </a-table>
@@ -54,105 +39,69 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, onMounted, ref } from 'vue';
 import { useClientFormStore } from '@/stores/form';
-const formStore = useClientFormStore()
+import { clientsApi } from '@/services'
+import Loading from '@/components/Loading'
 
-const sharedOnCell = (_, index) => {
-  if (index === 4) {
-    return {
-      colSpan: 0,
-    };
+const hasNext = ref(false)
+// const page = ref(1)
+const clientList = ref([])
+
+onMounted(() => {
+  fetchList()
+})
+
+const fetchList = async (page = 1) => {
+  const loading = Loading.show({
+    text: '加载中...',
+    mask: false
+  })
+  const res = await clientsApi.list({ page })
+  if (res && res.code === 0) {
+    const { results, next } = res.data
+    hasNext.value = !!next
+    clientList.value = [...clientList.value, ...results]
   }
-};
-const data = [
-  {
-    key: '1',
-    name: 'John Brown',
-    age: 32,
-    tel: '0571-22098909',
-    phone: 18889898989,
-    address: 'New York No. 1 Lake Park',
-  },
-  {
-    key: '2',
-    name: 'Jim Green',
-    tel: '0571-22098333',
-    phone: 18889898888,
-    age: 42,
-    address: 'London No. 1 Lake Park',
-  },
-  {
-    key: '3',
-    name: 'Joe Black',
-    age: 32,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'Sidney No. 1 Lake Park',
-  },
-  {
-    key: '4',
-    name: 'Jim Red',
-    age: 18,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'London No. 2 Lake Park',
-  },
-  {
-    key: '5',
-    name: 'Jake White',
-    age: 18,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'Dublin No. 2 Lake Park',
-  },
-];
+  loading.close()
+}
+
+const formStore = useClientFormStore()
 const columns = [
   {
-    title: 'Name',
+    title: '姓名',
     dataIndex: 'name',
-    customCell: (_, index) => ({
-      colSpan: index < 4 ? 1 : 5,
-    }),
+    fixed: true
   },
   {
-    title: 'Age',
-    dataIndex: 'age',
-    customCell: sharedOnCell,
-  },
-  {
-    title: 'Home phone',
-    colSpan: 2,
-    dataIndex: 'tel',
-    customCell: (_, index) => {
-      if (index === 2) {
-        return {
-          rowSpan: 2,
-        };
-      }
-      // These two are merged into above cell
-      if (index === 3) {
-        return {
-          rowSpan: 0,
-        };
-      }
-      if (index === 4) {
-        return {
-          colSpan: 0,
-        };
-      }
-    },
-  },
-  {
-    title: 'Phone',
-    colSpan: 0,
+    title: '电话',
     dataIndex: 'phone',
-    customCell: sharedOnCell,
   },
   {
-    title: 'Address',
-    dataIndex: 'address',
-    customCell: sharedOnCell,
+    title: '归属人',
+    dataIndex: 'owner',
+    customRender: ({ record }) => {
+      return record?.owner ? record.owner.name : ''
+    }
+  },
+  {
+    title: '首录人',
+    dataIndex: 'creator',
+    customRender: ({ record }) => {
+      return record?.creator ? record.creator.name : ''
+    }
+  },
+  {
+    title: '备注',
+    dataIndex: 'remark',
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'created_at',
+    customRender: ({ record }) => {
+      const date = new Date(record.created_at)
+      return date.toLocaleString()
+    }
   },
 ];
 

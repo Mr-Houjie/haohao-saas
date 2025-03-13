@@ -119,7 +119,7 @@ const accountMenus = [
   },
   {
     name: '个人设置',
-    path: `/settings?show=1`,
+    path: '/settings',
     icon: 'setting'
   },
   {

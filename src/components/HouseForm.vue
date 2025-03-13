@@ -4,7 +4,7 @@
       :width="720"
       :open="store.isOpen"
       @close="store.close"
-      :closable="false"
+      :mask-closable="false"
       :header-style="{ border: 'none' }"
     >
       <a-form :model="form" :rules="rules" layout="vertical">

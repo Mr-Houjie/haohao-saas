@@ -54,3 +54,32 @@ const handleChange = (info) => {
   }
 };
 </script>
+
+<style scoped>
+/* 覆盖 Ant Design Vue 的动画效果 */
+:deep(.ant-upload-animate-inline-appear),
+:deep(.ant-upload-animate-inline-enter),
+:deep(.ant-upload-animate-inline-leave) {
+  animation-duration: 0s !important;
+  animation-fill-mode: both !important;
+}
+
+:deep(.ant-upload-list-picture-card-container) {
+  transition: none !important;
+}
+
+:deep(.ant-upload-list-item-container) {
+  transition: none !important;
+}
+
+:deep(.ant-upload-list-item) {
+  transition: none !important;
+}
+
+:deep(.ant-upload-animate-enter),
+:deep(.ant-upload-animate-leave),
+:deep(.ant-upload-animate-inline-enter),
+:deep(.ant-upload-animate-inline-leave) {
+  animation-duration: 0s !important;
+}
+</style>

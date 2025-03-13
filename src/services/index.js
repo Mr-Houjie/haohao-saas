@@ -15,37 +15,41 @@ export const accountApi = {
         localStorage.removeItem('token');
         localStorage.removeItem('refreshToken');
     },
+    signup: async (payload) => {
+        return request.post('/signup/', payload).catch(() => {});
+    },
     list: async (payload) => {
-        return await request.get('/accounts/', { params: payload }).catch(() => {});
+        return request.get('/accounts/', { params: payload }).catch(() => {});
     },
     create: async (payload) => {
-        return await request.post('/accounts/', payload).catch(() => {});
+        return request.post('/accounts/', payload).catch(() => {});
     },
     get: async (id = 'me') => {
-        return await request.get(`/accounts/${id}/`).catch(() => {});
+        return request.get(`/accounts/${id}/`).catch(() => {});
     },
     manage: async (id, payload) => {
-        return await request.patch(`/accounts/manage/${id}/`, payload).catch(() => {});
+        return request.patch(`/accounts/manage/${id}/`, payload).catch(() => {});
     },
-    editor: async (payload) => {
-        return await request.patch(`/accounts/me/`, payload).catch(() => {});
-    }
+    update: async (payload) => {
+        return request.patch(`/accounts/me/`, payload).catch(() => {});
+    },
+    search: async (payload) => {
+        return request.get('/accounts/search/', { params: payload }).catch(() => {});
+    },
 }
 
 export const clientsApi = {
     list: async (payload) => {
-        return await request.get('/clients/', payload).catch(() => {});
+        return request.get('/clients/', payload).catch(() => {});
     },
     get: async (id) => {
-        return await request.get(`/clients/${id}/`).catch(() => {});
+        return request.get(`/clients/${id}/`).catch(() => {});
     },
     create: async (payload) => {
-        const response = await request.post('/clients/', payload).catch(() => {});
-        return response.data;
+        return request.post('/clients/', payload).catch(() => {});
     },
     update: async (id, payload) => {
-        const response = await request.put(`/clients/${id}/`, payload).catch(() => {});
-        return response.data;
+        return request.put(`/clients/${id}/`, payload).catch(() => {});
     }
 }
 

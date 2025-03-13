@@ -96,7 +96,7 @@ export default {
         },
         type: {
             type: String,
-            default: 'circle'
+            default: 'dot'
         },
         zIndex: {
             type: Number,

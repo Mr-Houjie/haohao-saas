@@ -2,33 +2,38 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { accountApi } from '@/services'
 import { message } from 'ant-design-vue'
+import { ROLE_NAMES } from '@/config'
 
 export const useUserStore = defineStore('user', () => {
     const user = ref(null)
-    const isLoading = ref(false)
+    let fetchPromise = null
 
     const getUserInfo = async () => {
         if (user.value) return user.value
+        
+        if (fetchPromise) {
+            return fetchPromise
+        }
 
-        isLoading.value = true
-
-        try {
-            const response = await accountApi.get()
+        fetchPromise = accountApi.get().then(response => {
             if (response?.code === 0) {
                 const { role } = response.data
                 user.value = {
                     ...response.data,
                     isAdmin: role === 'super' || role === 'admin',
+                    roleName: ROLE_NAMES[role],
                     token: localStorage.getItem('token')
                 }
                 return user.value
             }
             message.error('获取用户信息失败')
-        } catch {
+        }).catch(() => {
             message.error('获取用户信息失败')
-        } finally {
-            isLoading.value = false
-        }
+        }).finally(() => {
+            fetchPromise = null
+        })
+
+        return fetchPromise
     }
 
     const clearUser = () => {
@@ -46,7 +51,6 @@ export const useUserStore = defineStore('user', () => {
 
     return {
         user,
-        isLoading,
         getUserInfo,
         setUserInfo,
         clearUser

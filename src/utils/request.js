@@ -7,25 +7,9 @@ const service = axios.create({
     timeout: 10000,
 });
 
-const pendingRequests = new Map();
-
+// 移除 pendingRequests 相关逻辑
 service.interceptors.request.use(
     (config) => {
-        const requestKey = `${config.url}&${config.method}`;
-
-        if (pendingRequests.has(requestKey)) {
-            const { controller } = pendingRequests.get(requestKey);
-            controller.abort();
-            pendingRequests.delete(requestKey);
-        }
-
-        const currentController = new AbortController();
-        config.signal = currentController.signal;
-
-        pendingRequests.set(requestKey, {
-            controller: currentController
-        });
-
         const needToken = config.withToken !== false;
 
         if (needToken) {
@@ -44,15 +28,11 @@ service.interceptors.request.use(
 
 service.interceptors.response.use(
     (response) => {
-        const requestKey = `${response.config.url}&${response.config.method}`;
-        pendingRequests.delete(requestKey);
         return response.data;
     },
     async (error) => {
         if (error.response) {
             const { config, response } = error;
-            const requestKey = `${config.url}&${config.method}`;
-            pendingRequests.delete(requestKey);
 
             if (response.status === 401 && !config._retry) {
                 if (!isRefreshing) {
@@ -82,8 +62,6 @@ service.interceptors.response.use(
             if (response && response.data && response.data.msg) {
                 message.error(response.data.msg);
             }
-        } else if (error.name === 'AbortError') {
-            return Promise.reject(new Error('请求已被取消'));
         }
         return Promise.reject(error);
     }

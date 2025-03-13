@@ -1,9 +1,8 @@
-<script setup>
-</script>
-
 <template>
-  <section class="pr-[20px] h-full overflow-y-auto" v-loadmore="loadMore" :loadMore-disabled="!hasNext"
-    :loadmore-loading="loading" :loadmore-distance="100">
+  <section class="pr-[20px] h-full overflow-y-auto"
+      v-loadmore="loadMore"
+      :loadMore-disabled="!hasNext"
+      :loadmore-distance="100">
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
@@ -18,7 +17,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px]">
+    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)]">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
@@ -32,7 +31,7 @@
                   <span class="ml-[12px] text-[12px] bg-red-400 px-[6px] text-white rounded-[2px]"
                     v-if="!item.is_active">已停用</span>
                 </p>
-                <p class="mt-1 truncate text-[13px] text-gray-500">[{{ rolesMap[item.role] }}] @{{ item.username }}</p>
+                <p class="mt-1 truncate text-[13px] text-gray-500">[{{ ROLE_NAMES[item.role] }}] @{{ item.username }}</p>
               </div>
             </div>
             <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end" v-if="userStore.user && userStore.user.role !== 'user'">
@@ -121,11 +120,10 @@ import { ref, reactive } from "vue";
 import { onMounted } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
-import { DEFAULT_AVATAR_URL } from '@/config'
+import { DEFAULT_AVATAR_URL, ROLE_NAMES } from '@/config'
 import Loading from '@/components/Loading'
 import { message, Modal } from 'ant-design-vue'
 
-const loading = ref(false)
 const hasNext = ref(false)
 const page = ref(1)
 const userList = ref([])
@@ -150,11 +148,6 @@ const rolesByCreate = [
     value: true
   }
 ]
-const rolesMap = {
-  'super': '超级管理员',
-  'admin': '管理员',
-  'user': '普通账号',
-}
 
 const showMoreMenu = (index) => {
   if (canChangeThisAccount(userList.value[index].role)) {
@@ -252,10 +245,8 @@ const canChangeThisAccount = (role) => {
 const fetchList = async (page = 1) => {
   const loading = Loading.show({
     text: '加载中...',
-    type: 'dot',
     mask: false
   })
-  loading.value = true
   const res = await accountApi.list({ page })
   if (res && res.code === 0) {
     const { results, next, count } = res.data
@@ -263,7 +254,6 @@ const fetchList = async (page = 1) => {
     userList.value = [...userList.value, ...results]
     totalUserCount.value = count
   }
-  loading.value = false
   loading.close()
 }
 
