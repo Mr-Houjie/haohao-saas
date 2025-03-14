@@ -42,7 +42,7 @@ export const clientsApi = {
     list: async (payload) => {
         return request.get('/clients/', payload).catch(() => {});
     },
-    get: async (id) => {
+    detail: async (id) => {
         return request.get(`/clients/${id}/`).catch(() => {});
     },
     create: async (payload) => {

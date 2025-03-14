@@ -22,6 +22,15 @@ dd {
     margin: 0!important;
     z-index: -1!important;
 }
+.ant-modal-content {
+    background-image: linear-gradient(180deg, #ebecff5d, transparent 30%);
+}
+.ant-modal-header {
+    background-color: transparent!important;
+}
+.ant-drawer-title {
+    font-size: 20px!important;
+}
 
 #app {
     width: 100%;

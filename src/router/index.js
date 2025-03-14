@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Loading from '@/components/Loading'
+import Loading from '@/components/loading'
 import Home from '@/views/Home.vue'
 import Houses from '@/views/Houses.vue'
 import Clients from '@/views/Clients.vue'

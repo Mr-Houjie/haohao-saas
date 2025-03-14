@@ -17,7 +17,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)]">
+    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border-1 border-gray-100">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
@@ -121,7 +121,7 @@ import { onMounted } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL, ROLE_NAMES } from '@/config'
-import Loading from '@/components/Loading'
+import Loading from '@/components/loading'
 import { message, Modal } from 'ant-design-vue'
 
 const hasNext = ref(false)
@@ -312,3 +312,4 @@ const copyUserInfo = (info) => {
   }
 }
 </script>
+@/components/loading

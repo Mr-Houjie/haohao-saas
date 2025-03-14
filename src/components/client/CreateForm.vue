@@ -1,13 +1,13 @@
 <template>
-    <a-drawer
+    <a-modal
+      v-model:open="store.isOpen"
       :title="!store.payload.id ? '添加客源' : '编辑客源'"
       :width="720"
-      :open="store.isOpen"
-      :footer-style="{ textAlign: 'right' }"
-      @close="store.close"
       :mask-closable="false"
-      :header-style="{ border: 'none' }"
-      :body-style="{ paddingTop: 0 }"
+      ok-text="保存"
+      cancel-text="取消"
+      @ok="onSubmit"
+      @close="store.close"
     >
       <a-form
         :model="formState"
@@ -16,7 +16,7 @@
         autocomplete="off"
         ref="formRef"
       >
-        <div class="font-medium text-[16px] mb-[8px] text-gray-400">基本信息</div>
+        <div class="font-medium text-[15px] mb-[8px] mt-[20px] text-gray-400">基本信息</div>
         <a-row :gutter="16">
           <a-col :span="8">
             <a-form-item label="姓名" name="name">
@@ -30,10 +30,7 @@
           </a-col>
           <a-col :span="8">
             <a-form-item label="性别" name="gender">
-              <a-select v-model:value="formState.gender" placeholder="请选择性别" allowClear>
-                <a-select-option value="0">男</a-select-option>
-                <a-select-option value="1">女</a-select-option>
-              </a-select>
+              <a-select v-model:value="formState.gender" :options="genderConst.options" placeholder="请选择性别" allowClear></a-select>
             </a-form-item>
           </a-col>
         </a-row>
@@ -59,13 +56,13 @@
             <a-form-item label="备注" name="remark">
               <a-textarea
                 v-model:value="formState.remark"
-                :autosize="{ minRows: 2, maxRows: 6 }"
+                :autoSize="{ minRows: 2, maxRows: 6 }"
                 placeholder="请输入备注内容"
               />
             </a-form-item>
           </a-col>
         </a-row>
-        <div class="font-medium text-[16px] mb-[8px] text-gray-400">相关人员</div>
+        <div class="font-medium text-[15px] mb-[8px] text-gray-400">相关人员</div>
         <a-row :gutter="16">
           <a-col :span="8">
             <a-form-item label="首录人">
@@ -78,16 +75,8 @@
             </a-form-item>
           </a-col>
         </a-row>
-        
       </a-form>
-      <template #extra>
-        <div
-          class="flex items-center gap-[6px] leading-none rounded-full px-[32px] py-[8px] font-bold cursor-pointer shadow outline-black text-white bg-black text-[15px] transition-transform hover:scale-105"
-          @click="onSubmit">
-          <span>保存</span>
-        </div>
-      </template>
-    </a-drawer>
+    </a-modal>
   </template>
   <script setup>
   import { reactive, ref } from 'vue';
@@ -95,8 +84,9 @@
   import { useUserStore } from '@/stores/user';
   import { useClientFormStore } from '@/stores/form';
   import UserPicker from '@/components/UserPicker.vue';
-  import Loading from '@/components/Loading';
+  import Loading from '@/components/loading';
   import { clientsApi } from '@/services';
+  import { genderConst } from './constants.js'
 
   const store = useClientFormStore()
   const userStore = useUserStore()
@@ -150,4 +140,4 @@
       loading.close()
     }).catch(() => {})
   };
-  </script>
+  </script>@/components/loading

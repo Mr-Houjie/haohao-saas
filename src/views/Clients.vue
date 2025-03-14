@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <section class="pr-[20px]">
+  <section class="px-[20px]">
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
@@ -17,25 +17,27 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white px-[20px] py-[12px] mb-[16px] rounded">
+    <div class="bg-white px-[20px] py-[12px] mb-[16px] rounde border-1 border-gray-100">
       <div class="items-center justify-between gap-x-4">
-        <a-input-search enter-button v-model:value="formState.user" placeholder="输入名字或电话或备注进行搜索" />
+        <div class="w-[300px]">
+          <a-input-search enter-button v-model:value="formState.user" placeholder="输入名字或电话或备注进行搜索" />
+        </div>
       </div>
     </div>
-    <div class="bg-white rounded px-[20px] py-[12px]">
-      <h5>客源列表(0)</h5>
-
-      <div class="mt-[20px]">
+    <div class="bg-white rounded px-[20px] py-[12px] border-1 border-gray-100">
+      <h5>客源列表<span v-if="totalCount">({{ totalCount }})</span></h5>
+      <div class="mt-[12px]">
         <a-table :columns="columns" :data-source="clientList" bordered>
-          <template #bodyCell="{ column, text }">
+          <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
-              <a style="color:var(--color-primary);font-weight: 500;">{{ text }}</a>
+              <a style="color:var(--color-primary);font-weight: 500;" @click="showProfile(record)">{{ text }}</a>
             </template>
           </template>
         </a-table>
       </div>
     </div>
   </section>
+  <Profile v-model:open="profileState.show" :id="profileState.id" />
 </template>
 
 <script setup>
@@ -43,10 +45,16 @@ import { reactive, onMounted, ref } from 'vue';
 import { useClientFormStore } from '@/stores/form';
 import { clientsApi } from '@/services'
 import Loading from '@/components/Loading'
+import Profile from '@/components/client/Profile.vue'
 
 const hasNext = ref(false)
 // const page = ref(1)
 const clientList = ref([])
+const totalCount = ref(null)
+const profileState = reactive({
+  show: false,
+  id: null
+})
 
 onMounted(() => {
   fetchList()
@@ -59,15 +67,21 @@ const fetchList = async (page = 1) => {
   })
   const res = await clientsApi.list({ page })
   if (res && res.code === 0) {
-    const { results, next } = res.data
+    const { results, next, count } = res.data
     hasNext.value = !!next
     clientList.value = [...clientList.value, ...results]
+    totalCount.value = count
   }
   loading.close()
 }
 
 const formStore = useClientFormStore()
 const columns = [
+  {
+    title: '编号',
+    dataIndex: 'no',
+    fixed: true
+  },
   {
     title: '姓名',
     dataIndex: 'name',
@@ -97,11 +111,7 @@ const columns = [
   },
   {
     title: '创建时间',
-    dataIndex: 'created_at',
-    customRender: ({ record }) => {
-      const date = new Date(record.created_at)
-      return date.toLocaleString()
-    }
+    dataIndex: 'created_at'
   },
 ];
 
@@ -109,10 +119,9 @@ const formState = reactive({
   user: '',
   password: '',
 });
-const handleFinish = values => {
-  console.log(values, formState);
-};
-const handleFinishFailed = errors => {
-  console.log(errors);
-};
+
+const showProfile = (record) => {
+  profileState.show = true
+  profileState.id = record.id
+}
 </script>

@@ -101,14 +101,14 @@ const mainMenus = [
     icon: 'home'
   },
   {
-    name: '房源',
-    path: '/houses',
-    icon: 'building'
-  },
-  {
     name: '客源',
     path: '/clients',
     icon: 'users'
+  },
+  {
+    name: '房源',
+    path: '/houses',
+    icon: 'building'
   }
 ]
 const accountMenus = [

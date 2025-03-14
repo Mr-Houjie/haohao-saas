@@ -17,7 +17,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px]">
+    <div class="bg-white rounded p-[20px] border-1 border-gray-100">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5">
