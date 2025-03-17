@@ -29,6 +29,12 @@
       <div class="mt-[12px]">
         <a-table :columns="columns" :data-source="clientList" bordered>
           <template #bodyCell="{ column, text, record }">
+            <template v-if="column.dataIndex === 'no'">
+              <div class="flex gap-x-[4px] text-gray-500">
+                <FieldNumberOutlined style="font-size:16px;color:#333;" />
+                <span>{{ record.no }}</span>
+              </div>
+            </template>
             <template v-if="column.dataIndex === 'name'">
               <a style="color:var(--color-primary);font-weight: 500;" @click="showProfile(record)">{{ text }}</a>
             </template>
@@ -46,6 +52,7 @@ import { useClientFormStore } from '@/stores/form';
 import { clientsApi } from '@/services'
 import Loading from '@/components/Loading'
 import Profile from '@/components/client/Profile.vue'
+import { FieldNumberOutlined } from '@ant-design/icons-vue'
 
 const hasNext = ref(false)
 // const page = ref(1)
@@ -90,6 +97,10 @@ const columns = [
   {
     title: '电话',
     dataIndex: 'phone',
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
   },
   {
     title: '归属人',

@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'http://192.168.110.43:8000/api'
+export const API_BASE_URL = 'http://192.168.110.110:8000/api'
 
 export const CDN_BASE_URL = 'https://cdn.amillion.cn/saas'
 

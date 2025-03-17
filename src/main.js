@@ -9,6 +9,7 @@ import router from './router'
 import setLayouts from './layouts'
 import IconBase from './components/IconBase.vue'
 import LoadMore from './directives/loadmore'
+import Avatar from './components/Avatar.vue'
 
 const app = createApp(App)
 
@@ -19,4 +20,5 @@ app.use(router)
 app.use(Antd)
 app.use(LoadMore)
 app.component('IconBase', IconBase)
+app.component('Avatar', Avatar)
 app.mount('#app')

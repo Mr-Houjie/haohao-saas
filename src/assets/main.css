@@ -31,8 +31,31 @@ dd {
 .ant-drawer-title {
     font-size: 20px!important;
 }
+.highlight {
+    position: relative;
+}
+.highlight::before {
+    content: ""!important;
+    background-color: rgba(235, 205, 6, 0.6)!important;
+    position: absolute!important;
+    bottom: -1px!important;
+    width: 100%!important;
+    left: 0!important;
+    right: 0!important;
+    height: 8px!important;
+    margin: 0!important;
+    z-index: -1!important;
+}
 
 #app {
     width: 100%;
     height: 100%;
+}
+
+.hao-btn {
+    @apply rounded-full px-[20px] py-[8px] font-bold cursor-pointer text-white bg-blue-500 transition-transform hover:scale-102 active:scale-95;
+}
+
+.hao-btn-outline {
+    @apply rounded px-[12px] py-[6px] cursor-pointer font-medium text-black transition-transform outline hover:scale-102 active:scale-98;
 }

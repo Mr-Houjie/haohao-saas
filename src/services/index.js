@@ -50,7 +50,10 @@ export const clientsApi = {
     },
     update: async (id, payload) => {
         return request.put(`/clients/${id}/`, payload).catch(() => {});
-    }
+    },
+    requirements: async (payload) => {
+        return request.post(`/client_requirements/`, payload).catch(() => {});
+    },
 }
 
 export const uploadUrl = `${API_BASE_URL}/upload/`;
