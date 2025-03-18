@@ -40,7 +40,7 @@ export const accountApi = {
 
 export const clientsApi = {
     list: async (payload) => {
-        return request.get('/clients/', payload).catch(() => {});
+        return request.get('/clients/', { params: payload }).catch(() => {});
     },
     detail: async (id) => {
         return request.get(`/clients/${id}/`).catch(() => {});
@@ -54,6 +54,14 @@ export const clientsApi = {
     requirements: async (payload) => {
         return request.post(`/client_requirements/`, payload).catch(() => {});
     },
+    tracking: {
+        list: async (payload) => {
+            return request.get(`/client_tracking/`, { params: payload }).catch(() => {});
+        },
+        create: async (payload) => {
+            return request.post(`/client_tracking/`, payload).catch(() => {});
+        },
+    }
 }
 
 export const uploadUrl = `${API_BASE_URL}/upload/`;

@@ -10,32 +10,42 @@
                         <div class="flex items-center justify-between">
                             <div class="text-[18px] font-medium">
                                 <span class="highlight">{{ client.name }}</span>
-                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{ genderConst.get(client.gender).label }})</span>
+                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{
+        genderConst.get(client.gender).label }})</span>
                             </div>
-                            <div class="cursor-pointer text-[12px] rounded-full hover:text-black">
+                            <div class="cursor-pointer text-[12px] rounded-full hover:text-black"
+                                @click="showBasicFormModal">
                                 <IconBase width="12" height="12" name="setting" />
                             </div>
                         </div>
                         <div class="flex flex-col mt-[20px] gap-y-[8px]">
                             <div class="flex items-center">
                                 <div class="min-w-[65px] text-gray-400">状态</div>
-                                <div class="text-white bg-red-400 px-[12px] py-[6px] rounded text-[13px] leading-none">求购</div>
+                                <div :class="'client-status-' + client.status">
+                                    {{ client.statusLabel }}
+                                </div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">电话</div>
-                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone || '无' }}</div>
+                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone || '-' }}</div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">微信号</div>
                                 <div class="font-medium" :class="{ 'text-gray-400 font-normal': !client.weixin }">
-                                    {{ client.weixin || '无' }}
+                                    {{ client.weixin || '-' }}
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="min-w-[65px] text-gray-400">来源渠道</div>
+                                <div class="font-medium" :class="{ 'text-gray-400 font-normal': !client.weixin }">
+                                    {{ client.source_channel || '-' }}
                                 </div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">最新跟进</div>
                                 <div>
-                                    <a-tooltip placement="topLeft" :title="client.created_at">
-                                        <span class="font-medium">{{ formatTimeAgo(client.created_at) }}</span>
+                                    <a-tooltip placement="topLeft" :title="client.latest_tracking_at">
+                                        <span class="font-medium">{{ formatTimeAgo(client.latest_tracking_at) }}</span>
                                         <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
                                 </div>
@@ -57,23 +67,26 @@
                                     <div class="min-w-[65px] text-gray-400">归属人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]"
                                         :class="{ 'text-gray-400 font-normal': !client.owner }">
-                                        <Avatar :src="client.owner.avatar" class="rounded-full block w-[18px] h-[18px]" v-if="client.owner" />
-                                        <span>{{ client.owner?.name || '无' }}</span>
+                                        <Avatar :src="client.owner.avatar" class="rounded-full block w-[18px] h-[18px]"
+                                            v-if="client.owner" />
+                                        <span>{{ client.owner?.name || '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="flex flex-1">
-                                    <div class="min-w-[65px] text-gray-400">来源方</div>
+                                    <div class="min-w-[65px] text-gray-400">来源人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]"
                                         :class="{ 'text-gray-400 font-normal': !client.source }">
-                                        <Avatar :src="client.source.avatar" class="rounded-full block w-[18px] h-[18px]" v-if="client.source" />
-                                        <span>{{ client.source?.name || '无' }}</span>
+                                        <Avatar :src="client.source.avatar" class="rounded-full block w-[18px] h-[18px]"
+                                            v-if="client.source" />
+                                        <span>{{ client.source?.name || '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">首录人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <Avatar :src="client.creator.avatar" class="rounded-full block w-[18px] h-[18px]" v-if="client.creator" />
-                                        <span>{{ client.creator?.name || '无' }}</span>
+                                        <Avatar :src="client.creator.avatar"
+                                            class="rounded-full block w-[18px] h-[18px]" v-if="client.creator" />
+                                        <span>{{ client.creator?.name || '-' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -110,117 +123,129 @@
                             class="border-1 border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#e4faec48] to-40% to-[transparent]">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">需求信息</div>
-                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline" @click="showRequirementForm">
+                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
+                                    @click="showRequirementForm">
                                     <IconBase width="12" height="12" name="setting" />
-                                    <span class="ml-[4px] font-medium">编辑</span>
+                                    <span class="ml-[4px] font-medium">{{ client.requirements ? '编辑' : '添加' }}</span>
                                 </div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[24px] min-h-[100px] flex flex-col gap-[12px]">
-                                <div class="flex">
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">类型</div>
-                                        <div class="font-medium">二手</div>
-                                    </div>
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">总价</div>
-                                        <div class="font-medium">100-150万</div>
-                                    </div>
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">面积段</div>
-                                        <div class="font-medium">100-130m²</div>
-                                    </div>
-                                </div>
-                                <div class="flex">
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">房型</div>
-                                        <div class="font-medium">套三</div>
-                                    </div>
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">楼层</div>
-                                        <div class="font-medium">1-5楼</div>
-                                    </div>
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">朝向</div>
-                                        <div class="font-medium">南</div>
-                                    </div>
-                                </div>
-                                <div class="flex">
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">装修</div>
-                                        <div class="font-medium">清水</div>
-                                    </div>
-                                    <div class="flex flex-1 items-center gap-x-[12px]">
-                                        <div class="min-w-[55px] text-gray-400">房龄</div>
-                                        <div class="font-medium">5年以内</div>
-                                    </div>
-                                    <div class="flex flex-1"></div>
-                                </div>
-                                <div>
-                                    <div class="flex flex-1 gap-x-[12px] leading-[18px]">
-                                        <div class="min-w-[55px] text-gray-400">需求备注</div>
-                                        <div class="font-medium" :class="{ 'text-gray-400 font-normal': true }">没有留下任何备注～
+                                <template v-if="client.requirements">
+                                    <div class="flex gap-x-[8px]">
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">类型</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.demands }">
+                                                {{ client.formatedRequirements.demands || '-' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">总价</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.prices }">
+                                                {{ client.formatedRequirements.prices || '-' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">面积</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.areas }">
+                                                {{ client.formatedRequirements.areas || '-' }}
+                                            </div>
                                         </div>
                                     </div>
+                                    <div class="flex gap-x-[8px]">
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">房型</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.rooms }">
+                                                {{ client.formatedRequirements.rooms || '-' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">楼层</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.floors }">
+                                                {{ client.formatedRequirements.floors || '-' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">朝向</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.directions }">
+                                                {{ client.formatedRequirements.directions || '-' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-x-[8px]">
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">装修</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.decorations }">
+                                                {{ client.formatedRequirements.decorations || '-' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-1 items-start gap-x-[12px]">
+                                            <div class="min-w-[40px] text-gray-400">房龄</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.ages }">
+                                                {{ client.formatedRequirements.ages || '-' }}</div>
+                                        </div>
+                                        <div class="flex flex-1"></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-1 gap-x-[12px] leading-[18px]">
+                                            <div class="min-w-[40px] text-gray-400">备注</div>
+                                            <div class="font-medium"
+                                                :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.remark }">
+                                                {{ client.formatedRequirements.remark || '-' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div v-else>
+                                    <a-skeleton  />
+                                    <div class="text-center text-gray-400 mt-[8px] text-[12px]">🍃 暂无需求信息</div>
                                 </div>
-                                <!-- <a-skeleton /> -->
                             </div>
                         </div>
                         <div
-                            class="border-1 border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#fdebe448] to-30% to-[transparent]">
+                            class="border border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#fdebe448] to-[80px] to-[transparent]">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">跟进记录</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
                                 </div>
                             </div>
-                            <div class="text-[14px] text-gray-600 mt-[12px] min-h-[350px]">
-                                <div class="border-b border-gray-100 py-[12px] last:border-0">
-                                    <div class="ml-[-6px]">
-                                        <span class="font-bold text-gray-500">【拨打电话】</span>
-                                    </div>
-                                    <div class="mt-[12px] text-gray-700 leading-[18px]">详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息
-                                    </div>
-                                    <div class="flex items-center mt-[10px] text-gray-400">
-                                        <div class="flex items-center gap-x-[8px] text-[13px]">
-                                            <img class="rounded-full" width="24" height="24"
-                                                src="https://cdn.amillion.cn/saas/d0a60b401a764092b9eda3047288b1c0.png" />
-                                            <span>李诚</span>
-                                        </div>
-                                        <div class="ml-[20px]">{{ client.created_at }}</div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-gray-100 py-[12px] last:border-0">
-                                    <div class="ml-[-6px]">
-                                        <span class="font-bold text-gray-500">【拨打电话】</span>
-                                    </div>
-                                    <div class="mt-[12px] text-gray-700 leading-[18px]">详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息
-                                    </div>
-                                    <div class="flex items-center mt-[10px] text-gray-400">
-                                        <div class="flex items-center gap-x-[8px] text-[13px]">
-                                            <img class="rounded-full" width="24" height="24"
-                                                src="https://cdn.amillion.cn/saas/d0a60b401a764092b9eda3047288b1c0.png" />
-                                            <span>李诚</span>
-                                        </div>
-                                        <div class="ml-[20px]">{{ client.created_at }}</div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-gray-100 py-[12px] last:border-0">
-                                    <div class="ml-[-6px]">
-                                        <span class="font-bold text-gray-500">【拨打电话】</span>
+                            <div class="text-[14px] text-gray-600 mt-[12px] min-h-[300px]">
+                                <div class="border-b border-gray-100 py-[12px] last:border-0"
+                                    v-for="(item, index) in tracking" :key="index">
+                                    <div class="text-blue-400 ml-[-6px]">
+                                        <span class="font-medium">【{{ item.label }}】</span>
                                     </div>
                                     <div class="mt-[12px] text-gray-700 leading-[18px]">
-                                        详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息详细跟进记录信息</div>
+                                        {{ item.content }}
+                                    </div>
+                                    <div class="flex gap-[12px] mt-[12px]" v-if="item.attachments.length">
+                                        <a-image-preview-group>
+                                            <a-image :width="80" :height="80" :src="image"
+                                                :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                                v-for="(image, index) in item.attachments" :key="index" />
+                                        </a-image-preview-group>
+                                    </div>
                                     <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                         <div class="flex items-center gap-x-[8px]">
-                                            <img class="rounded-full" width="24" height="24"
-                                                src="https://cdn.amillion.cn/saas/d0a60b401a764092b9eda3047288b1c0.png" />
-                                            <span>李诚</span>
+                                            <Avatar :src="item.creator.avatar"
+                                                class="rounded-full block w-[18px] h-[18px]" />
+                                            <span>{{ item.creator.name }}</span>
                                         </div>
-                                        <div class="ml-[20px]">{{ client.created_at }}</div>
+                                        <div class="ml-[20px]">{{ item.created_at }}</div>
                                     </div>
                                 </div>
-                                <!-- <div class="mt-[24px]">
+
+                                <div class="mt-[24px]" v-if="tracking.length === 0">
                                     <a-skeleton />
-                                </div> -->
+                                    <div class="text-center text-gray-400 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -229,15 +254,15 @@
         </a-spin>
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
-                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline" @click="onSubmit">
+                <!-- <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline">
                     <IconBase width="14" height="14" name="setting" />
                     <span>编辑资料</span>
-                </div>
-                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="onSubmit">
+                </div> -->
+                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showStatusForm">
                     <SwapOutlined />
                     <span>改状态</span>
                 </div>
-                <div class="hao-btn flex items-center gap-[6px] !bg-black" @click="onSubmit">
+                <div class="hao-btn flex items-center gap-[6px] !bg-black" @click="showTrackingForm">
                     <FormOutlined />
                     <span>写跟进</span>
                 </div>
@@ -248,16 +273,29 @@
             </div>
         </template>
     </a-drawer>
-    <RequirementForm v-model:open="isRequirementOpen" :id="props.id" :payload="client.requirements" v-if="client" />
+    <RequirementForm v-model:open="isRequirementOpen" @update="onUpdate" :id="props.id" :payload="client.requirements"
+        v-if="client" />
+    <StatusForm v-model:open="isStatusOpen" @update="onUpdate" :id="props.id" :payload="{ status: client.status }"
+        v-if="client" />
+    <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
 </template>
 
 <script setup>
 import { clientsApi } from "@/services";
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from './constants'
 import { VerticalAlignTopOutlined, HistoryOutlined, WarningOutlined, SwapOutlined, FormOutlined, InfoCircleOutlined } from '@ant-design/icons-vue'
 import { formatTimeAgo } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
+import StatusForm from './StatusForm.vue'
+import TrackingForm from './TrackingForm.vue'
+import { useClientFormStore } from '@/stores/form'
+
+import {
+    priceConst, demandConst, areaConst,
+    roomConst, floorConst, directionConst,
+    decorationConst, ageConst, statusConst
+} from './constants'
 
 const props = defineProps({
     open: Boolean,
@@ -265,10 +303,27 @@ const props = defineProps({
 })
 
 const isRequirementOpen = ref(false)
+const isStatusOpen = ref(false)
+const isTrackingOpen = ref(false)
+const loading = ref(false)
+const client = ref(null)
+const tracking = ref([])
 
 const showRequirementForm = () => {
-    console.log(isRequirementOpen)
     isRequirementOpen.value = true
+}
+const showStatusForm = () => {
+    isStatusOpen.value = true
+}
+const showTrackingForm = () => {
+    isTrackingOpen.value = true
+}
+
+const clientBasicFromStore = useClientFormStore()
+const showBasicFormModal = () => {
+    clientBasicFromStore.show({
+        ...client.value
+    })
 }
 
 const emit = defineEmits(['update:open'])
@@ -282,8 +337,16 @@ const close = () => {
     emit('update:open', false)
 }
 
-const loading = ref(false)
-const client = ref(null)
+function getSelectedLabels(values = [], get) {
+    const res = []
+    values.forEach(val => {
+        const item = get(val)
+        if (item) {
+            res.push(`${item.label}`)
+        }
+    })
+    return res.join('｜')
+}
 
 const fetchClientInfo = async () => {
     if (!props.id) return
@@ -293,17 +356,60 @@ const fetchClientInfo = async () => {
         const res = await clientsApi.detail(props.id)
         if (res?.code === 0) {
             client.value = res.data
+            if (res.data.requirements) {
+                const { demands, prices, areas, rooms, floors, directions, decorations, ages, remark } = res.data.requirements
+                client.value.formatedRequirements = {
+                    demands: getSelectedLabels(demands, demandConst.get),
+                    prices: getSelectedLabels(prices, priceConst.get),
+                    areas: getSelectedLabels(areas, areaConst.get),
+                    rooms: getSelectedLabels(rooms, roomConst.get),
+                    floors: getSelectedLabels(floors, floorConst.get),
+                    directions: getSelectedLabels(directions, directionConst.get),
+                    decorations: getSelectedLabels(decorations, decorationConst.get),
+                    ages: getSelectedLabels(ages, ageConst.get),
+                    remark: remark || ''
+                }
+            }
+            client.value.statusLabel = statusConst.get(res.data.status || 0).label
         }
     } finally {
         loading.value = false
     }
 }
 
+const fetchTracking = async (page = 1) => {
+    if (!props.id) return
+    const res = await clientsApi.tracking.list({
+        client_id: props.id,
+        page
+    }).catch(() => { })
+    if (res?.code === 0) {
+        tracking.value = [...tracking.value, ...res.data.results]
+    }
+}
+
 watch(() => props.open, (val) => {
     if (val) {
         fetchClientInfo()
+        fetchTracking()
     } else {
         client.value = null
+        tracking.value = []
     }
+})
+
+const onUpdate = () => {
+    fetchClientInfo()
+}
+
+const onTrackingUpdate = () => {
+    tracking.value = []
+    fetchTracking()
+}
+
+onMounted(() => {
+    clientBasicFromStore.on('success', () => {
+        fetchClientInfo()
+    })
 })
 </script>

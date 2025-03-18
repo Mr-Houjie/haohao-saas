@@ -109,7 +109,7 @@ onMounted(async () => {
               </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">用户名</dt>
+              <dt class="text-sm/6 font-medium text-gray-900">账号</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
                 {{ userStore.user.username }}
               </dd>
@@ -151,8 +151,8 @@ onMounted(async () => {
     <a-modal v-model:open="isModalOpen" title="修改个人信息" ok-text="保存" cancel-text="取消" @ok="handleOk">
       <div class="my-[20px]">
         <a-form layout="vertical">
-          <a-form-item label="用户名">
-            <a-input v-model:value="editFormData.username" placeholder="请输入姓名" />
+          <a-form-item label="账号">
+            <a-input v-model:value="editFormData.username" placeholder="请输入账号（字母、数字和下划线）" />
           </a-form-item>
           <a-form-item label="电话号码">
             <a-input v-model:value="editFormData.phone" placeholder="请输入电话号码" />

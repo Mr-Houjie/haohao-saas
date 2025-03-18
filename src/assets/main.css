@@ -57,5 +57,19 @@ dd {
 }
 
 .hao-btn-outline {
-    @apply rounded px-[12px] py-[6px] cursor-pointer font-medium text-black transition-transform outline hover:scale-102 active:scale-98;
+    @apply rounded leading-none px-[12px] py-[6px] cursor-pointer font-medium text-black transition-transform outline hover:scale-102 active:scale-98;
+}
+
+.client-status-0 {
+    @apply leading-none rounded whitespace-nowrap bg-green-600 text-white font-medium text-[13px] px-[8px] py-[4px];
+}
+.client-status-1 {
+    @apply leading-none rounded whitespace-nowrap bg-red-600 text-white font-medium text-[13px] px-[8px] py-[4px];
+}
+.client-status-2, 
+.client-status-3 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-200 text-gray-400 font-medium text-[13px] px-[8px] py-[4px];
+}
+.client-status-4 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-100 border border-dashed text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
 }

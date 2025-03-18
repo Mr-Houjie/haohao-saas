@@ -6,11 +6,11 @@
 		</main>
 	</div>
 	<HouseForm />
-	<ClientForm />
+	<ClientBasicForm />
 </template>
 
 <script setup>
 import Sidebar from './components/Sidebar.vue';
 import HouseForm from '@/components/house/CreateForm.vue';
-import ClientForm from '@/components/client/CreateForm.vue';
+import ClientBasicForm from '@/components/client/BasicForm.vue';
 </script>

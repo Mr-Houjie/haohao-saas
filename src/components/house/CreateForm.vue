@@ -1,7 +1,7 @@
 <template>
   <a-modal
     v-model:open="store.isOpen"
-    :title="!store.payload.id ? '添加房源' : '编辑房源'"
+    :title="!store.payload ? '添加房源' : '编辑房源'"
     :width="720"
     :mask-closable="false"
     ok-text="保存"

@@ -1,27 +1,38 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import mitt from 'mitt'
 
 export const useClientFormStore = defineStore('clientForm', () => {
   const isOpen = ref(false)
-  const payload = ref({})
+  const payload = ref(null)
+  const emitter = mitt()
   
-  function show(payload = {}) {
+  function show(data) {
     isOpen.value = true
-    payload.value = {
-      ...payload
-    }
+    payload.value = data ? {
+      ...data
+    } : null
   }
 
   function close() {
     isOpen.value = false
+    payload.value = null
   }
-
-  return { isOpen, payload, show, close }
+  
+  return { 
+    isOpen, 
+    payload, 
+    show, 
+    close,
+    on: emitter.on,
+    emit: emitter.emit,
+    off: emitter.off
+  }
 })
 
 export const useHouseFormStore = defineStore('houseForm', () => {
   const isOpen = ref(false)
-  const payload = ref({})
+  const payload = ref(null)
   
   function show(payload = {}) {
     isOpen.value = true
@@ -32,8 +43,8 @@ export const useHouseFormStore = defineStore('houseForm', () => {
 
   function close() {
     isOpen.value = false
+    payload.value = null
   }
 
   return { isOpen, payload, show, close }
 })
-

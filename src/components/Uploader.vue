@@ -1,6 +1,6 @@
 <template>
     <a-upload v-bind="attrs" :headers="headers" :action="uploadUrl" :file-list="fileList" @change="handleChange">
-        <div v-if="showUploadButton">
+        <div class="text-gray-400" v-if="showUploadButton">
             <loading-outlined v-if="loading"></loading-outlined>
             <plus-outlined v-else></plus-outlined>
             <div class="ant-upload-text">上传</div>
@@ -25,7 +25,7 @@ const props = defineProps({
   fileList: {
     type: Array,
     default: () => [],
-  },
+  }
 });
 
 const userStore = useUserStore()
@@ -56,7 +56,6 @@ const handleChange = (info) => {
 </script>
 
 <style scoped>
-/* 覆盖 Ant Design Vue 的动画效果 */
 :deep(.ant-upload-animate-inline-appear),
 :deep(.ant-upload-animate-inline-enter),
 :deep(.ant-upload-animate-inline-leave) {
@@ -81,5 +80,8 @@ const handleChange = (info) => {
 :deep(.ant-upload-animate-inline-enter),
 :deep(.ant-upload-animate-inline-leave) {
   animation-duration: 0s !important;
+}
+.rounded-ful .ant-upload-list-picture-card {
+  border-radius: 100px!important;
 }
 </style>

@@ -2,14 +2,14 @@ function isBlank(value) {
     return value === null || value === undefined || value === '';
 }
 
-function _get(value = '', deco) {
+function _get(value = '', wrapCustom) {
     if (isBlank(value)) {
         return "";
     }
     let option = this.options.find(option => option.value === value);
     if (option) return option
 
-    if (deco) {
+    if (wrapCustom) {
         try {
             const unit = this.unit
             const arr = JSON.parse(value)
@@ -55,11 +55,11 @@ export const genderConst = {
 export const statusConst = {
     options: [
         {
-            label: "未转正",
+            label: "资料客",
             value: 0
         },
         {
-            label: "求购",
+            label: "正式",
             value: 1
         },
         {
@@ -300,3 +300,51 @@ export const ageConst = {
     ],
     get: (val) => _get.call(ageConst, val)
 }
+
+
+export const channelConst = {
+    options: [
+        {
+            label: "线上直播",
+            value: "线上直播"
+        },
+        {
+            label: "同事介绍",
+            value: "同事介绍"
+        },
+        {
+            label: "圈友",
+            value: "圈友"
+        },
+        {
+            label: "平台",
+            value: "平台"
+        },
+    ]
+}
+
+export const trackingConst = {
+    options: [
+        {
+            label: "回拨",
+            value: "回拨"
+        },
+        {
+            label: "推房",
+            value: "推房"
+        },
+        {
+            label: "带看",
+            value: "带看"
+        },
+        {
+            label: "维护",
+            value: "维护"
+        },
+        {
+            label: "其他",
+            value: "其他"
+        },
+    ]
+}
+

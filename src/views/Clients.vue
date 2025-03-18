@@ -11,7 +11,7 @@
       <div>
         <div
           class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
-          @click="formStore.show">
+          @click="formStore.show()">
           <IconBase width="18" height="18" name="plus" />
           <span>添加客源</span>
         </div>
@@ -35,6 +35,15 @@
                 <span>{{ record.no }}</span>
               </div>
             </template>
+            <template v-if="column.dataIndex === 'status'">
+              <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'owner'">
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.owner.avatar" />
+                <span class="text-gray-600">{{ record.owner.name }}</span>
+              </div>
+            </template>
             <template v-if="column.dataIndex === 'name'">
               <a style="color:var(--color-primary);font-weight: 500;" @click="showProfile(record)">{{ text }}</a>
             </template>
@@ -53,6 +62,8 @@ import { clientsApi } from '@/services'
 import Loading from '@/components/Loading'
 import Profile from '@/components/client/Profile.vue'
 import { FieldNumberOutlined } from '@ant-design/icons-vue'
+import { statusConst } from '@/components/client/constants'
+import { formatTimeAgo } from '@/utils/helper'
 
 const hasNext = ref(false)
 // const page = ref(1)
@@ -95,34 +106,23 @@ const columns = [
     fixed: true
   },
   {
-    title: '电话',
-    dataIndex: 'phone',
-  },
-  {
     title: '状态',
     dataIndex: 'status',
   },
   {
+    title: '电话',
+    dataIndex: 'phone',
+  },
+  {
     title: '归属人',
-    dataIndex: 'owner',
-    customRender: ({ record }) => {
-      return record?.owner ? record.owner.name : ''
+    dataIndex: 'owner'
+  },
+  {
+    title: '最新跟进',
+    dataIndex: 'latest_tracking_at',
+    customRender: ({ text }) => {
+      return text ? formatTimeAgo(text): '-'
     }
-  },
-  {
-    title: '首录人',
-    dataIndex: 'creator',
-    customRender: ({ record }) => {
-      return record?.creator ? record.creator.name : ''
-    }
-  },
-  {
-    title: '备注',
-    dataIndex: 'remark',
-  },
-  {
-    title: '创建时间',
-    dataIndex: 'created_at'
   },
 ];
 

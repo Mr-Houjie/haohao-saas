@@ -127,7 +127,7 @@ const VNodes = defineComponent({
   },
 });
 
-const emit = defineEmits(['update:open'])
+const emit = defineEmits(['update:open', 'update'])
 
 const isOpen = computed({
   get: () => props.open,
@@ -272,15 +272,16 @@ const onSubmit = async () => {
     ages: extractValues(formState.ages),
     remark: formState.remark
   }
+
   const res = await clientsApi.requirements({
     client_id: props.id,
     ...payload
   }).catch(() => { })
-  console.log(res)
-  // if (res && res.code === 0) {
-  //   message.success('添加成功')
-  //   store.close()
-  // }
   loading.close()
+  if (res && res.code === 0) {
+    emit('update')
+    message.success('提交成功')
+    close()
+  }
 };
-</script>@/components/loading
+</script>

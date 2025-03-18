@@ -8,6 +8,7 @@
     :options="options"
     @search="handleSearch"
     @change="handleChange"
+    :disabled="disabled"
     allowClear
   >
     <template #option="{ label, avatar }">
@@ -35,6 +36,14 @@ const props = defineProps({
   placeholder: {
     type: String,
     default: '请选择用户'
+  },
+  defaultUser: {
+    type: Object,
+    default: null
+  },
+  disabled: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -59,7 +68,14 @@ const handleSearch = debounce(async (value = '') => {
   }
 }, 300)
 
-onMounted(() => {
+onMounted(async () => {
+  if (props.defaultUser) {
+    options.value = [{
+      label: props.defaultUser.name,
+      value: props.defaultUser.id,
+      avatar: props.defaultUser.avatar
+    }]
+  }
   handleSearch()
 })
 
