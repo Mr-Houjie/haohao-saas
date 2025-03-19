@@ -21,7 +21,7 @@
     </a-modal>
 </template>
 <script setup>
-import { ref, computed, reactive } from 'vue';
+import { ref, computed, reactive, watch} from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
@@ -37,6 +37,10 @@ const formState = reactive({
     status: props.payload?.status || 0,
     content: ''
 });
+
+watch(() => props.payload?.status, (newVal) => {
+    formState.status = newVal || 0
+})
 
 const emit = defineEmits(['update:open', 'update'])
 

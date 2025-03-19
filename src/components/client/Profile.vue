@@ -1,7 +1,9 @@
 <template>
     <a-drawer v-model:open="isOpen" :title="'客户资料' + (client ? ' #' + client.no : '')" placement="right" width="75vw"
         :header-style="{ border: 'none', background: 'var(--color-bg)' }"
-        :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :closable="false">
+        :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }"
+        :mask-style="{ backdropFilter: 'blur(2px)' }"
+        :closable="false">
         <a-spin :spinning="loading">
             <div class="min-h-[80vh] leading-none">
                 <div class="flex gap-x-[12px] items-start" v-if="client">
@@ -10,8 +12,7 @@
                         <div class="flex items-center justify-between">
                             <div class="text-[18px] font-medium">
                                 <span class="highlight">{{ client.name }}</span>
-                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{
-        genderConst.get(client.gender).label }})</span>
+                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{ genderConst.get(client.gender).label }})</span>
                             </div>
                             <div class="cursor-pointer text-[12px] rounded-full hover:text-black"
                                 @click="showBasicFormModal">
@@ -37,7 +38,7 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">来源渠道</div>
-                                <div class="font-medium" :class="{ 'text-gray-400 font-normal': !client.weixin }">
+                                <div class="font-medium" :class="{ 'text-gray-400 font-normal': !client.source_channel }">
                                     {{ client.source_channel || '-' }}
                                 </div>
                             </div>
@@ -51,7 +52,7 @@
                                 </div>
                             </div>
                             <div class="flex">
-                                <div class="min-w-[65px] text-gray-400">创建日期</div>
+                                <div class="min-w-[65px] text-gray-400">录入时间</div>
                                 <div>
                                     <a-tooltip placement="topLeft" :title="client.created_at">
                                         <span class="font-medium">{{ formatTimeAgo(client.created_at) }}</span>
@@ -103,11 +104,11 @@
                                 快捷操作</div>
 
                             <div class="flex gap-[12px] whitespace-nowrap flex-wrap text-[13px]">
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onSubmit">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onPinnedChange">
                                     <VerticalAlignTopOutlined />
-                                    <span>置顶</span>
+                                    <span>{{ client.is_pinned ? '取消置顶' : '置顶'}}</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" @click="onSubmit">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="client.status !== 2" @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
                                 </div>
@@ -219,7 +220,8 @@
                             <div class="text-[14px] text-gray-600 mt-[12px] min-h-[300px]">
                                 <div class="border-b border-gray-100 py-[12px] last:border-0"
                                     v-for="(item, index) in tracking" :key="index">
-                                    <div class="text-blue-400 ml-[-6px]">
+                                    <div class="text-blue-500">
+                                        <CheckCircleOutlined />
                                         <span class="font-medium">【{{ item.label }}】</span>
                                     </div>
                                     <div class="mt-[12px] text-gray-700 leading-[18px]">
@@ -275,7 +277,7 @@
     </a-drawer>
     <RequirementForm v-model:open="isRequirementOpen" @update="onUpdate" :id="props.id" :payload="client.requirements"
         v-if="client" />
-    <StatusForm v-model:open="isStatusOpen" @update="onUpdate" :id="props.id" :payload="{ status: client.status }"
+    <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
         v-if="client" />
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
 </template>
@@ -284,7 +286,11 @@
 import { clientsApi } from "@/services";
 import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from './constants'
-import { VerticalAlignTopOutlined, HistoryOutlined, WarningOutlined, SwapOutlined, FormOutlined, InfoCircleOutlined } from '@ant-design/icons-vue'
+import { message } from 'ant-design-vue';
+import {
+    VerticalAlignTopOutlined, HistoryOutlined, WarningOutlined,
+    SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined
+} from '@ant-design/icons-vue'
 import { formatTimeAgo } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
 import StatusForm from './StatusForm.vue'
@@ -308,11 +314,21 @@ const isTrackingOpen = ref(false)
 const loading = ref(false)
 const client = ref(null)
 const tracking = ref([])
+const statusFormPayload = ref({})
 
 const showRequirementForm = () => {
     isRequirementOpen.value = true
 }
 const showStatusForm = () => {
+    statusFormPayload.value = {
+        status: client.value.status
+    }
+    isStatusOpen.value = true
+}
+const showDisableStatusForm = () => {
+    statusFormPayload.value = {
+        status: 2
+    }
     isStatusOpen.value = true
 }
 const showTrackingForm = () => {
@@ -326,7 +342,7 @@ const showBasicFormModal = () => {
     })
 }
 
-const emit = defineEmits(['update:open'])
+const emit = defineEmits(['update:open', 'update'])
 
 const isOpen = computed({
     get: () => props.open,
@@ -400,11 +416,29 @@ watch(() => props.open, (val) => {
 
 const onUpdate = () => {
     fetchClientInfo()
+    emit('update')
 }
 
 const onTrackingUpdate = () => {
     tracking.value = []
     fetchTracking()
+}
+
+const onStatusUpdate = () => {
+    onUpdate()
+    onTrackingUpdate()
+}
+
+const onPinnedChange = async () => {
+    const res = await clientsApi.pinned.create({
+        client_id: props.id,
+        status: !client.value.is_pinned
+    })
+    if (res?.code === 0) {
+        client.value.is_pinned = !client.value.is_pinned
+        message.success('操作成功')
+        emit('update', 'pinned')
+    }
 }
 
 onMounted(() => {

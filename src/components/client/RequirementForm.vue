@@ -5,13 +5,13 @@
       <a-row :gutter="16" class="mt-[24px]">
         <a-col :span="8">
           <a-form-item label="类型" name="demand">
-            <a-select v-model:value="formState.demands" :options="demandConst.options" placeholder="请选择需求类型" mode="tags"
+            <a-select v-model:value="formState.demands" :options="demandConst.options" placeholder="请选择需求类型" mode="multiple"
               allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="总价" name="prices">
-            <a-select v-model:value="formState.prices" :options="priceConst.options" mode="tags">
+            <a-select v-model:value="formState.prices" :options="priceConst.options" mode="multiple">
               <template #dropdownRender="{ menuNode: menu }">
                 <v-nodes :vnodes="menu" />
                 <div class="border-t border-gray-100 mt-[12px] pb-[8px]">
@@ -33,7 +33,7 @@
         </a-col>
         <a-col :span="8">
           <a-form-item label="面积" name="areas">
-            <a-select v-model:value="formState.areas" :options="areaConst.options" mode="tags">
+            <a-select v-model:value="formState.areas" :options="areaConst.options" mode="multiple">
               <template #dropdownRender="{ menuNode: menu }">
                 <v-nodes :vnodes="menu" />
                 <div class="border-t border-gray-100 mt-[12px] pb-[8px]">
@@ -57,20 +57,20 @@
       <a-row :gutter="16">
         <a-col :span="8">
           <a-form-item label="房型" name="rooms">
-            <a-select v-model:value="formState.rooms" :options="roomConst.options" placeholder="请选择房型" mode="tags"
+            <a-select v-model:value="formState.rooms" :options="roomConst.options" placeholder="请选择房型" mode="multiple"
               allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="楼层" name="floors">
-            <a-select v-model:value="formState.floors" :options="floorConst.options" placeholder="请选择楼层" mode="tags"
+            <a-select v-model:value="formState.floors" :options="floorConst.options" placeholder="请选择楼层" mode="multiple"
               allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="朝向" name="directions">
             <a-select v-model:value="formState.directions" :options="directionConst.options" placeholder="请选择朝向"
-              mode="tags" allowClear></a-select>
+              mode="multiple" allowClear></a-select>
           </a-form-item>
         </a-col>
       </a-row>
@@ -78,12 +78,12 @@
         <a-col :span="8">
           <a-form-item label="装修" name="decorations">
             <a-select v-model:value="formState.decorations" :options="decorationConst.options" placeholder="请选择装修"
-              mode="tags" allowClear></a-select>
+              mode="multiple" allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="房龄" name="ages">
-            <a-select v-model:value="formState.ages" :options="ageConst.options" placeholder="请选择房龄" mode="tags"
+            <a-select v-model:value="formState.ages" :options="ageConst.options" placeholder="请选择房龄" mode="multiple"
               allowClear></a-select>
           </a-form-item>
         </a-col>

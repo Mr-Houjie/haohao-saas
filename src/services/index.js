@@ -54,6 +54,12 @@ export const clientsApi = {
     requirements: async (payload) => {
         return request.post(`/client_requirements/`, payload).catch(() => {});
     },
+    search: async (payload) => {
+        return request.get(`/clients/search/`, { params: payload }).catch(() => {});
+    },
+    filter:  async (page, payload) => {
+        return request.post(`/clients/filter/?page=${page}`, payload).catch(() => {});
+    },
     tracking: {
         list: async (payload) => {
             return request.get(`/client_tracking/`, { params: payload }).catch(() => {});
@@ -61,6 +67,14 @@ export const clientsApi = {
         create: async (payload) => {
             return request.post(`/client_tracking/`, payload).catch(() => {});
         },
+    },
+    pinned: {
+        list: async (payload) => {
+            return request.get(`/client_pinned/`, { params: payload }).catch(() => {});
+        },
+        create: async (payload) => {
+            return request.post(`/client_pinned/`, payload).catch(() => {});
+        }
     }
 }
 

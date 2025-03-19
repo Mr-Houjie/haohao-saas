@@ -59,19 +59,19 @@ export const statusConst = {
             value: 0
         },
         {
-            label: "正式",
+            label: "正式客",
             value: 1
         },
         {
-            label: "无效",
+            label: "无效客",
             value: 2
         },
         {
-            label: "已成交",
+            label: "成交客",
             value: 3
         },
         {
-            label: "暂缓",
+            label: "暂缓客",
             value: 4
         },
     ],
@@ -345,6 +345,19 @@ export const trackingConst = {
             label: "其他",
             value: "其他"
         },
+    ]
+}
+
+export const hasTrackingConst = {
+    options: [
+        {
+            label: "有跟进",
+            value: 1
+        },
+        {
+            label: "无跟进",
+            value: 0
+        }
     ]
 }
 

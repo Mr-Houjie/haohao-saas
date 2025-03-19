@@ -1,6 +1,7 @@
 import IconBuilding from "./IconBuilding.vue";
 import IconCheck from "./IconCheck.vue";
 import IconClose from "./IconClose.vue";
+import IconFilter from "./IconFilter.vue";
 import IconHome from "./IconHome.vue";
 import IconHouseAdd from "./IconHouseAdd.vue";
 import IconLogout from "./IconLogout.vue";
@@ -27,5 +28,6 @@ export default {
   IconCheck,
   IconLogout,
   IconMore,
-  IconClose
+  IconClose,
+  IconFilter
 };
