@@ -2,26 +2,18 @@
 </script>
 
 <template>
-  <section class="px-[20px] leading-none">
+  <section class="pr-[20px] leading-none">
     <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/85 z-10 backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>客源中心</span>
       </div>
       <div class="flex gap-x-[20px] items-center whitespace-nowrap">
-        <a-auto-complete
-          style="width: 250px"
-          v-model:value="searchKeyword"
-          placeholder="请输入客源名字/电话/备注信息"
-          :options="suggestResults"
-          @search="handleSearch"
-          @select="onSeachResultSelected"
-          class="rounded-autocomplete"
-          allowClear
-          popupClassName="search-result-popup"
-        >
+        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入客源名字/电话/备注信息"
+          :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
+          allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">
-            <div class="flex justify-between items-center" @click="onSeachResultSelected(id)">
-              <span class="text-gray-800 font-medium">{{ name }}</span>
+            <div class="flex justify-between items-center py-[2px]" @click="onSeachResultSelected(id)">
+              <span class="text-gray-600 font-medium">{{ name }}</span>
               <span :class="'client-status-' + status">
                 {{ statusConst.get(status)?.label }}
               </span>
@@ -33,7 +25,8 @@
             <div class="w-[535px] p-[10px] max-h-[80vh] overflow-scroll mr-[-10px] pr-[20px]">
               <div class="flex justify-between items-center leading-none">
                 <span class="font-medium text-[16px]">筛选条件</span>
-                <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black" @click="resetFilter">
+                <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
+                  @click="resetFilter">
                   <ClearOutlined />
                   <span>重置</span>
                 </span>
@@ -41,13 +34,16 @@
               <div class="mt-[12px]">
                 <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
                   <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">客池</div>
+                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
-                    <a-checkbox-group v-model:value="filterState.status" name="checkboxgroup"
-                      :options="statusConst.options" />
+                    <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">归属人</div>
-                    <UserPicker style="width: 300px;" placeholder="请选择归属人" v-model="filterState.owner_id" />
+                    <UserPicker style="width: 400px;" placeholder="请选择归属人" v-model="filterState.owner_id" />
                   </div>
                   <!-- <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">来源人</div>
@@ -55,61 +51,54 @@
                   </div> -->
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">跟进</div>
-                    <a-radio-group v-model:value="filterState.has_tracking" :options="hasTrackingConst.options" />
+                    <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
                   </div>
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">需求</div>
-                    <a-checkbox-group v-model:value="filterState.demands" name="checkboxgroup"
-                      :options="demandConst.options" />
+                    <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">总价</div>
-                    <a-checkbox-group v-model:value="filterState.prices" name="checkboxgroup"
-                      :options="priceConst.options" />
+                    <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">面积</div>
-                    <a-checkbox-group v-model:value="filterState.areas" name="checkboxgroup"
-                      :options="areaConst.options" />
+                    <a-checkbox-group v-model:value="filterState.areas" :options="areaConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">房型</div>
-                    <a-checkbox-group v-model:value="filterState.rooms" name="checkboxgroup"
-                      :options="roomConst.options" />
+                    <a-checkbox-group v-model:value="filterState.rooms" :options="roomConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">楼层</div>
-                    <a-checkbox-group v-model:value="filterState.floors" name="checkboxgroup"
-                      :options="floorConst.options" />
+                    <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">朝向</div>
-                    <a-checkbox-group v-model:value="filterState.directions" name="checkboxgroup"
-                      :options="directionConst.options" />
+                    <a-checkbox-group v-model:value="filterState.directions" :options="directionConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">装修</div>
-                    <a-checkbox-group v-model:value="filterState.decorations" name="checkboxgroup"
-                      :options="decorationConst.options" />
+                    <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">房龄</div>
-                    <a-checkbox-group v-model:value="filterState.ages" name="checkboxgroup"
-                      :options="ageConst.options" />
+                    <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
                   </div>
                 </div>
               </div>
             </div>
           </template>
           <div
-            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103"
-          >
+            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
             <IconBase width="16" height="16" name="filter" />
             <span>筛选客源</span>
-            <div class="absolute right-[-8px] top-[-8px] bg-red-500 text-white px-[4px] py-[2px] rounded-full text-[11px]" v-if="isActiveFilter">选中</div>
+            <div
+              class="absolute right-[-8px] top-[-8px] bg-red-500 text-white px-[4px] py-[2px] rounded-full text-[11px]"
+              v-if="isActiveFilter">选中</div>
           </div>
         </a-popover>
         <div
@@ -120,8 +109,8 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] border-1 border-gray-100 mb-[12px]" v-if="pinnedList.length">
-      <h5>置顶客源 ({{ pinnedTotalCount }})</h5>
+    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="pinnedList.length">
+      <h5 class="text-[16px]">置顶客源 ({{ pinnedTotalCount }})</h5>
       <div class="flex items-start gap-[12px] text-[14px] mt-[12px]">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
@@ -133,25 +122,26 @@
         </div>
       </div>
     </div>
-    <div class="bg-white rounded p-[20px] border-1 border-gray-100">
-      <h5>客源列表<span v-if="totalCount">({{ totalCount }})</span></h5>
+    <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
+      <h5 class="flex items-center gap-x-[12px] text-[16px]">
+        <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
+        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }" @click="handleRefresh" title="刷新"><ReloadOutlined /></div>
+      </h5>
       <div class="mt-[12px]">
-        <a-table
-          :columns="columns"
-          :data-source="clientList"
-          bordered
-          :loading="tableLoading"
-          :pagination="{
-            total: totalCount,
-            current: currentPage,
-            pageSize: 30,
-            showTotal: (total) => `共 ${total} 条`,
-            onChange: handlePageChange
-          }"
-        >
+        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
+          total: totalCount,
+          current: currentPage,
+          pageSize: 30,
+          showTotal: (total) => `共 ${total} 条`,
+          onChange: handlePageChange
+        }" :scroll="{ x: 1100 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'no'">
-              <div class="flex gap-x-[4px] text-gray-500">
+              <div class="relative flex gap-x-[4px] text-gray-500">
+                <div
+                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]" v-if="!record.owner">
+                  <span class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
+                </div>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
                 <span>{{ record.no }}</span>
               </div>
@@ -162,17 +152,52 @@
             <template v-if="column.dataIndex === 'owner'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
                 <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.owner.avatar" />
-                <span class="text-gray-600">{{ record.owner.name }}</span>
+                <span class="text-gray-600 text-[13px]">{{ record.owner.name }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'source'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.source">
                 <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.source.avatar" />
-                <span class="text-gray-600">{{ record.source.name }}</span>
+                <span class="text-gray-600 text-[13px]">{{ record.source.name }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'name'">
               <a style="color:var(--color-primary);font-weight: 500;" @click="showProfile(record)">{{ text }}</a>
+            </template>
+            <template v-if="column.dataIndex === 'created_at'">
+              <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'remark'">
+              <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'latest_tracking'">
+              <a-popover v-if="record.latest_tracking">
+                <template #content>
+                  <div class="max-w-[250px]">
+                    <div class="text-blue-500 text-[14px]">
+                      <CheckCircleOutlined />
+                      <span class="font-medium">【{{ record.latest_tracking.label }}】</span>
+                    </div>
+                    <div class="mt-[4px] text-gray-700 leading-[18px] text-[13px]">
+                      {{ record.latest_tracking.content }}
+                    </div>
+                    <div class="flex items-center mt-[8px] text-gray-400 text-[12px]">
+                      <div class="flex items-center gap-x-[8px]">
+                        <Avatar :src="record.latest_tracking.creator.avatar" class="rounded-full block w-[18px] h-[18px]" />
+                        <span>{{ record.latest_tracking.creator.name }}</span>
+                      </div>
+                      <div class="ml-[20px]">{{ record.latest_tracking.created_at }}</div>
+                    </div>
+                  </div>
+                </template>
+                <div class="cursor-default leading-none text-[12px]">
+                  <div class="text-gray-500 mb-[4px]">{{ formatTimeAgo(record.latest_tracking.created_at) }}</div>
+                  <div class="inline-block bg-gray-100 rounded-[2px] px-[5px] py-[3px] text-blue-500 font-medium">
+                    <CheckCircleOutlined />
+                    <span class="ml-[3px]">{{ record.latest_tracking.label }}</span>
+                  </div>
+                </div>
+              </a-popover>
             </template>
           </template>
         </a-table>
@@ -187,10 +212,10 @@ import { reactive, onMounted, ref, watch } from 'vue';
 import { useClientFormStore } from '@/stores/form';
 import { clientsApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
-import { FieldNumberOutlined, ClearOutlined } from '@ant-design/icons-vue'
+import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
-  roomConst, floorConst, directionConst,
+  roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
 } from '@/components/client/constants'
 import { formatTimeAgo } from '@/utils/helper'
@@ -219,8 +244,9 @@ const defaultFilterValues = {
   directions: [],
   decorations: [],
   ages: [],
-  has_tracking: null,
-  demands: []
+  trackings: [],
+  demands: [],
+  pools: []
 }
 const filterState = ref({
   ...defaultFilterValues
@@ -228,6 +254,7 @@ const filterState = ref({
 
 const suggestResults = ref([])
 const searchKeyword = ref('')
+const isRefreshing = ref(false)
 
 const handleSearch = async (val) => {
   if (!val) {
@@ -256,7 +283,7 @@ const fetchList = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    clientList.value = [...clientList.value, ...results]
+    clientList.value = results
     totalCount.value = count
   }
   tableLoading.value = false
@@ -276,7 +303,8 @@ const columns = [
   {
     title: '编号',
     dataIndex: 'no',
-    fixed: true
+    fixed: true,
+    width: 110
   },
   {
     title: '姓名',
@@ -286,32 +314,41 @@ const columns = [
   {
     title: '状态',
     dataIndex: 'status',
+    width: 100
   },
   {
     title: '电话',
     dataIndex: 'phone',
+    width: 130
   },
   {
     title: '归属人',
     dataIndex: 'owner'
   },
   {
-    title: '来源人',
-    dataIndex: 'source'
-  },
-  {
     title: '最新跟进',
-    dataIndex: 'latest_tracking_at',
-    customRender: ({ text }) => {
-      return text ? formatTimeAgo(text): '-'
-    }
+    dataIndex: 'latest_tracking',
+    width: 150
   },
   {
     title: '录入时间',
     dataIndex: 'created_at',
     customRender: ({ text }) => {
       return text ? formatTimeAgo(text): '-'
+    },
+    width: 120
+  },
+  {
+    title: '备注',
+    dataIndex: 'remark',
+    width: 160,
+    ellipsis: {
+      showTitle: true
     }
+  },
+  {
+    title: '来源人',
+    dataIndex: 'source'
   }
 ];
 
@@ -330,9 +367,19 @@ const onUpdate = (type) => {
 
 const fetchClientsByFilter = async () => {
   tableLoading.value = true
-  const res = await clientsApi.filter(currentPage.value, {
+  const payload = {
     ...filterState.value
-  })
+  }
+
+  const trackings = filterState.value.trackings
+  payload.has_tracking = trackings.length === 1 ? trackings[0]: null
+  delete payload.trackings
+
+  const pools = filterState.value.pools
+  payload.pool = pools.length === 1 ? pools[0]: null
+  delete payload.pools
+
+  const res = await clientsApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value =!!next
@@ -344,12 +391,10 @@ const fetchClientsByFilter = async () => {
 
 const hasActiveFilters = () => {
   if (filterState.value.owner_id) return true
-
-  if (filterState.value.has_tracking !== null) return true
   
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors', 
-    'directions', 'decorations', 'ages', 'demands']
+    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools']
   
   return arrayFilters.some(key => filterState.value[key]?.length > 0)
 }
@@ -369,6 +414,15 @@ const handlePageChange = (page) => {
   }
 }
 
+const handleRefresh = async () => {
+  if (isRefreshing.value) return
+  isRefreshing.value = true
+  await fetchList()
+  setTimeout(() => {
+    isRefreshing.value = false
+  }, 1000)
+}
+
 watch(filterState, () => {
   currentPage.value = 1
   isActiveFilter.value = hasActiveFilters()
@@ -376,4 +430,3 @@ watch(filterState, () => {
 }, { deep: true })
 
 </script>
-

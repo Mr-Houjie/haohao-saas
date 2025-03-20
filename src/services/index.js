@@ -57,6 +57,10 @@ export const clientsApi = {
     search: async (payload) => {
         return request.get(`/clients/search/`, { params: payload }).catch(() => {});
     },
+    // 转公客
+    release: async (payload) => {
+        return request.post(`/clients/release/`, payload).catch(() => {});
+    },
     filter:  async (page, payload) => {
         return request.post(`/clients/filter/?page=${page}`, payload).catch(() => {});
     },

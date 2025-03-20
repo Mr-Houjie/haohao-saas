@@ -5,7 +5,7 @@
             <a-row :gutter="16" class="mt-[24px]">
                 <a-col :span="8">
                     <a-form-item label="跟进目的" name="label">
-                        <a-select v-model:value="formState.label" :options="trackingConst.options" placeholder="请选择跟进目的" />
+                        <a-select style="width: 250px" v-model:value="formState.label" :options="trackingConst.options" placeholder="请选择跟进目的" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -43,7 +43,7 @@ const props = defineProps({
 })
 
 const formState = reactive({
-    label: '',
+    label: null,
     content: '',
     files: []
 });

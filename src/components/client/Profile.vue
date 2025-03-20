@@ -1,8 +1,7 @@
 <template>
     <a-drawer v-model:open="isOpen" :title="'客户资料' + (client ? ' #' + client.no : '')" placement="right" width="75vw"
         :header-style="{ border: 'none', background: 'var(--color-bg)' }"
-        :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }"
-        :mask-style="{ backdropFilter: 'blur(2px)' }"
+        :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
         :closable="false">
         <a-spin :spinning="loading">
             <div class="min-h-[80vh] leading-none">
@@ -12,7 +11,8 @@
                         <div class="flex items-center justify-between">
                             <div class="text-[18px] font-medium">
                                 <span class="highlight">{{ client.name }}</span>
-                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{ genderConst.get(client.gender).label }})</span>
+                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{
+        genderConst.get(client.gender).label }})</span>
                             </div>
                             <div class="cursor-pointer text-[12px] rounded-full hover:text-black"
                                 @click="showBasicFormModal">
@@ -28,7 +28,8 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">电话</div>
-                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone || '-' }}</div>
+                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone ||
+        '-' }}</div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">微信号</div>
@@ -38,15 +39,17 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">来源渠道</div>
-                                <div class="font-medium" :class="{ 'text-gray-400 font-normal': !client.source_channel }">
+                                <div class="font-medium"
+                                    :class="{ 'text-gray-400 font-normal': !client.source_channel }">
                                     {{ client.source_channel || '-' }}
                                 </div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">最新跟进</div>
-                                <div>
-                                    <a-tooltip placement="topLeft" :title="client.latest_tracking_at">
-                                        <span class="font-medium">{{ formatTimeAgo(client.latest_tracking_at) }}</span>
+                                <div v-if="client.latest_tracking">
+                                    <a-tooltip placement="topLeft" :title="client.latest_tracking.created_at">
+                                        <span class="font-medium">{{ formatTimeAgo(client.latest_tracking.created_at)
+                                            }}</span>
                                         <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
                                 </div>
@@ -61,7 +64,7 @@
                                 </div>
                             </div>
                             <div
-                                class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[20px] mt-[8px]">
+                                class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 相关员工</div>
                             <div class="flex flex-col gap-y-[12px]">
                                 <div class="flex flex-1">
@@ -91,24 +94,23 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">备注</div>
+                            <div class="text-[12px] leading-[16px]" :class="{ 'text-gray-400 font-normal': !client.remark }">{{ client.remark || '没有留下任何备注～' }}</div>
                             <div
-                                class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[20px] mt-[8px]">
-                                备注</div>
-                            <div class="text-[13px]" :class="{ 'text-gray-400 font-normal': !client.remark }">{{
-        client.remark ||
-        '没有留下任何备注～' }}</div>
-
-
-                            <div
-                                class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[20px] mt-[8px]">
+                                class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 快捷操作</div>
 
                             <div class="flex gap-[12px] whitespace-nowrap flex-wrap text-[13px]">
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onPinnedChange">
                                     <VerticalAlignTopOutlined />
-                                    <span>{{ client.is_pinned ? '取消置顶' : '置顶'}}</span>
+                                    <span>{{ client.is_pinned ? '取消置顶' : '置顶' }}</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="client.status !== 2" @click="showDisableStatusForm">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc]" @click="transToPublic">
+                                    <LogoutOutlined />
+                                    <span>转公客</span>
+                                </div>
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="client.status !== 2"
+                                    @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
                                 </div>
@@ -205,7 +207,7 @@
                                     </div>
                                 </template>
                                 <div v-else>
-                                    <a-skeleton  />
+                                    <a-skeleton />
                                     <div class="text-center text-gray-400 mt-[8px] text-[12px]">🍃 暂无需求信息</div>
                                 </div>
                             </div>
@@ -289,7 +291,8 @@ import { genderConst } from './constants'
 import { message } from 'ant-design-vue';
 import {
     VerticalAlignTopOutlined, HistoryOutlined, WarningOutlined,
-    SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined
+    SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
+    LogoutOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
@@ -441,9 +444,20 @@ const onPinnedChange = async () => {
     }
 }
 
+const transToPublic = async () => {
+    const res = await clientsApi.release({
+        client_id: props.id,
+    })
+    if (res?.code === 0) {
+        message.success('转公客成功')
+        emit('update', 'public')
+    }
+}
+
 onMounted(() => {
     clientBasicFromStore.on('success', () => {
         fetchClientInfo()
+        emit('update')
     })
 })
 </script>

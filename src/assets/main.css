@@ -42,7 +42,7 @@ dd {
 }
 
 .search-result-popup {
-    border: 4px solid rgba(225, 225, 225, 0.8) !important;
+    border: 5px solid rgba(225, 225, 225, 0.3) !important;
     backdrop-filter: blur(5px) !important;
     background-color: rgba(255, 255, 255, 0.9) !important;
 }
@@ -50,16 +50,14 @@ dd {
 .highlight {
     position: relative;
 }
-
 .highlight::before {
     content: "" !important;
-    background-color: rgba(235, 205, 6, 0.6) !important;
+    background-color: rgba(255, 221, 1, 0.6) !important;
     position: absolute !important;
-    bottom: -1px !important;
-    width: 100% !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 8px !important;
+    bottom: -2px!important;
+    left: -2px !important;
+    right: -2px !important;
+    height: 10px !important;
     margin: 0 !important;
     z-index: -1 !important;
 }
@@ -78,11 +76,11 @@ dd {
 }
 
 .client-status-0 {
-    @apply leading-none rounded whitespace-nowrap bg-green-600 text-white font-medium text-[13px] px-[8px] py-[4px];
+    @apply leading-none rounded whitespace-nowrap bg-[#27b85c] text-white font-medium text-[13px] px-[8px] py-[4px];
 }
 
 .client-status-1 {
-    @apply leading-none rounded whitespace-nowrap bg-red-600 text-white font-medium text-[13px] px-[8px] py-[4px];
+    @apply leading-none rounded whitespace-nowrap bg-[#fe656a] text-white font-medium text-[13px] px-[8px] py-[4px];
 }
 
 .client-status-2,

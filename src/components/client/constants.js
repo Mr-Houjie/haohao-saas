@@ -361,3 +361,16 @@ export const hasTrackingConst = {
     ]
 }
 
+export const poolConst = {
+    options: [
+        {
+            label: "公客",
+            value: 0
+        },
+        {
+            label: "私客",
+            value: 1
+        }
+    ]
+}
+

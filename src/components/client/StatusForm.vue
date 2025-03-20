@@ -5,7 +5,7 @@
             <a-row :gutter="16" class="mt-[24px]">
                 <a-col :span="8">
                     <a-form-item label="状态" name="status">
-                        <a-select v-model:value="formState.status" :options="statusConst.options" placeholder="请选择状态" />
+                        <a-select style="width: 250px;" v-model:value="formState.status" :options="statusConst.options" placeholder="请选择状态" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -78,7 +78,7 @@ const onSubmit = async () => {
         const label = statusConst.get(values.status).label
         const res = await clientsApi.update(props.id, {
             ...values,
-            label: `状态转${label}`
+            label: `转${label}`
         })
         if (res && res.code === 0) {
             message.success('提交成功')
