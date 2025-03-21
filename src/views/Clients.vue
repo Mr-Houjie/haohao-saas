@@ -1,6 +1,3 @@
-<script setup>
-</script>
-
 <template>
   <section class="pr-[20px] leading-none">
     <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/85 z-10 backdrop-blur">
@@ -22,7 +19,7 @@
         </a-auto-complete>
         <a-popover trigger="click" placement="topRight">
           <template #content>
-            <div class="w-[535px] p-[10px] max-h-[80vh] overflow-scroll mr-[-10px] pr-[20px]">
+            <div class="w-[535px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
               <div class="flex justify-between items-center leading-none">
                 <span class="font-medium text-[16px]">筛选条件</span>
                 <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
@@ -35,7 +32,7 @@
                 <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">客池</div>
-                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options" />
+                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options" style="display: flex; column-gap: 22px;" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
@@ -109,15 +106,15 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="pinnedList.length">
-      <h5 class="text-[16px]">置顶客源 ({{ pinnedTotalCount }})</h5>
+    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
+      <h5 class="text-[16px]">置顶客源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-[12px] text-[14px] mt-[12px]">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
-          v-for="(item, index) in pinnedList" :key="index" @click="showProfile({ id: item.client_id })">
+          v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.info.id })">
           <div class="text-(--color-primary) flex items-center gap-x-[4px]">
             <IconBase width="16" height="16" name="user" />
-            <span class="font-medium text-[14px]">{{ item.client_info.name }}</span>
+            <span class="font-medium text-[14px]">{{ item.info.name }}</span>
           </div>
         </div>
       </div>
@@ -128,13 +125,19 @@
         <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }" @click="handleRefresh" title="刷新"><ReloadOutlined /></div>
       </h5>
       <div class="mt-[12px]">
-        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
-          total: totalCount,
-          current: currentPage,
-          pageSize: 30,
-          showTotal: (total) => `共 ${total} 条`,
-          onChange: handlePageChange
-        }" :scroll="{ x: 1100 }">
+        <a-table bordered
+          :columns="columns"
+          :data-source="clientList"
+          :loading="tableLoading"
+          :pagination="{
+            total: totalCount,
+            current: currentPage,
+            pageSize: 30,
+            showTotal: (total) => `共 ${total} 条`,
+            onChange: handlePageChange
+          }"
+          :scroll="{ x: 1300 }"
+        >
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
@@ -169,6 +172,9 @@
             </template>
             <template v-if="column.dataIndex === 'remark'">
               <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'requirements'">
+              <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements) }}</span>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
               <a-popover v-if="record.latest_tracking">
@@ -210,16 +216,18 @@
 <script setup>
 import { reactive, onMounted, ref, watch } from 'vue';
 import { useClientFormStore } from '@/stores/form';
-import { clientsApi } from '@/services'
+import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
+  getBriefLabels
 } from '@/components/client/constants'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
+
 
 const hasNext = ref(false)
 const currentPage = ref(1)
@@ -229,8 +237,8 @@ const profileState = reactive({
   show: false,
   id: null
 })
-const pinnedList = ref([])
-const pinnedTotalCount = ref(0)
+const favoriteList = ref([])
+const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
 const isActiveFilter = ref(false)
 
@@ -273,7 +281,7 @@ const onSeachResultSelected = (id) => {
 }
 
 onMounted(() => {
-  fetchPinndList()
+  fetchFavoriteList()
   fetchList()
 })
 
@@ -289,12 +297,14 @@ const fetchList = async () => {
   tableLoading.value = false
 }
 
-const fetchPinndList = async () => {
-  const res = await clientsApi.pinned.list()
+const fetchFavoriteList = async () => {
+  const res = await accountApi.favorites.list({
+    type: 'client'
+  })
   if (res && res.code === 0) {
     const { results, count } = res.data
-    pinnedList.value = results
-    pinnedTotalCount.value = count
+    favoriteList.value = results
+    favoriteTotalCount.value = count
   }
 }
 
@@ -339,6 +349,14 @@ const columns = [
     width: 120
   },
   {
+    title: '需求信息',
+    dataIndex: 'requirements',
+    width: 160,
+    ellipsis: {
+      showTitle: true
+    }
+  },
+  {
     title: '备注',
     dataIndex: 'remark',
     width: 160,
@@ -358,8 +376,8 @@ const showProfile = (record) => {
 }
 
 const onUpdate = (type) => {
-  if (type === 'pinned') {
-    fetchPinndList()
+  if (type === 'favorite') {
+    fetchFavoriteList()
   } else {
     fetchList()
   }

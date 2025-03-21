@@ -101,9 +101,9 @@
                                 快捷操作</div>
 
                             <div class="flex gap-[12px] whitespace-nowrap flex-wrap text-[13px]">
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onPinnedChange">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onFavoriteChange">
                                     <VerticalAlignTopOutlined />
-                                    <span>{{ client.is_pinned ? '取消置顶' : '置顶' }}</span>
+                                    <span>{{ client.is_favorite ? '取消置顶' : '置顶' }}</span>
                                 </div>
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc]" @click="transToPublic">
                                     <LogoutOutlined />
@@ -242,7 +242,10 @@
                                                 class="rounded-full block w-[18px] h-[18px]" />
                                             <span>{{ item.creator.name }}</span>
                                         </div>
-                                        <div class="ml-[20px]">{{ item.created_at }}</div>
+                                        <div class="ml-[12px]">
+                                            <span class="mr-[12px]">{{ formatTimeAgo(item.created_at) }}</span>
+                                            <span>{{ item.created_at }}</span>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -285,7 +288,7 @@
 </template>
 
 <script setup>
-import { clientsApi } from "@/services";
+import { clientsApi, accountApi } from "@/services";
 import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from './constants'
 import { message } from 'ant-design-vue';
@@ -417,30 +420,33 @@ watch(() => props.open, (val) => {
     }
 })
 
-const onUpdate = () => {
+const onUpdate = (triggerUpdate = true) => {
     fetchClientInfo()
-    emit('update')
+    triggerUpdate && emit('update')
 }
 
-const onTrackingUpdate = () => {
+const onTrackingUpdate = (triggerUpdate = true) => {
     tracking.value = []
     fetchTracking()
+    triggerUpdate && emit('update')
 }
 
 const onStatusUpdate = () => {
-    onUpdate()
-    onTrackingUpdate()
+    onUpdate(false)
+    onTrackingUpdate(false)
+    emit('update', 'status')
 }
 
-const onPinnedChange = async () => {
-    const res = await clientsApi.pinned.create({
-        client_id: props.id,
-        status: !client.value.is_pinned
+const onFavoriteChange = async () => {
+    const res = await accountApi.favorites.update({
+        type: 'client',
+        id: props.id,
+        status: !client.value.is_favorite
     })
     if (res?.code === 0) {
-        client.value.is_pinned = !client.value.is_pinned
+        client.value.is_favorite = !client.value.is_favorite
         message.success('操作成功')
-        emit('update', 'pinned')
+        emit('update', 'favorite')
     }
 }
 
@@ -450,14 +456,14 @@ const transToPublic = async () => {
     })
     if (res?.code === 0) {
         message.success('转公客成功')
-        emit('update', 'public')
+        emit('update', 'transToPublic')
     }
 }
 
 onMounted(() => {
     clientBasicFromStore.on('success', () => {
         fetchClientInfo()
-        emit('update')
+        emit('update', 'updateBasicInfo')
     })
 })
 </script>

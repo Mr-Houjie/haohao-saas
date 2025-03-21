@@ -50,11 +50,12 @@ dd {
 .highlight {
     position: relative;
 }
+
 .highlight::before {
     content: "" !important;
     background-color: rgba(255, 221, 1, 0.6) !important;
     position: absolute !important;
-    bottom: -2px!important;
+    bottom: -2px !important;
     left: -2px !important;
     right: -2px !important;
     height: 10px !important;
@@ -80,7 +81,7 @@ dd {
 }
 
 .client-status-1 {
-    @apply leading-none rounded whitespace-nowrap bg-[#fe656a] text-white font-medium text-[13px] px-[8px] py-[4px];
+    @apply leading-none rounded whitespace-nowrap bg-[#ff7176] text-white font-medium text-[13px] px-[8px] py-[4px];
 }
 
 .client-status-2,

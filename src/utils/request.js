@@ -91,7 +91,7 @@ async function refreshToken() {
     try {
         const { data } = await axios({
             method: 'post',
-            url: '/refresh_token/',
+            url: '/refresh/token/',
             baseURL: service.defaults.baseURL,
             data: { refresh: refreshToken }
         });

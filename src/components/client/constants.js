@@ -39,6 +39,7 @@ function _get(value = '', wrapCustom) {
     return null
 }
 export const genderConst = {
+    key: "genders",
     options: [
         {
             label: "先生",
@@ -53,6 +54,7 @@ export const genderConst = {
 }
 
 export const statusConst = {
+    key: "status",
     options: [
         {
             label: "资料客",
@@ -79,6 +81,7 @@ export const statusConst = {
 }
 
 export const demandConst = {
+    key: "demands",
     options: [
         {
             label: "二手房",
@@ -93,6 +96,7 @@ export const demandConst = {
 }
 
 export const priceConst = {
+    key: "prices",
     unit: "万",
     options: [
         {
@@ -126,12 +130,17 @@ export const priceConst = {
         {
             label: "500万以上",
             value: '[500,]'
+        },
+        {
+            label: "1000万以上",
+            value: '[1000,]'
         }
     ],
     get: (val) => _get.call(priceConst, val, true)
 }
 
 export const areaConst = {
+    key: "areas",
     unit: "m²",
     options: [
         {
@@ -173,6 +182,7 @@ export const areaConst = {
 }
 
 export const roomConst = {
+    key: "rooms",
     options: [
         {
             label: "套1",
@@ -205,6 +215,7 @@ export const roomConst = {
 }
 
 export const floorConst = {
+    key: "floors",
     options: [
         {
             label: "不要一层",
@@ -232,6 +243,7 @@ export const floorConst = {
 
 
 export const directionConst = {
+    key: "directions",
     options: [
         {
             label: "东",
@@ -254,6 +266,7 @@ export const directionConst = {
 }
 
 export const decorationConst = {
+    key: "decorations",
     options: [
         {
             label: "毛坯",
@@ -276,6 +289,7 @@ export const decorationConst = {
 }
 
 export const ageConst = {
+    key: "ages",
     options: [
         {
             label: "5年以内",
@@ -370,7 +384,32 @@ export const poolConst = {
         {
             label: "私客",
             value: 1
+        },
+        {
+            label: "即将转公",
+            value: 2
         }
     ]
 }
 
+export const getBriefLabels = function (values = {}) {
+    const keys = Object.keys(values);
+    const labels = [];
+    keys.forEach(key => {
+        const itemValues = Array.isArray(values[key]) ? values[key] : [values[key]];
+        const constant = [
+            genderConst, statusConst, demandConst, priceConst, areaConst, roomConst, floorConst, 
+            directionConst, decorationConst, ageConst
+        ].find(item => item.key === key)
+
+        if (constant) {
+            itemValues.forEach(value => {
+                const label = constant.get(value)?.label;
+                if (label) {
+                    labels.push(label);
+                }
+            })
+        }
+    })
+    return labels.join(' Ι ').slice(0, 20);
+}

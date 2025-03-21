@@ -2,7 +2,9 @@
   <section class="pr-[20px] h-full overflow-y-auto"
       v-loadmore="loadMore"
       :loadMore-disabled="!hasNext"
-      :loadmore-distance="100">
+      :loadmore-distance="100"
+      @scroll="onScroll"
+    >
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
@@ -118,6 +120,7 @@
 <script setup>
 import { ref, reactive } from "vue";
 import { onMounted } from 'vue'
+import { debounce } from 'lodash-es'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL, ROLE_NAMES } from '@/config'
@@ -251,7 +254,7 @@ const fetchList = async (page = 1) => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    userList.value = [...userList.value, ...results]
+    userList.value = results
     totalUserCount.value = count
   }
   loading.close()
@@ -288,6 +291,12 @@ const handleCreateUser = async () => {
   }
 }
 
+const onScroll = debounce(() => {
+  if (activeMoreMenu.value !== null) {
+    closeMoreMenu()
+  }
+}, 50)
+
 const copyUserInfo = (info) => {
   const text = `账号登录信息：
 企业码：${info.org_info.id}
@@ -299,7 +308,6 @@ const copyUserInfo = (info) => {
       message.success('已复制到剪贴板');
     });
   } catch {
-    // 降级方案：为不支持 clipboard API 的浏览器提供兼容
     const textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.style.position = 'fixed';
@@ -312,4 +320,3 @@ const copyUserInfo = (info) => {
   }
 }
 </script>
-@/components/loading

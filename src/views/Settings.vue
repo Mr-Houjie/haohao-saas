@@ -14,10 +14,11 @@ const editFormData = ref({})
 const isPassworkModalOpen = ref(false)
 const passwordFormData = ref({})
 
-const showEditProfileModal = async () => {
+const showEditProfileModal = async (trigger) => {
   isModalOpen.value = true
   const userinfo = await userStore.getUserInfo()
   editFormData.value = {
+    setup: trigger === 'setup',
     fileList: userinfo.avatar ? [{ url: userinfo.avatar }] : [],
     username: userinfo.username,
     phone: userinfo.phone
@@ -26,7 +27,7 @@ const showEditProfileModal = async () => {
 
 const handleOk = async () => {
   const { username, phone, fileList } = editFormData.value;
-  const avatar = fileList[0].url || fileList[0].response?.data.url || ''
+  const avatar = fileList.length ? (fileList[0].url || fileList[0].response?.data.url || '') : null
   const res = await accountApi.update({ username, phone, avatar });
   if (res && res.code === 0) {
     message.success({ content: "保存成功!", duration: 2 });
@@ -68,9 +69,9 @@ const resetPassword = async () => {
 }
 
 onMounted(async () => {
-  const shows = route.query.show;
-  if (shows) {
-    showEditProfileModal()
+  const showModal = route.query.setup === '1';
+  if (showModal) {
+    showEditProfileModal('setup')
   }
 });
 
@@ -87,7 +88,7 @@ onMounted(async () => {
         <div class="flex justify-end leading-none">
           <div
             class="absolute top-0 right-0 flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
-            @click="showEditProfileModal">
+            @click="showEditProfileModal()">
             <IconBase width="16" height="16" name="setting" />
             <span>编辑账号</span>
           </div>
@@ -140,7 +141,7 @@ onMounted(async () => {
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">密码</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0 underline cursor-pointer" @click="showResetPasswordModal">
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0 underline cursor-pointer font-medium" @click="showResetPasswordModal">
                 点击修改密码
               </dd>
             </div>
@@ -148,10 +149,19 @@ onMounted(async () => {
         </div>
       </div>
     </div>
-    <a-modal v-model:open="isModalOpen" title="修改个人信息" ok-text="保存" cancel-text="取消" @ok="handleOk">
+    <a-modal
+      v-model:open="isModalOpen"
+      :title="editFormData.setup ? '完善个人信息' : '修改个人信息'"
+      ok-text="保存"
+      cancel-text="取消"
+      @ok="handleOk"
+      :mask-closable="!editFormData.setup"
+      :closable="!editFormData.setup"
+      :cancelButtonProps="{ style: { display: editFormData.setup ? 'none' : 'block' } }"
+    >
       <div class="my-[20px]">
         <a-form layout="vertical">
-          <a-form-item label="账号">
+          <a-form-item label="账号" >
             <a-input v-model:value="editFormData.username" placeholder="请输入账号（字母、数字和下划线）" />
           </a-form-item>
           <a-form-item label="电话号码">

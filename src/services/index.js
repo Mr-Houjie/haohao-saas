@@ -36,6 +36,14 @@ export const accountApi = {
     search: async (payload) => {
         return request.get('/accounts/search/', { params: payload }).catch(() => {});
     },
+    favorites: {
+        list: async (payload) => {
+            return request.get('/my/favorites/', { params: payload }).catch(() => {});
+        },
+        update: async (payload) => {
+            return request.post('/my/favorites/', payload).catch(() => {});
+        },
+    }
 }
 
 export const clientsApi = {
@@ -52,7 +60,7 @@ export const clientsApi = {
         return request.put(`/clients/${id}/`, payload).catch(() => {});
     },
     requirements: async (payload) => {
-        return request.post(`/client_requirements/`, payload).catch(() => {});
+        return request.post(`/client/requirements/`, payload).catch(() => {});
     },
     search: async (payload) => {
         return request.get(`/clients/search/`, { params: payload }).catch(() => {});
@@ -66,19 +74,11 @@ export const clientsApi = {
     },
     tracking: {
         list: async (payload) => {
-            return request.get(`/client_tracking/`, { params: payload }).catch(() => {});
+            return request.get(`/client/trackings/`, { params: payload }).catch(() => {});
         },
         create: async (payload) => {
-            return request.post(`/client_tracking/`, payload).catch(() => {});
+            return request.post(`/client/trackings/`, payload).catch(() => {});
         },
-    },
-    pinned: {
-        list: async (payload) => {
-            return request.get(`/client_pinned/`, { params: payload }).catch(() => {});
-        },
-        create: async (payload) => {
-            return request.post(`/client_pinned/`, payload).catch(() => {});
-        }
     }
 }
 
