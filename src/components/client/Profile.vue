@@ -8,11 +8,10 @@
                 <div class="flex gap-x-[12px] items-start" v-if="client">
                     <div class="sticky top-0 left-0 p-[18px] leading-[20px] rounded bg-white w-[260px] bg-linear-to-b from-[#f0f5ffc0] to-30% to-[transparent] border border-gray-100"
                         :class="{ 'from-[#fff6fead]': client.gender === 1 }">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-start justify-between">
                             <div class="text-[18px] font-medium">
                                 <span class="highlight">{{ client.name }}</span>
-                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="client.gender !== ''">({{
-        genderConst.get(client.gender).label }})</span>
+                                <span class="text-gray-400 text-[12px] ml-[4px]" v-if="[0,1].includes(client.gender)">({{ genderConst.get(client.gender).label }})</span>
                             </div>
                             <div class="cursor-pointer text-[12px] rounded-full hover:text-black"
                                 @click="showBasicFormModal">
@@ -28,8 +27,7 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">电话</div>
-                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone ||
-        '-' }}</div>
+                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone || '-' }}</div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">微信号</div>
@@ -100,7 +98,7 @@
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 快捷操作</div>
 
-                            <div class="flex gap-[12px] whitespace-nowrap flex-wrap text-[13px]">
+                            <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onFavoriteChange">
                                     <VerticalAlignTopOutlined />
                                     <span>{{ client.is_favorite ? '取消置顶' : '置顶' }}</span>
@@ -114,10 +112,10 @@
                                     <WarningOutlined />
                                     <span>无效客户</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-600" @click="onSubmit">
+                                <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-gray-600" @click="onSubmit">
                                     <HistoryOutlined />
                                     <span>操作记录</span>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -293,7 +291,7 @@ import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from './constants'
 import { message } from 'ant-design-vue';
 import {
-    VerticalAlignTopOutlined, HistoryOutlined, WarningOutlined,
+    VerticalAlignTopOutlined, WarningOutlined,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
     LogoutOutlined
 } from '@ant-design/icons-vue'

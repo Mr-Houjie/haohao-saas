@@ -25,7 +25,7 @@
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">
             <div class="flex min-w-0 gap-x-4 px-2">
               <div class="w-[48px] h-[48px] flex-none rounded-full bg-gray-100">
-                <img class="block w-full h-full rounded-full" :src="item.avatar || DEFAULT_AVATAR_URL">
+                <Avatar class="w-full h-full rounded-full object-cover" :src="item.avatar" />
               </div>
               <div class="min-w-0 flex-auto">
                 <p class="flex items-center text-[16px] font-semibold text-gray-900">
@@ -123,7 +123,7 @@ import { onMounted } from 'vue'
 import { debounce } from 'lodash-es'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
-import { DEFAULT_AVATAR_URL, ROLE_NAMES } from '@/config'
+import { ROLE_NAMES } from '@/config'
 import Loading from '@/components/loading'
 import { message, Modal } from 'ant-design-vue'
 

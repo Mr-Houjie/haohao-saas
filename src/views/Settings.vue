@@ -157,7 +157,7 @@ onMounted(async () => {
       @ok="handleOk"
       :mask-closable="!editFormData.setup"
       :closable="!editFormData.setup"
-      :cancelButtonProps="{ style: { display: editFormData.setup ? 'none' : 'block' } }"
+      :cancelButtonProps="{ style: { display: editFormData.setup ? 'none' : '' } }"
     >
       <div class="my-[20px]">
         <a-form layout="vertical">

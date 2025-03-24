@@ -59,7 +59,7 @@
         </a-col>
         <a-col :span="8">
           <a-form-item label="归属人" name="owner_id">
-            <UserPicker placeholder="请选择归属人" v-model="formState.owner_id" :default-user="formState.owner" />
+            <UserPicker placeholder="请选择归属人" v-model="formState.owner_id" :default-user="formState.owner" :disabled="!formState.canChangeOwner"  />
           </a-form-item>
         </a-col>
       </a-row>
@@ -83,11 +83,12 @@ const formState = ref({
   name: '',
   phone: '',
   gender: '',
-  source_id: '',
-  owner_id: '',
+  source_id: null,
+  owner_id: null,
   remark: '',
   weixin: '',
-  source_channel: ''
+  source_channel: '',
+  canChangeOwner: true
 });
 
 formStore.$subscribe(async (_, state) => {
@@ -97,7 +98,8 @@ formStore.$subscribe(async (_, state) => {
       formState.value = {
         ...payload,
         owner_id: payload.owner?.id,
-        source_id: payload.source?.id
+        source_id: payload.source?.id,
+        canChangeOwner: userStore.user.isAdmin || payload.owner?.id === userStore.user.id,
       }
     } else {
       const userInfo = await userStore.getUserInfo()
@@ -113,10 +115,10 @@ formStore.$subscribe(async (_, state) => {
         creator: {
           id: userInfo.id,
           name: userInfo.name
-        }
+        },
+        canChangeOwner: true
       }
     }
-    console.log(formState.value)
   }
 })
 

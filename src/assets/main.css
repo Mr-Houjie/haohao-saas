@@ -36,6 +36,12 @@ dd {
 .ant-drawer-title {
     font-size: 20px !important;
 }
+.ant-table-row-selected > td {
+    background-color: rgb(217, 229, 255)!important;
+}
+.ant-table-row-selected:hover > td {
+    background-color: rgb(217, 229, 255)!important;
+}
 
 .rounded-autocomplete .ant-select-selector {
     border-radius: 100px !important;

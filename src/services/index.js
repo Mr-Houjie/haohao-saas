@@ -79,7 +79,10 @@ export const clientsApi = {
         create: async (payload) => {
             return request.post(`/client/trackings/`, payload).catch(() => {});
         },
-    }
+    },
+    assign: async (payload) => {
+        return request.post(`/clients/assign/`, payload).catch(() => {});
+    },
 }
 
 export const uploadUrl = `${API_BASE_URL}/upload/`;

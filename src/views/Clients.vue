@@ -9,8 +9,8 @@
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">
-            <div class="flex justify-between items-center py-[2px]" @click="onSeachResultSelected(id)">
-              <span class="text-gray-600 font-medium">{{ name }}</span>
+            <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
+              <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
               <span :class="'client-status-' + status">
                 {{ statusConst.get(status)?.label }}
               </span>
@@ -32,7 +32,8 @@
                 <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">客池</div>
-                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options" style="display: flex; column-gap: 22px;" />
+                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
+                      style="display: flex; column-gap: 22px;" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
@@ -120,30 +121,36 @@
       </div>
     </div>
     <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
-      <h5 class="flex items-center gap-x-[12px] text-[16px]">
+      <h5 class="relative flex items-center gap-x-[12px] text-[16px]">
         <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
-        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }" @click="handleRefresh" title="刷新"><ReloadOutlined /></div>
+        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
+          @click="handleRefresh" title="刷新">
+          <ReloadOutlined />
+        </div>
+        <a class="absolute hao-btn left-[150px] !bg-blue-600 !py-[6px] !px-[24px] !text-[13px] !rounded"
+          @click="showAssignModal" v-if="selectedRows.length">
+          <span class="text-white font-bold">分配</span>
+          <span
+            class="absolute top-[-4px] right-[-6px] bg-red-400 text-white rounded-full px-[4px] py-[2px] min-w-[18px] text-center font-medium">{{
+          selectedRows.length }}</span>
+        </a>
       </h5>
       <div class="mt-[12px]">
-        <a-table bordered
-          :columns="columns"
-          :data-source="clientList"
-          :loading="tableLoading"
-          :pagination="{
-            total: totalCount,
-            current: currentPage,
-            pageSize: 30,
-            showTotal: (total) => `共 ${total} 条`,
-            onChange: handlePageChange
-          }"
-          :scroll="{ x: 1300 }"
-        >
+        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
+          total: totalCount,
+          current: currentPage,
+          pageSize: 30,
+          showTotal: (total) => `共 ${total} 条`,
+          onChange: handlePageChange
+        }" :rowSelection="rowSelection" :rowKey="(record) => record.id" :scroll="{ x: 1350 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
                 <div
-                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]" v-if="!record.owner">
-                  <span class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
+                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]"
+                  v-if="record.is_open">
+                  <span
+                    class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
                 </div>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
                 <span>{{ record.no }}</span>
@@ -165,7 +172,8 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'name'">
-              <a style="color:var(--color-primary);font-weight: 500;" @click="showProfile(record)">{{ text }}</a>
+              <a class="!text-(--color-primary) font-medium inline-block leading-[16px]" @click="showProfile(record)">{{
+          text }}</a>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
               <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
@@ -174,7 +182,8 @@
               <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
             </template>
             <template v-if="column.dataIndex === 'requirements'">
-              <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements) }}</span>
+              <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements)
+                }}</span>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
               <a-popover v-if="record.latest_tracking">
@@ -189,7 +198,8 @@
                     </div>
                     <div class="flex items-center mt-[8px] text-gray-400 text-[12px]">
                       <div class="flex items-center gap-x-[8px]">
-                        <Avatar :src="record.latest_tracking.creator.avatar" class="rounded-full block w-[18px] h-[18px]" />
+                        <Avatar :src="record.latest_tracking.creator.avatar"
+                          class="rounded-full block w-[18px] h-[18px]" />
                         <span>{{ record.latest_tracking.creator.name }}</span>
                       </div>
                       <div class="ml-[20px]">{{ record.latest_tracking.created_at }}</div>
@@ -211,6 +221,13 @@
     </div>
   </section>
   <Profile v-model:open="profileState.show" :id="profileState.id" @update="onUpdate" />
+  <a-modal v-model:open="assignState.show" title="分配客源" :width="500" :mask-closable="false" ok-text="确定"
+    cancel-text="取消" @ok="handleAssign" @close="closeAssignModal">
+    <div class="flex flex-col gap-[12px] py-[32px]">
+      <div class="font-medium">将选中的【<span class="text-red-500">{{selectedRows.length}}个</span>】客户分配给</div>
+      <UserPicker v-model:value="assignState.ownerId" placeholder="请选择归属人" />
+    </div>
+  </a-modal>
 </template>
 
 <script setup>
@@ -227,6 +244,7 @@ import {
 } from '@/components/client/constants'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
+import { message } from 'ant-design-vue'
 
 
 const hasNext = ref(false)
@@ -237,6 +255,11 @@ const profileState = reactive({
   show: false,
   id: null
 })
+const assignState = reactive({
+  show: false,
+  ownerId: null
+})
+
 const favoriteList = ref([])
 const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
@@ -263,6 +286,45 @@ const filterState = ref({
 const suggestResults = ref([])
 const searchKeyword = ref('')
 const isRefreshing = ref(false)
+
+const selectedRows = ref([]);
+const rowSelection = reactive({
+  onChange: (keys) => {
+    selectedRows.value = keys;
+  },
+  getCheckboxProps: record => ({
+    disabled: !!record.owner || record.is_open
+  }),
+})
+const showAssignModal = () => {
+  assignState.show = true
+}
+const closeAssignModal = () => {
+  assignState.show = false
+  assignState.ownerId = null
+}
+
+const handleAssign = async () => {
+  if (!assignState.ownerId || !selectedRows.value.length) {
+    message.error('请选择归属人')
+    return
+  }
+  const res = await clientsApi.assign({
+    ids: selectedRows.value || [],
+    owner_id: assignState.ownerId
+  })
+  if (res && res.code === 0) {
+    message.success('分配成功')
+    selectedRows.value = []
+    rowSelection.selectedRowKeys = []
+    if (isActiveFilter.value) {
+      fetchClientsByFilter()
+    } else {
+      fetchList()
+    }
+  }
+  closeAssignModal()
+}
 
 const handleSearch = async (val) => {
   if (!val) {
@@ -344,7 +406,7 @@ const columns = [
     title: '录入时间',
     dataIndex: 'created_at',
     customRender: ({ text }) => {
-      return text ? formatTimeAgo(text): '-'
+      return text ? formatTimeAgo(text) : '-'
     },
     width: 120
   },
@@ -390,17 +452,17 @@ const fetchClientsByFilter = async () => {
   }
 
   const trackings = filterState.value.trackings
-  payload.has_tracking = trackings.length === 1 ? trackings[0]: null
+  payload.has_tracking = trackings.length === 1 ? trackings[0] : null
   delete payload.trackings
 
   const pools = filterState.value.pools
-  payload.pool = pools.length === 1 ? pools[0]: null
+  payload.pool = pools.length === 1 ? pools[0] : null
   delete payload.pools
 
   const res = await clientsApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
-    hasNext.value =!!next
+    hasNext.value = !!next
     clientList.value = results
     totalCount.value = count
   }
@@ -409,11 +471,11 @@ const fetchClientsByFilter = async () => {
 
 const hasActiveFilters = () => {
   if (filterState.value.owner_id) return true
-  
+
   // 检查数组类型的筛选条件是否有值
-  const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors', 
+  const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors',
     'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools']
-  
+
   return arrayFilters.some(key => filterState.value[key]?.length > 0)
 }
 
@@ -425,7 +487,7 @@ const resetFilter = () => {
 
 const handlePageChange = (page) => {
   currentPage.value = page
-  if (hasActiveFilters()) {
+  if (isActiveFilter.value) {
     fetchClientsByFilter()
   } else {
     fetchList()
@@ -445,6 +507,8 @@ watch(filterState, () => {
   currentPage.value = 1
   isActiveFilter.value = hasActiveFilters()
   fetchClientsByFilter()
+  selectedRows.value = []
+  rowSelection.selectedRowKeys = []
 }, { deep: true })
 
 </script>

@@ -388,6 +388,10 @@ export const poolConst = {
         {
             label: "即将转公",
             value: 2
+        },
+        {
+            label: "待分配",
+            value: 3
         }
     ]
 }
