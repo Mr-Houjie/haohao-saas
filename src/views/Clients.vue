@@ -142,7 +142,7 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :rowSelection="rowSelection" :rowKey="(record) => record.id" :scroll="{ x: 1350 }">
+        }" :rowSelection="userStore.user?.isAdmin ? rowSelection : null" :rowKey="(record) => record.id" :scroll="{ x: 1350 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
@@ -233,6 +233,7 @@
 <script setup>
 import { reactive, onMounted, ref, watch } from 'vue';
 import { useClientFormStore } from '@/stores/form';
+import { useUserStore } from '@/stores/user';
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
@@ -246,7 +247,7 @@ import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
 
-
+const userStore = useUserStore()
 const hasNext = ref(false)
 const currentPage = ref(1)
 const clientList = ref([])
