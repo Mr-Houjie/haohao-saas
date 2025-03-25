@@ -290,6 +290,7 @@ const isRefreshing = ref(false)
 
 const selectedRows = ref([]);
 const rowSelection = reactive({
+  selectedRowKeys: selectedRows,
   onChange: (keys) => {
     selectedRows.value = keys;
   },

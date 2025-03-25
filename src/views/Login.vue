@@ -1,9 +1,9 @@
 <template>
   <div class="relative w-full h-full">
-    <img src="../assets/images/bg.png" class="absolute h-full w-full object-cover bottom-0 left-0" />
+    <img src="https://cdn.amillion.cn/saas/assets/bg.png" class="absolute h-full w-full object-cover bottom-0 left-0" />
     <div
       class="absolute top-[30px] right-[40px] bottom-[30px] bg-white pt-[30px] pr-[70px] pl-[70px] pb-[30px] min-w-[425px] overflow-auto">
-      <img src="../assets/images/logo.png" class="w-[93px] h-[30px] mb-[32px]" />
+      <img src="https://cdn.amillion.cn/saas/assets/logo.png" class="w-[93px] h-[30px] mb-[32px]" />
 
       <div>
         <div class="text-[34px] font-bold text-black">
@@ -38,7 +38,7 @@
           </div>
         </div>
       </div>
-      <img src="../assets/images/logo2.png" class="w-[120px] h-[40px] m-auto mt-[24px]" />
+      <img src="https://cdn.amillion.cn/saas/assets/footer.png" class="w-[120px] h-[40px] m-auto mt-[24px]" />
     </div>
   </div>
   <a-modal v-model:open="registerModalVisible" :footer="null" @close="closeRegisterModal" :width="450" :centered="true">
@@ -161,7 +161,7 @@ const onRegister = async () => {
         message.success("注册成功, 请登录");
         organizationStorage.set(org_info);
         closeRegisterModal();
-        router.replace("/login");
+        router.go(0)
       }
       loading.close()
     }).catch(() => {});

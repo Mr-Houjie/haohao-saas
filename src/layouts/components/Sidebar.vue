@@ -2,9 +2,9 @@
   <aside class="relative w-[230px] flex flex-col justify-between">
     <div class="flex-1 px-[20px] py-[10px] overflow-auto">
       <h1 class="flex items-center text-[22px] pt-[8px] text-black mb-0 pb-[16px] border-b border-gray-100">
-        <img class="block w-[36px] h-[36px] mr-[12px]" src="https://admin.amillion.cn/logo.svg" />
+        <img class="block w-[36px] h-[36px] mr-[12px]" src="https://cdn.amillion.cn/saas/assets/haohao-logo.svg" />
         <div class="leading-none pt-[2px]">
-          <img class="block h-[32px] mr-[12px]" src="../../assets/images/logo-text.png" />
+          <img class="block h-[32px] mr-[12px]" src="https://cdn.amillion.cn/saas/assets/logo-text.png" />
         </div>
       </h1>
       <div class="flex w-full flex-col gap-y-[8px] mt-[16px] font-bold text-gray-600">
