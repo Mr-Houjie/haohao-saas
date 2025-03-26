@@ -85,4 +85,19 @@ export const clientsApi = {
     },
 }
 
+export const housesApi = {
+    list: async (payload) => {
+        return request.get('/houses/', { params: payload }).catch(() => {});
+    },
+    detail: async (id) => {
+        return request.get(`/houses/${id}/`).catch(() => {});
+    },
+    create: async (payload) => {
+        return request.post('/houses/', payload).catch(() => {});
+    },
+    update: async (id, payload) => {
+        return request.put(`/houses/${id}/`, payload).catch(() => {});
+    },
+}
+
 export const uploadUrl = `${API_BASE_URL}/upload/`;

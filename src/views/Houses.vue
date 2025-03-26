@@ -1,169 +1,458 @@
-<script setup>
-</script>
-
 <template>
-  <section class="pr-[20px]">
-    <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
+  <section class="pr-[20px] leading-none">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/85 z-10 backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>房源中心</span>
       </div>
-      <div>
+      <div class="flex gap-x-[20px] items-center whitespace-nowrap">
+        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入房源名字/电话/备注信息"
+          :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
+          allowClear popupClassName="search-result-popup">
+          <template #option="{ name, id, status }">
+            <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
+              <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
+              <span :class="'client-status-' + status">
+                {{ statusConst.get(status)?.label }}
+              </span>
+            </div>
+          </template>
+        </a-auto-complete>
+        <a-popover trigger="click" placement="topRight">
+          <template #content>
+            <div class="w-[535px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+              <div class="flex justify-between items-center leading-none">
+                <span class="font-medium text-[16px]">筛选条件</span>
+                <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
+                  @click="resetFilter">
+                  <ClearOutlined />
+                  <span>重置</span>
+                </span>
+              </div>
+              <div class="mt-[12px]">
+                <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">客池</div>
+                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
+                      style="display: flex; column-gap: 22px;" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">状态</div>
+                    <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
+                  </div>
+                  <div class="flex gap-[24px] items-center">
+                    <div class="font-medium min-w-[45px]">归属人</div>
+                    <UserPicker style="width: 400px;" placeholder="请选择归属人" v-model="filterState.owner_id" />
+                  </div>
+                  <!-- <div class="flex gap-[24px] items-center">
+                    <div class="font-medium min-w-[45px]">来源人</div>
+                    <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
+                  </div> -->
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">跟进</div>
+                    <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">需求</div>
+                    <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">总价</div>
+                    <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">面积</div>
+                    <a-checkbox-group v-model:value="filterState.areas" :options="areaConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">房型</div>
+                    <a-checkbox-group v-model:value="filterState.rooms" :options="roomConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">楼层</div>
+                    <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">朝向</div>
+                    <a-checkbox-group v-model:value="filterState.directions" :options="directionConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">装修</div>
+                    <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">房龄</div>
+                    <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+          <div
+            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
+            <IconBase width="16" height="16" name="filter" />
+            <span>筛选房源</span>
+            <div
+              class="absolute right-[-8px] top-[-8px] bg-red-500 text-white px-[4px] py-[2px] rounded-full text-[11px]"
+              v-if="isActiveFilter">选中</div>
+          </div>
+        </a-popover>
         <div
-          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
-          @click="formStore.show">
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-103"
+          @click="formStore.show()">
           <IconBase width="18" height="18" name="plus" />
           <span>添加房源</span>
         </div>
       </div>
     </nav>
-    <div class="bg-white px-[20px] py-[12px] mb-[16px] rounded">
-      <div class="items-center justify-between gap-x-4">
-        <div class="mb-[8px]">
-          <h5>筛选</h5>
+    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
+      <h5 class="text-[16px]">置顶房源 ({{ favoriteTotalCount }})</h5>
+      <div class="flex items-start gap-[12px] text-[14px] mt-[12px]">
+        <div
+          class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
+          v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.info.id })">
+          <div class="text-(--color-primary) flex items-center gap-x-[4px]">
+            <IconBase width="16" height="16" name="user" />
+            <span class="font-medium text-[14px]">{{ item.info.name }}</span>
+          </div>
         </div>
-        <a-form layout="inline" :model="formState" @finish="handleFinish" @finishFailed="handleFinishFailed">
-          <a-form-item>
-            <a-input v-model:value="formState.user" placeholder="Username" />
-          </a-form-item>
-          <a-form-item>
-            <a-input v-model:value="formState.password" type="password" placeholder="Password" />
-          </a-form-item>
-          <a-form-item>
-            <a-button type="primary" html-type="submit">
-              搜索
-            </a-button>
-          </a-form-item>
-        </a-form>
       </div>
     </div>
-    <div class="bg-white rounded px-[20px] py-[12px]">
-      <h5>房源列表</h5>
-
-      <div class="mt-[20px]">
-        <a-table :columns="columns" :data-source="data" bordered>
-          <template #bodyCell="{ column, text }">
+    <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
+      <h5 class="relative flex items-center gap-x-[12px] text-[16px]">
+        <div>房源列表<span v-if="totalCount">({{ totalCount }})</span></div>
+        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
+          @click="handleRefresh" title="刷新">
+          <ReloadOutlined />
+        </div>
+      </h5>
+      <div class="mt-[12px]">
+        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
+          total: totalCount,
+          current: currentPage,
+          pageSize: 30,
+          showTotal: (total) => `共 ${total} 条`,
+          onChange: handlePageChange
+        }" :scroll="{ x: 1350 }">
+          <template #bodyCell="{ column, text, record }">
+            <template v-if="column.dataIndex === 'no'">
+              <div class="relative flex gap-x-[4px] text-gray-500">
+                <div
+                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]"
+                  v-if="record.is_open">
+                  <span
+                    class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
+                </div>
+                <FieldNumberOutlined style="font-size:16px;color:#333;" />
+                <span>{{ record.no }}</span>
+              </div>
+            </template>
+            <template v-if="column.dataIndex === 'status'">
+              <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'owner'">
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.owner.avatar" />
+                <span class="text-gray-600 text-[13px]">{{ record.owner.name }}</span>
+              </div>
+            </template>
+            <template v-if="column.dataIndex === 'source'">
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.source">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.source.avatar" />
+                <span class="text-gray-600 text-[13px]">{{ record.source.name }}</span>
+              </div>
+            </template>
             <template v-if="column.dataIndex === 'name'">
-              <a href="javascript:;">{{ text }}</a>
+              <a class="!text-(--color-primary) font-medium inline-block leading-[16px]" @click="showProfile(record)">{{
+          text }}</a>
+            </template>
+            <template v-if="column.dataIndex === 'created_at'">
+              <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'remark'">
+              <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'requirements'">
+              <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements)
+                }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'latest_tracking'">
+              <a-popover v-if="record.latest_tracking">
+                <template #content>
+                  <div class="max-w-[250px]">
+                    <div class="text-blue-500 text-[14px]">
+                      <CheckCircleOutlined />
+                      <span class="font-medium">【{{ record.latest_tracking.label }}】</span>
+                    </div>
+                    <div class="mt-[4px] text-gray-700 leading-[18px] text-[13px]">
+                      {{ record.latest_tracking.content }}
+                    </div>
+                    <div class="flex items-center mt-[8px] text-gray-400 text-[12px]">
+                      <div class="flex items-center gap-x-[8px]">
+                        <Avatar :src="record.latest_tracking.creator.avatar"
+                          class="rounded-full block w-[18px] h-[18px]" />
+                        <span>{{ record.latest_tracking.creator.name }}</span>
+                      </div>
+                      <div class="ml-[20px]">{{ record.latest_tracking.created_at }}</div>
+                    </div>
+                  </div>
+                </template>
+                <div class="cursor-default leading-none text-[12px]">
+                  <div class="text-gray-500 mb-[4px]">{{ formatTimeAgo(record.latest_tracking.created_at) }}</div>
+                  <div class="inline-block bg-gray-100 rounded-[2px] px-[5px] py-[3px] text-blue-500 font-medium">
+                    <CheckCircleOutlined />
+                    <span class="ml-[3px]">{{ record.latest_tracking.label }}</span>
+                  </div>
+                </div>
+              </a-popover>
             </template>
           </template>
         </a-table>
       </div>
     </div>
   </section>
+  <Profile v-model:open="profileState.show" :id="profileState.id" @update="onUpdate" />
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, onMounted, ref, watch } from 'vue';
 import { useHouseFormStore } from '@/stores/form';
-const formStore = useHouseFormStore()
+import { useUserStore } from '@/stores/user';
+import { housesApi, accountApi } from '@/services'
+import Profile from '@/components/client/Profile.vue'
+import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import {
+  statusConst, priceConst, demandConst, areaConst,
+  roomConst, floorConst, directionConst, poolConst,
+  decorationConst, ageConst, hasTrackingConst,
+  getBriefLabels
+} from '@/components/client/constants'
+import { formatTimeAgo } from '@/utils/helper'
+import UserPicker from '@/components/UserPicker.vue'
+import { message } from 'ant-design-vue'
 
-const sharedOnCell = (_, index) => {
-  if (index === 4) {
-    return {
-      colSpan: 0,
-    };
+const userStore = useUserStore()
+const hasNext = ref(false)
+const currentPage = ref(1)
+const clientList = ref([])
+const totalCount = ref(null)
+const profileState = reactive({
+  show: false,
+  id: null
+})
+
+const favoriteList = ref([])
+const favoriteTotalCount = ref(0)
+const tableLoading = ref(true)
+const isActiveFilter = ref(false)
+
+const defaultFilterValues = {
+  owner_id: null,
+  status: [],
+  prices: [],
+  areas: [],
+  rooms: [],
+  floors: [],
+  directions: [],
+  decorations: [],
+  ages: [],
+  trackings: [],
+  demands: [],
+  pools: []
+}
+const filterState = ref({
+  ...defaultFilterValues
+})
+
+const suggestResults = ref([])
+const searchKeyword = ref('')
+const isRefreshing = ref(false)
+
+const handleSearch = async (val) => {
+  if (!val) {
+    setTimeout(() => {
+      suggestResults.value = []
+    }, 0)
+    return
   }
-};
-const data = [
-  {
-    key: '1',
-    name: 'John Brown',
-    age: 32,
-    tel: '0571-22098909',
-    phone: 18889898989,
-    address: 'New York No. 1 Lake Park',
-  },
-  {
-    key: '2',
-    name: 'Jim Green',
-    tel: '0571-22098333',
-    phone: 18889898888,
-    age: 42,
-    address: 'London No. 1 Lake Park',
-  },
-  {
-    key: '3',
-    name: 'Joe Black',
-    age: 32,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'Sidney No. 1 Lake Park',
-  },
-  {
-    key: '4',
-    name: 'Jim Red',
-    age: 18,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'London No. 2 Lake Park',
-  },
-  {
-    key: '5',
-    name: 'Jake White',
-    age: 18,
-    tel: '0575-22098909',
-    phone: 18900010002,
-    address: 'Dublin No. 2 Lake Park',
-  },
-];
+  const res = await housesApi.search({
+    keyword: val
+  })
+  if (res?.code === 0) {
+    suggestResults.value = res.data.results
+  }
+}
+const onSeachResultSelected = (id) => {
+  showProfile({ id })
+}
+
+onMounted(() => {
+  fetchFavoriteList()
+  fetchList()
+})
+
+const fetchList = async () => {
+  tableLoading.value = true
+  const res = await housesApi.list({ page: currentPage.value })
+  if (res && res.code === 0) {
+    const { results, next, count } = res.data
+    hasNext.value = !!next
+    clientList.value = results
+    totalCount.value = count
+  }
+  tableLoading.value = false
+}
+
+const fetchFavoriteList = async () => {
+  const res = await accountApi.favorites.list({
+    type: 'client'
+  })
+  if (res && res.code === 0) {
+    const { results, count } = res.data
+    favoriteList.value = results
+    favoriteTotalCount.value = count
+  }
+}
+
+const formStore = useHouseFormStore()
 const columns = [
   {
-    title: 'Name',
+    title: '编号',
+    dataIndex: 'no',
+    fixed: true,
+    width: 110
+  },
+  {
+    title: '姓名',
     dataIndex: 'name',
-    customCell: (_, index) => ({
-      colSpan: index < 4 ? 1 : 5,
-    }),
+    fixed: true
   },
   {
-    title: 'Age',
-    dataIndex: 'age',
-    customCell: sharedOnCell,
+    title: '状态',
+    dataIndex: 'status',
+    width: 100
   },
   {
-    title: 'Home phone',
-    colSpan: 2,
-    dataIndex: 'tel',
-    customCell: (_, index) => {
-      if (index === 2) {
-        return {
-          rowSpan: 2,
-        };
-      }
-      // These two are merged into above cell
-      if (index === 3) {
-        return {
-          rowSpan: 0,
-        };
-      }
-      if (index === 4) {
-        return {
-          colSpan: 0,
-        };
-      }
-    },
-  },
-  {
-    title: 'Phone',
-    colSpan: 0,
+    title: '电话',
     dataIndex: 'phone',
-    customCell: sharedOnCell,
+    width: 130
   },
   {
-    title: 'Address',
-    dataIndex: 'address',
-    customCell: sharedOnCell,
+    title: '归属人',
+    dataIndex: 'owner'
   },
+  {
+    title: '最新跟进',
+    dataIndex: 'latest_tracking',
+    width: 150
+  },
+  {
+    title: '录入时间',
+    dataIndex: 'created_at',
+    customRender: ({ text }) => {
+      return text ? formatTimeAgo(text) : '-'
+    },
+    width: 120
+  },
+  {
+    title: '需求信息',
+    dataIndex: 'requirements',
+    width: 160,
+    ellipsis: {
+      showTitle: true
+    }
+  },
+  {
+    title: '备注',
+    dataIndex: 'remark',
+    width: 160,
+    ellipsis: {
+      showTitle: true
+    }
+  },
+  {
+    title: '来源人',
+    dataIndex: 'source'
+  }
 ];
 
-const formState = reactive({
-  user: '',
-  password: '',
-});
-const handleFinish = values => {
-  console.log(values, formState);
-};
-const handleFinishFailed = errors => {
-  console.log(errors);
-};
+const showProfile = (record) => {
+  profileState.show = true
+  profileState.id = record.id
+}
+
+const onUpdate = (type) => {
+  if (type === 'favorite') {
+    fetchFavoriteList()
+  } else {
+    fetchList()
+  }
+}
+
+const fetchHousesByFilter = async () => {
+  tableLoading.value = true
+  const payload = {
+    ...filterState.value
+  }
+
+  const trackings = filterState.value.trackings
+  payload.has_tracking = trackings.length === 1 ? trackings[0] : null
+  delete payload.trackings
+
+  const pools = filterState.value.pools
+  payload.pool = pools.length === 1 ? pools[0] : null
+  delete payload.pools
+
+  const res = await housesApi.filter(currentPage.value, payload)
+  if (res && res.code === 0) {
+    const { results, next, count } = res.data
+    hasNext.value = !!next
+    clientList.value = results
+    totalCount.value = count
+  }
+  tableLoading.value = false
+}
+
+const hasActiveFilters = () => {
+  if (filterState.value.owner_id) return true
+
+  // 检查数组类型的筛选条件是否有值
+  const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors',
+    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools']
+
+  return arrayFilters.some(key => filterState.value[key]?.length > 0)
+}
+
+const resetFilter = () => {
+  filterState.value = {
+    ...defaultFilterValues
+  }
+}
+
+const handlePageChange = (page) => {
+  currentPage.value = page
+  if (isActiveFilter.value) {
+    fetchHousesByFilter()
+  } else {
+    fetchList()
+  }
+}
+
+const handleRefresh = async () => {
+  if (isRefreshing.value) return
+  isRefreshing.value = true
+  await fetchList()
+  setTimeout(() => {
+    isRefreshing.value = false
+  }, 1000)
+}
+
+watch(filterState, () => {
+  currentPage.value = 1
+  isActiveFilter.value = hasActiveFilters()
+  fetchHousesByFilter()
+}, { deep: true })
+
 </script>

@@ -14,7 +14,7 @@ dd {
 
 .ant-form-item-label>label.ant-form-item-required::before {
     content: "" !important;
-    background-color: rgba(255, 77, 80, 0.6) !important;
+    background-color: rgba(255, 77, 80, 0.55) !important;
     position: absolute !important;
     bottom: 2px !important;
     width: 100% !important;
@@ -41,6 +41,23 @@ dd {
 }
 .ant-table-row-selected:hover > td {
     background-color: rgb(217, 229, 255)!important;
+}
+.ant-modal-title {
+    font-size: 18px!important;
+}
+
+.house-basic-form-modal {
+    top: 20px!important;
+}
+.house-basic-form-modal .ant-form-item {
+    margin-bottom: 14px!important;
+}
+.house-basic-form-modal .ant-form-item-label {
+    padding-bottom: 6px!important;
+}
+.house-basic-form-modal .ant-form-item-label > label {
+    font-size: 14px!important;
+    color: #333!important;
 }
 
 .rounded-autocomplete .ant-select-selector {

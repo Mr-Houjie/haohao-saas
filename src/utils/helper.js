@@ -30,4 +30,17 @@ export function formatTimeAgo(time) {
       return `${years}年前`;
     }
   }
+
+export function debounce(fn, wait = 300) {
+  let timer = null
+  
+  return function (...args) {
+    if (timer) clearTimeout(timer)
+    
+    timer = setTimeout(() => {
+      fn.apply(this, args)
+      timer = null
+    }, wait)
+  }
+}
   

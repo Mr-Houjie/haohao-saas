@@ -25,7 +25,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { DEFAULT_AVATAR_URL } from '@/config'
-import { debounce } from 'lodash-es'
+import { debounce } from '@/utils/helper'
 import { useUserListStore } from '@/stores/userList'
 
 const props = defineProps({

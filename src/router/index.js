@@ -8,7 +8,7 @@ import Notifications from '@/views/Notifications.vue'
 import Accounts from '@/views/Accounts.vue'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory('/'),
   routes: [
     {
       path: '/',

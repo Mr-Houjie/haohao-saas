@@ -120,7 +120,7 @@
 <script setup>
 import { ref, reactive } from "vue";
 import { onMounted } from 'vue'
-import { debounce } from 'lodash-es'
+import { debounce } from '@/utils/helper'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { ROLE_NAMES } from '@/config'

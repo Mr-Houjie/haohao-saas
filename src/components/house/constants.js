@@ -1,0 +1,419 @@
+function isBlank(value) {
+    return value === null || value === undefined || value === '';
+}
+
+function _get(value = '', wrapCustom) {
+    if (isBlank(value)) {
+        return "";
+    }
+    let option = this.options.find(option => option.value === value);
+    if (option) return option
+
+    if (wrapCustom) {
+        try {
+            const unit = this.unit
+            const arr = JSON.parse(value)
+            if (arr.length === 2) {
+                const [min, max] = arr
+                if (min === "") {
+                    return {
+                        label: `小于${max}${unit}`,
+                        value
+                    }
+                }
+                if (max === "") {
+                    return {
+                        label: `大于${min}${unit}`,
+                        value
+                    }
+                }
+                return {
+                    label: `${min}-${max}${unit}`,
+                    value
+                }
+            }
+        } catch(error) {
+            console.log(error)
+        }
+    }
+    return null
+}
+export const genderConst = {
+    key: "genders",
+    options: [
+        {
+            label: "先生",
+            value: 0
+        },
+        {
+            label: "女士",
+            value: 1
+        }
+    ],
+    get: (val) => _get.call(genderConst, val)
+}
+
+export const statusConst = {
+    key: "status",
+    options: [
+        {
+            label: "资料客",
+            value: 0
+        },
+        {
+            label: "正式客",
+            value: 1
+        },
+        {
+            label: "无效客",
+            value: 2
+        },
+        {
+            label: "成交客",
+            value: 3
+        },
+        {
+            label: "暂缓客",
+            value: 4
+        },
+    ],
+    get: (val) => _get.call(statusConst, val)
+}
+
+export const demandConst = {
+    key: "demands",
+    options: [
+        {
+            label: "二手房",
+            value: 0
+        },
+        {
+            label: "新房",
+            value: 1
+        }
+    ],
+    get: (val) => _get.call(demandConst, val)
+}
+
+export const priceConst = {
+    key: "prices",
+    unit: "万",
+    options: [
+        {
+            label: "50万以下",
+            value: '[0,50]'
+        },
+        {
+            label: "50-80万",
+            value: '[50,80]'
+        },
+        {
+            label: "80-100万",
+            value: '[80,100]'
+        },
+        {
+            label: "100-150万",
+            value: '[100,150]'
+        },
+        {
+            label: "150-200万",
+            value: '[150,200]'
+        },
+        {
+            label: "200-300万",
+            value: '[200,300]'
+        },
+        {
+            label: "300-500万",
+            value: '[300,500]'
+        },
+        {
+            label: "500万以上",
+            value: '[500,]'
+        },
+        {
+            label: "1000万以上",
+            value: '[1000,]'
+        }
+    ],
+    get: (val) => _get.call(priceConst, val, true)
+}
+
+export const areaConst = {
+    key: "areas",
+    unit: "m²",
+    options: [
+        {
+            label: "50m²以下",
+            value: '[0,50]'
+        },
+        {
+            label: "50-70m²",
+            value: '[50,70]'
+        },
+        {
+            label: "70-90m²",
+            value: '[70,90]'
+        },
+        {
+            label: "90-110m²",
+            value: '[90,110]'
+        },
+        {
+            label: "110-130m²",
+            value: '[110,130]'
+        },
+        {
+            label: "130-150m²",
+            value: '[130,150]'
+        },
+        {
+            label: "150-200m²",
+            value: '[150,200]'
+        },
+        {
+            label: "200m²以上",
+            value: '[200,]'
+        }
+    ],
+    get: (val) => {
+        return _get.call(areaConst, val, true);
+    }
+}
+
+export const roomConst = {
+    key: "rooms",
+    options: [
+        {
+            label: "套1",
+            value: 1
+        },
+        {
+            label: "套2",
+            value: 2
+        },
+        {
+            label: "套3",
+            value: 3
+        },
+        {
+            label: "套4",
+            value: 4
+        },
+        {
+            label: "套5",
+            value: 5
+        },
+        {
+            label: "套5+",
+            value: 99
+        },
+    ],
+    get: (val) => {
+        return _get.call(roomConst, val);
+    }
+}
+
+export const floorConst = {
+    key: "floors",
+    options: [
+        {
+            label: "不要一层",
+            value: -1
+        },
+        {
+            label: "低楼层",
+            value: 1
+        },
+        {
+            label: "中楼层",
+            value: 2
+        },
+        {
+            label: "高楼层",
+            value: 3
+        },
+        {
+            label: "不要顶层",
+            value: -3
+        },
+    ],
+    get: (val) => _get.call(floorConst, val)
+}
+
+
+export const directionConst = {
+    key: "directions",
+    options: [
+        {
+            label: "东",
+            value: 0
+        },
+        {
+            label: "南",
+            value: 1
+        },
+        {
+            label: "西",
+            value: 2
+        },
+        {
+            label: "北",
+            value: 3
+        }
+    ],
+    get: (val) => _get.call(directionConst, val)
+}
+
+export const decorationConst = {
+    key: "decorations",
+    options: [
+        {
+            label: "毛坯",
+            value: 0
+        },
+        {
+            label: "简装",
+            value: 1
+        },
+        {
+            label: "精装",
+            value: 2
+        },
+        {
+            label: "豪装",
+            value: 3
+        }
+    ],
+    get: (val) => _get.call(decorationConst, val)
+}
+
+export const ageConst = {
+    key: "ages",
+    options: [
+        {
+            label: "5年以内",
+            value: 1
+        },
+        {
+            label: "5-10年",
+            value: 2
+        },
+        {
+            label: "10-15年",
+            value: 3
+        },
+        {
+            label: "15-20年",
+            value: 4
+        },
+        {
+            label: "20年以上",
+            value: 5
+        },
+    ],
+    get: (val) => _get.call(ageConst, val)
+}
+
+
+export const channelConst = {
+    options: [
+        {
+            label: "线上直播",
+            value: "线上直播"
+        },
+        {
+            label: "同事介绍",
+            value: "同事介绍"
+        },
+        {
+            label: "圈友",
+            value: "圈友"
+        },
+        {
+            label: "平台",
+            value: "平台"
+        },
+    ]
+}
+
+export const trackingConst = {
+    options: [
+        {
+            label: "回拨",
+            value: "回拨"
+        },
+        {
+            label: "推房",
+            value: "推房"
+        },
+        {
+            label: "带看",
+            value: "带看"
+        },
+        {
+            label: "维护",
+            value: "维护"
+        },
+        {
+            label: "其他",
+            value: "其他"
+        },
+    ]
+}
+
+export const hasTrackingConst = {
+    options: [
+        {
+            label: "有跟进",
+            value: 1
+        },
+        {
+            label: "无跟进",
+            value: 0
+        }
+    ]
+}
+
+export const poolConst = {
+    options: [
+        {
+            label: "公客",
+            value: 0
+        },
+        {
+            label: "私客",
+            value: 1
+        },
+        {
+            label: "即将转公",
+            value: 2
+        },
+        {
+            label: "待分配",
+            value: 3
+        }
+    ]
+}
+
+export const getBriefLabels = function (values = {}) {
+    const keys = Object.keys(values);
+    const labels = [];
+    keys.forEach(key => {
+        const itemValues = Array.isArray(values[key]) ? values[key] : [values[key]];
+        const constant = [
+            genderConst, statusConst, demandConst, priceConst, areaConst, roomConst, floorConst, 
+            directionConst, decorationConst, ageConst
+        ].find(item => item.key === key)
+
+        if (constant) {
+            itemValues.forEach(value => {
+                const label = constant.get(value)?.label;
+                if (label) {
+                    labels.push(label);
+                }
+            })
+        }
+    })
+    return labels.join(' Ι ').slice(0, 20);
+}

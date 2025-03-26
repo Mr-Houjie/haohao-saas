@@ -330,7 +330,9 @@ const handleAssign = async () => {
 
 const handleSearch = async (val) => {
   if (!val) {
-    suggestResults.value = []
+    setTimeout(() => {
+      suggestResults.value = []
+    }, 0)
     return
   }
   const res = await clientsApi.search({
