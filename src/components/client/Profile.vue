@@ -288,7 +288,7 @@
 <script setup>
 import { clientsApi, accountApi } from "@/services";
 import { ref, watch, computed, onMounted } from 'vue';
-import { genderConst } from './constants'
+import { genderConst } from '@/constants/form';
 import { message } from 'ant-design-vue';
 import {
     VerticalAlignTopOutlined, WarningOutlined,
@@ -305,7 +305,7 @@ import {
     priceConst, demandConst, areaConst,
     roomConst, floorConst, directionConst,
     decorationConst, ageConst, statusConst
-} from './constants'
+} from '@/constants/form'
 
 const props = defineProps({
     open: Boolean,

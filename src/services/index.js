@@ -101,3 +101,9 @@ export const housesApi = {
 }
 
 export const uploadUrl = `${API_BASE_URL}/upload/`;
+
+export const proxyApi = {
+    xiaoquSearch: async (payload) => {
+        return request.get(`/proxy/xiaoqu/search`, { params: payload }).catch(() => {});
+    },
+}

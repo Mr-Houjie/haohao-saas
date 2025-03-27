@@ -33,7 +33,7 @@ import { ref, computed, reactive } from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
-import { trackingConst } from './constants'
+import { trackingConst } from '@/constants/form';
 import Uploader from "@/components/Uploader.vue";
 
 const props = defineProps({

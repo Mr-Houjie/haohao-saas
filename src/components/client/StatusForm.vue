@@ -25,7 +25,7 @@ import { ref, computed, reactive, watch} from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
-import { statusConst } from './constants'
+import { statusConst } from '@/constants/form'
 
 const props = defineProps({
     open: Boolean,

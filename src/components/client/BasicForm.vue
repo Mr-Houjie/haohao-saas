@@ -74,7 +74,7 @@ import { useClientFormStore } from '@/stores/form';
 import UserPicker from '@/components/UserPicker.vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
-import { genderConst, channelConst } from './constants.js'
+import { genderConst, channelConst } from '@/constants/form'
 
 const formStore = useClientFormStore()
 const userStore = useUserStore()

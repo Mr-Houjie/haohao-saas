@@ -228,7 +228,7 @@ import {
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
   getBriefLabels
-} from '@/components/client/constants'
+} from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'

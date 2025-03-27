@@ -260,6 +260,22 @@ export const directionConst = {
         {
             label: "北",
             value: 3
+        },
+        {
+            label: "东南",
+            value: 4
+        },
+        {
+            label: "西南",
+            value: 5
+        },
+        {
+            label: "东北",
+            value: 6
+        },
+        {
+            label: "西北",
+            value: 7
         }
     ],
     get: (val) => _get.call(directionConst, val)
@@ -416,4 +432,49 @@ export const getBriefLabels = function (values = {}) {
         }
     })
     return labels.join(' Ι ').slice(0, 20);
+}
+
+export const numberConst = {
+    options: [
+        {
+            label: "1",
+            value: 1
+        },
+        {
+            label: "2",
+            value: 2
+        },
+        {
+            label: "3",
+            value: 3
+        },
+        {
+            label: "4",
+            value: 4
+        },
+        {
+            label: "5",
+            value: 5
+        },
+        {
+            label: "6",
+            value: 6
+        },
+        {
+            label: "7",
+            value: 7
+        },
+        {
+            label: "8",
+            value: 8
+        },
+        {
+            label: "9",
+            value: 9
+        },
+        {
+            label: "10",
+            value: 10
+        }
+    ]
 }

@@ -107,7 +107,7 @@ import {
   priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst,
   decorationConst, ageConst
-} from './constants'
+} from '@/constants/form'
 
 const props = defineProps({
   open: Boolean,

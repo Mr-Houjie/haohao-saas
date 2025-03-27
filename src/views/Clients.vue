@@ -9,7 +9,11 @@
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">
-            <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
+            <div class="flex items-center justify-center py-[24px] gap-x-[8px] text-gray-400" v-if="!id">
+              <FileSearchOutlined />
+              <span>没有搜索结果</span>
+            </div>
+            <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)" v-else>
               <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
               <span :class="'client-status-' + status">
                 {{ statusConst.get(status)?.label }}
@@ -236,13 +240,16 @@ import { useClientFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
-import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import {
+  FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
+  FileSearchOutlined, ReloadOutlined
+} from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
   getBriefLabels
-} from '@/components/client/constants'
+} from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
@@ -339,7 +346,11 @@ const handleSearch = async (val) => {
     keyword: val
   })
   if (res?.code === 0) {
-    suggestResults.value = res.data.results
+    if (res.data.results.length) {
+      suggestResults.value = res.data.results
+    } else {
+      suggestResults.value = [{}]
+    }
   }
 }
 const onSeachResultSelected = (id) => {

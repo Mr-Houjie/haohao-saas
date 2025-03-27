@@ -1,5 +1,5 @@
 <template>
-  <a-config-provider :theme="theme">
+  <a-config-provider :theme="theme" :locale="zhCN">
     <component :is="layout"></component>
   </a-config-provider>
 </template>
@@ -7,6 +7,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import zhCN from 'ant-design-vue/es/locale/zh_CN';
 
 const theme = {
   "token": {
