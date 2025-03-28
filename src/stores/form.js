@@ -33,18 +33,27 @@ export const useClientFormStore = defineStore('clientForm', () => {
 export const useHouseFormStore = defineStore('houseForm', () => {
   const isOpen = ref(false)
   const payload = ref(null)
+  const emitter = mitt()
   
-  function show(payload = {}) {
+  function show(data) {
     isOpen.value = true
-    payload.value = {
-      ...payload
-    }
+    payload.value = data ? {
+      ...data
+    } : null
   }
 
   function close() {
     isOpen.value = false
     payload.value = null
   }
-
-  return { isOpen, payload, show, close }
+  
+  return { 
+    isOpen, 
+    payload, 
+    show, 
+    close,
+    on: emitter.on,
+    emit: emitter.emit,
+    off: emitter.off
+  }
 })

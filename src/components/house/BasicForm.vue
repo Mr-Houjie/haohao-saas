@@ -8,7 +8,7 @@
       </div>
       <a-row :gutter="16">
         <a-col :span="10">
-          <a-form-item label="小区" name="xiaoqu_id">
+          <a-form-item label="小区" name="xiaoqu_id" :rules="{ required: true }">
             <XiaoquPicker placeholder="搜索小区：名字/拼音/首字母" v-model="formState.xiaoqu_id" @change="onXiaoquChange" />
           </a-form-item>
         </a-col>
@@ -30,28 +30,28 @@
               <a-col :span="6">
                 <a-input-group compact>
                   <a-select style="width:70%" v-model:value="formState.room_num" :options="numberConst.options"
-                  placeholder="几" />
+                    placeholder="几" />
                   <a-button>室</a-button>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
                   <a-select style="width:70%" v-model:value="formState.hall_num" :options="numberConst.options"
-                  placeholder="几" />
+                    placeholder="几" />
                   <a-button>厅</a-button>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
                   <a-select style="width:70%" v-model:value="formState.bath_num" :options="numberConst.options"
-                  placeholder="几" />
+                    placeholder="几" />
                   <a-button>卫</a-button>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
                   <a-select style="width:60%" v-model:value="formState.balcony_num" :options="numberConst.options"
-                  placeholder="几" />
+                    placeholder="几" />
                   <a-button>阳台</a-button>
                 </a-input-group>
               </a-col>
@@ -60,31 +60,51 @@
         </a-col>
       </a-row>
       <a-row :gutter="16">
-        <a-col :span="8">
+        <a-col :span="6">
           <a-form-item label="建筑面积" name="area">
-            <a-input-number v-model:value="formState.area" placeholder="请输入建筑面积" addonAfter="m²" />
+            <a-input-number v-model:value="formState.area" placeholder="建筑面积" addonAfter="m²" />
           </a-form-item>
         </a-col>
-        <a-col :span="8">
+        <a-col :span="6">
           <a-form-item label="售价" name="price">
             <a-input-number v-model:value="formState.price" placeholder="请输入售价" addonAfter="万" />
           </a-form-item>
         </a-col>
-        <a-col :span="8">
+        <a-col :span="6">
           <a-form-item label="套内面积" name="inner_area">
-            <a-input-number v-model:value="formState.inner_area" placeholder="请输入套内面积" addonAfter="m²" />
+            <a-input-number v-model:value="formState.inner_area" placeholder="套内面积" addonAfter="m²" />
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="朝向" name="direction">
+            <a-select v-model:value="formState.direction" :options="directionConst.options" placeholder="请选择朝向"
+              allowClear></a-select>
           </a-form-item>
         </a-col>
       </a-row>
       <a-row :gutter="16">
-        <a-col :span="8">
-          <a-form-item label="朝向" name="direction">
-            <a-select v-model:value="formState.direction" :options="directionConst.options" placeholder="请选择朝向" allowClear></a-select>
+        <a-col :span="6">
+          <a-form-item label="装修" name="decoration">
+            <a-select v-model:value="formState.decoration" :options="decorationConst.options" placeholder="请选择装修"
+              allowClear></a-select>
           </a-form-item>
         </a-col>
-        <a-col :span="8">
-          <a-form-item label="装修" name="decoration">
-            <a-select v-model:value="formState.decoration" :options="decorationConst.options" placeholder="请选择修" allowClear></a-select>
+        <a-col :span="6">
+          <a-form-item label="房本年限" name="holding_years">
+            <a-select v-model:value="formState.holding_years" :options="propertyYearConst.options" placeholder="请选择房本年限"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="是否唯一" name="is_unique">
+            <a-select v-model:value="formState.is_unique" :options="uniqueConst.options" placeholder="请选择是否唯一"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="看房时间" name="viewing_time">
+            <a-select v-model:value="formState.viewing_time" :options="viewingTimeConst.options" placeholder="请选择是否唯一"
+              allowClear></a-select>
           </a-form-item>
         </a-col>
       </a-row>
@@ -118,7 +138,8 @@
       <a-row :gutter="16">
         <a-col :span="24">
           <a-form-item label="备注" name="contact_remark">
-            <a-textarea v-model:value="formState.contact_remark" :autoSize="{ minRows: 2, maxRows: 6 }" placeholder="请输入备注内容" />
+            <a-textarea v-model:value="formState.contact_remark" :autoSize="{ minRows: 2, maxRows: 6 }"
+              placeholder="请输入备注内容" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -134,17 +155,17 @@
         </a-col>
         <a-col :span="6">
           <a-form-item label="出售方" name="owner_id">
-            <UserPicker placeholder="请选择出售" v-model="formState.owner_id" :default-user="formState.owner" />
+            <UserPicker placeholder="请选择出售方" v-model="formState.owner_id" :default-user="formState.owner" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
-          <a-form-item label="实堪方" name="owner_id">
-            <UserPicker placeholder="请选择实堪方" v-model="formState.owner_id" :default-user="formState.owner" />
+          <a-form-item label="实堪方" name="inspector_id">
+            <UserPicker placeholder="请选择实堪方" v-model="formState.inspector_id" :default-user="formState.inspector" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
-          <a-form-item label="钥匙方" name="owner_id">
-            <UserPicker placeholder="请选择钥匙方" v-model="formState.owner_id" :default-user="formState.owner" />
+          <a-form-item label="钥匙方" name="keyholder_id">
+            <UserPicker placeholder="请选择钥匙方" v-model="formState.keyholder_id" :default-user="formState.keyholder" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -159,8 +180,11 @@ import { useHouseFormStore } from '@/stores/form';
 import UserPicker from '@/components/UserPicker.vue';
 import XiaoquPicker from '@/components/XiaoquPicker.vue';
 import Loading from '@/components/loading';
-import { clientsApi } from '@/services';
-import { genderConst, numberConst, directionConst, decorationConst } from '@/constants/form';
+import { housesApi } from '@/services';
+import {
+  genderConst, numberConst, directionConst, decorationConst,
+  propertyYearConst, viewingTimeConst, uniqueConst
+ } from '@/constants/form';
 
 const formStore = useHouseFormStore()
 const userStore = useUserStore()
@@ -242,16 +266,19 @@ const rules = {
 
 const onSubmit = async () => {
   formRef.value.validate().then(async (values) => {
-    console.log(formState.value)
-    return
+    const payload = {
+      ...formState.value,
+      ...values
+    }
+    console.log(payload)
     const loading = Loading.show({
       text: '正在提交中...'
     })
     let res = null
     if (formState.value.id) {
-      res = await clientsApi.update(formState.value.id, values)
+      res = await housesApi.update(formState.value.id, payload)
     } else {
-      res = await clientsApi.create(values)
+      res = await housesApi.create(payload)
     }
     if (res && res.code === 0) {
       message.success('提交成功')

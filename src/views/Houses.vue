@@ -12,7 +12,7 @@
             <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
               <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
               <span :class="'client-status-' + status">
-                {{ statusConst.get(status)?.label }}
+                {{ houseStatusConst.get(status)?.label }}
               </span>
             </div>
           </template>
@@ -37,7 +37,7 @@
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
-                    <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
+                    <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">归属人</div>
@@ -135,78 +135,54 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1350 }">
+        }" :scroll="{ x: 1130 }">
           <template #bodyCell="{ column, text, record }">
-            <template v-if="column.dataIndex === 'no'">
-              <div class="relative flex gap-x-[4px] text-gray-500">
-                <div
-                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]"
-                  v-if="record.is_open">
-                  <span
-                    class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
+            <template v-if="column.dataIndex === 'name'">
+              <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden">
+                <div class="w-[80px] h-[50px] rounded bg-gray-100 text-center">
+                  <!-- <img class="w-full h-full block rounded object-cover"
+                  src="https://cdn.amillion.cn/trade/f4037b541643d8e35803bae1bccec228.png" /> -->
+                  <span class="text-gray-300 leading-[50px] text-[12px]">无图片</span>
                 </div>
-                <FieldNumberOutlined style="font-size:16px;color:#333;" />
-                <span>{{ record.no }}</span>
+                <div class="flex-1 overflow-hidden">
+                  <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
+                  <div class="inline-flex leading-none text-black border-b whitespace-nowrap">
+                    <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
+                    <span><span class="font-medium mx-[2px]">{{ record.floor_no }}</span>单元</span>
+                    <span><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                  </div>
+                </div>
               </div>
             </template>
             <template v-if="column.dataIndex === 'status'">
-              <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
+              <span :class="'client-status-' + record.status">{{ houseStatusConst.get(record.status || 0)?.label
+                }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'price'">
+              <span class="font-medium">{{ record.price }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">万</span></span>
+            </template>
+            <template v-if="column.dataIndex === 'area'">
+              <span class="font-medium">{{ record.area }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">m²</span></span>
+            </template>
+            <template v-if="column.dataIndex === 'unit_price'">
+              <span class="font-medium">{{ record.price ? (record.price * 10000 / record.area).toFixed(0) : '-' }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">元/m²</span></span>
+            </template>
+            <template v-if="column.dataIndex === 'layout'">
+              <span class="text-gray-600">
+                <span><span class="font-medium">{{ record.room_num }}</span>室/</span>
+                <span><span class="font-medium">{{ record.hall_num }}</span>厅/</span>
+                <span><span class="font-medium">{{ record.bath_num }}</span>卫/</span>
+                <span><span class="font-medium">{{ record.balcony_num }}</span>阳台</span>
+              </span>
             </template>
             <template v-if="column.dataIndex === 'owner'">
-              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.owner.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.owner.name }}</span>
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.owner">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.owner.avatar" />
+                <span class="text-gray-600 text-[13px]">{{ record.related_users.owner.name }}</span>
               </div>
-            </template>
-            <template v-if="column.dataIndex === 'source'">
-              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.source">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.source.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.source.name }}</span>
-              </div>
-            </template>
-            <template v-if="column.dataIndex === 'name'">
-              <a class="!text-(--color-primary) font-medium inline-block leading-[16px]" @click="showProfile(record)">{{
-          text }}</a>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
               <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
-            </template>
-            <template v-if="column.dataIndex === 'remark'">
-              <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
-            </template>
-            <template v-if="column.dataIndex === 'requirements'">
-              <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements)
-                }}</span>
-            </template>
-            <template v-if="column.dataIndex === 'latest_tracking'">
-              <a-popover v-if="record.latest_tracking">
-                <template #content>
-                  <div class="max-w-[250px]">
-                    <div class="text-blue-500 text-[14px]">
-                      <CheckCircleOutlined />
-                      <span class="font-medium">【{{ record.latest_tracking.label }}】</span>
-                    </div>
-                    <div class="mt-[4px] text-gray-700 leading-[18px] text-[13px]">
-                      {{ record.latest_tracking.content }}
-                    </div>
-                    <div class="flex items-center mt-[8px] text-gray-400 text-[12px]">
-                      <div class="flex items-center gap-x-[8px]">
-                        <Avatar :src="record.latest_tracking.creator.avatar"
-                          class="rounded-full block w-[18px] h-[18px]" />
-                        <span>{{ record.latest_tracking.creator.name }}</span>
-                      </div>
-                      <div class="ml-[20px]">{{ record.latest_tracking.created_at }}</div>
-                    </div>
-                  </div>
-                </template>
-                <div class="cursor-default leading-none text-[12px]">
-                  <div class="text-gray-500 mb-[4px]">{{ formatTimeAgo(record.latest_tracking.created_at) }}</div>
-                  <div class="inline-block bg-gray-100 rounded-[2px] px-[5px] py-[3px] text-blue-500 font-medium">
-                    <CheckCircleOutlined />
-                    <span class="ml-[3px]">{{ record.latest_tracking.label }}</span>
-                  </div>
-                </div>
-              </a-popover>
             </template>
           </template>
         </a-table>
@@ -224,7 +200,7 @@ import { housesApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
-  statusConst, priceConst, demandConst, areaConst,
+  houseStatusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
   getBriefLabels
@@ -307,7 +283,7 @@ const fetchList = async () => {
 
 const fetchFavoriteList = async () => {
   const res = await accountApi.favorites.list({
-    type: 'client'
+    type: 'house'
   })
   if (res && res.code === 0) {
     const { results, count } = res.data
@@ -319,34 +295,58 @@ const fetchFavoriteList = async () => {
 const formStore = useHouseFormStore()
 const columns = [
   {
-    title: '编号',
-    dataIndex: 'no',
-    fixed: true,
-    width: 110
-  },
-  {
-    title: '姓名',
+    title: '名称',
     dataIndex: 'name',
     fixed: true
   },
   {
     title: '状态',
     dataIndex: 'status',
+    width: 70
+  },
+  {
+    title: '售价',
+    dataIndex: 'price',
+    width: 90
+  },
+  {
+    title: '单价',
+    dataIndex: 'unit_price',
+    width: 110,
+    customRender: ({ record }) => {
+      return record.price ? (record.price * 10000 / record.area).toFixed(0) : '-'
+    },
+  },
+  {
+    title: '面积',
+    dataIndex: 'area',
     width: 100
   },
   {
-    title: '电话',
-    dataIndex: 'phone',
-    width: 130
+    title: '户型',
+    dataIndex: 'layout',
+    width: 160
   },
   {
-    title: '归属人',
-    dataIndex: 'owner'
+    title: '朝向',
+    dataIndex: 'direction',
+    width: 70,
+    customRender: ({ text }) => {
+      return directionConst.get(text)?.label || '-'
+    }
   },
   {
-    title: '最新跟进',
-    dataIndex: 'latest_tracking',
-    width: 150
+    title: '装修',
+    dataIndex: 'decoration',
+    width: 80,
+    customRender: ({ text }) => {
+      return decorationConst.get(text)?.label || '-'
+    }
+  },
+  {
+    title: '出售方',
+    dataIndex: 'owner',
+    width: 80
   },
   {
     title: '录入时间',
@@ -355,26 +355,6 @@ const columns = [
       return text ? formatTimeAgo(text) : '-'
     },
     width: 120
-  },
-  {
-    title: '需求信息',
-    dataIndex: 'requirements',
-    width: 160,
-    ellipsis: {
-      showTitle: true
-    }
-  },
-  {
-    title: '备注',
-    dataIndex: 'remark',
-    width: 160,
-    ellipsis: {
-      showTitle: true
-    }
-  },
-  {
-    title: '来源人',
-    dataIndex: 'source'
   }
 ];
 

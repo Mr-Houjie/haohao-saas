@@ -80,6 +80,29 @@ export const statusConst = {
     get: (val) => _get.call(statusConst, val)
 }
 
+export const houseStatusConst = {
+    key: "status",
+    options: [
+        {
+            label: "已售",
+            value: 0
+        },
+        {
+            label: "在售",
+            value: 1
+        },
+        {
+            label: "暂缓",
+            value: 2
+        },
+        {
+            label: "无效",
+            value: 3
+        }
+    ],
+    get: (val) => _get.call(houseStatusConst, val)
+}
+
 export const demandConst = {
     key: "demands",
     options: [
@@ -477,4 +500,77 @@ export const numberConst = {
             value: 10
         }
     ]
+}
+
+
+export const propertyYearConst = {
+    key: "propertyYears",
+    options: [
+        {
+            label: "不满两年",
+            value: 0
+        },
+        {
+            label: "满两年",
+            value: 1
+        },
+        {
+            label: "满五年",
+            value: 2
+        }
+    ],
+    get: (val) => _get.call(propertyYearConst, val)
+}
+
+export const occupancyConst = {
+    key: "occupancies",
+    options: [
+        {
+            label: "闲置",
+            value: 0
+        },
+        {
+            label: "自住",
+            value: 1
+        },
+        {
+            label: "出租",
+            value: 2
+        }
+    ],
+    get: (val) => _get.call(occupancyConst, val)
+}
+
+export const viewingTimeConst = {
+    key: "viewingTimes",
+    options: [
+        {
+            label: "随时可看",
+            value: 0
+        },
+        {
+            label: "提前预约", 
+            value: 1
+        },
+        {
+            label: "不方便看",
+            value: 2
+        }
+    ],
+    get: (val) => _get.call(viewingTimeConst, val)
+}
+
+export const uniqueConst = {
+    key: "uniques",
+    options: [
+        {
+            label: "是",
+            value: 1
+        },
+        {
+            label: "否", 
+            value: 0
+        }
+    ],
+    get: (val) => _get.call(uniqueConst, val)
 }
