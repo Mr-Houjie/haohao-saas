@@ -45,6 +45,9 @@ dd {
 .ant-modal-title {
     font-size: 18px!important;
 }
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: var(--color-primary)!important;
+}
 
 .house-basic-form-modal {
     top: 20px!important;

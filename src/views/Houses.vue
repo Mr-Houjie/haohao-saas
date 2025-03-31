@@ -129,7 +129,7 @@
         </div>
       </h5>
       <div class="mt-[12px]">
-        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
+        <a-table bordered :columns="columns" :data-source="houseList" :loading="tableLoading" :pagination="{
           total: totalCount,
           current: currentPage,
           pageSize: 30,
@@ -138,7 +138,7 @@
         }" :scroll="{ x: 1130 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
-              <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden">
+              <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
                 <div class="w-[80px] h-[50px] rounded bg-gray-100 text-center">
                   <!-- <img class="w-full h-full block rounded object-cover"
                   src="https://cdn.amillion.cn/trade/f4037b541643d8e35803bae1bccec228.png" /> -->
@@ -148,7 +148,7 @@
                   <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
                   <div class="inline-flex leading-none text-black border-b whitespace-nowrap">
                     <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
-                    <span><span class="font-medium mx-[2px]">{{ record.floor_no }}</span>单元</span>
+                    <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
                     <span><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
                   </div>
                 </div>
@@ -197,7 +197,7 @@ import { reactive, onMounted, ref, watch } from 'vue';
 import { useHouseFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
 import { housesApi, accountApi } from '@/services'
-import Profile from '@/components/client/Profile.vue'
+import Profile from '@/components/house/Profile.vue'
 import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, demandConst, areaConst,
@@ -212,7 +212,7 @@ import { message } from 'ant-design-vue'
 const userStore = useUserStore()
 const hasNext = ref(false)
 const currentPage = ref(1)
-const clientList = ref([])
+const houseList = ref([])
 const totalCount = ref(null)
 const profileState = reactive({
   show: false,
@@ -275,7 +275,7 @@ const fetchList = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    clientList.value = results
+    houseList.value = results
     totalCount.value = count
   }
   tableLoading.value = false
@@ -389,7 +389,7 @@ const fetchHousesByFilter = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    clientList.value = results
+    houseList.value = results
     totalCount.value = count
   }
   tableLoading.value = false
