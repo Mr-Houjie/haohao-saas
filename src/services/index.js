@@ -98,6 +98,19 @@ export const housesApi = {
     update: async (id, payload) => {
         return request.put(`/houses/${id}/`, payload).catch(() => {});
     },
+    attachments: {
+        append: async (id, payload) => {
+            return request.patch(`/house_attachments/${id}/`, payload).catch(() => {});
+        },
+        delete: async (id, payload) => {
+            return request.delete(`/house_attachments/${id}/`, {
+                data: payload
+            }).catch(() => {});
+        },
+        transfer: async (id, payload) => {
+            return request.post(`/house_attachments/${id}/transfer/`, payload).catch(() => {});
+        },
+    }
 }
 
 export const uploadUrl = `${API_BASE_URL}/upload/`;

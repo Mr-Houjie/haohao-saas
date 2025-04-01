@@ -43,4 +43,36 @@ export function debounce(fn, wait = 300) {
     }, wait)
   }
 }
+
+export function fileType(url) {
+  // 图片格式
+  const imgType = ['jpg', 'jpeg', 'png', 'gif', 'bmp']
+  // 视频格式
+  const videoType = ['mp4', 'avi', 'rmvb', 'mov', 'wmv', 'flv', 'mkv']
+  // 音频格式
+  const audioType = ['mp3', 'wav', 'wma', 'ogg', 'ape', 'flac', 'aac']
+  // 文档格式
+  const docType = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'pdf', 'txt', 'md']
+  // 压缩格式
+  const zipType = ['zip', 'rar', '7z', 'tar', 'gz']
+  // 获取文件后缀名
+  const type = url.split('.').pop()
+  // 判断文件类型
+  if (imgType.includes(type)) {
+    return 'img'
+  }
+  if (videoType.includes(type)) {
+    return 'video'
+  }
+  if (audioType.includes(type)) {
+    return 'audio'
+  }
+  if (docType.includes(type)) {
+    return 'doc'
+  }
+  if (zipType.includes(type)) {
+    return 'zip'
+  }
+  return url.split('.').pop()
+}
   

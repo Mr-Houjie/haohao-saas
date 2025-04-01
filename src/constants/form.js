@@ -574,3 +574,82 @@ export const uniqueConst = {
     ],
     get: (val) => _get.call(uniqueConst, val)
 }
+
+
+export const photoConst = {
+    key: "photos",
+    options: [
+        {
+            label: "全部",
+            value: ''
+        },
+        {
+            label: "视频",
+            value: 'videos'
+        },
+        {
+            label: "户型图",
+            value: 'layout_imgs'
+        },
+        {
+            label: "客厅",
+            value: 'livingroom_imgs'
+        },
+        {
+            label: "卧室",
+            value: 'bedroom_imgs'
+        },
+        {
+            label: "餐厅",
+            value: 'diningroom_imgs'
+        },
+        {
+            label: "厨房",
+            value: 'kitchen_imgs'
+        },
+        {
+            label: "卫生间",
+            value: 'bathroom_imgs'
+        },
+        {
+            label: "阳台",
+            value: 'balcony_imgs'
+        },
+        {
+            label: "外景",
+            value: 'exterior_imgs'
+        },
+        {
+            label: "其他",
+            value: 'other_imgs'
+        }
+    ],
+    get: (val) => _get.call(photoConst, val)
+}
+
+export const fileConst = {
+    key: "files",
+    options: [
+        {
+            label: "全部",
+            value: ''
+        },
+        {
+            label: "身份证",
+            value: 'idcard_files'
+        },
+        {
+            label: "房产证",
+            value: 'certificate_files'
+        },
+        {
+            label: "委托书",
+            value: 'contract_files'
+        },
+        {
+            label: "其他",
+            value: 'other_files'
+        }
+    ],
+    get: (val) => _get.call(fileConst, val)
+}

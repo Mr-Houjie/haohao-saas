@@ -16,8 +16,9 @@
                                 <div class="min-w-[65px] text-gray-400">姓名</div>
                                 <div class="font-medium">
                                     <span>{{ house.contact_name }}</span>
-                                    <span class="text-gray-400 text-[12px] ml-[4px]" v-if="[0, 1].includes(house.contact_gender)">
-                                        ({{genderConst.get(house.contact_gender).label}})
+                                    <span class="text-gray-400 text-[12px] ml-[4px]"
+                                        v-if="[0, 1].includes(house.contact_gender)">
+                                        ({{ genderConst.get(house.contact_gender).label }})
                                     </span>
                                 </div>
                             </div>
@@ -157,15 +158,17 @@
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px] min-h-[100px] flex flex-col gap-[12px]">
                                 <div class="flex">
-                                    <div class="w-[180px] h-[110px] bg-gray-200 rounded">
-                                        <a-image-preview-group>
-                                            <a-image :width="180" :height="110" :style="{ objectFit: 'cover', borderRadius: '4px' }"
-                                                src="https://cdn.amillion.cn/trade/3689f59d4aa8bf8af4d5822e204eb500.png" />
+                                    <div class="w-[180px] h-[110px] bg-gray-200 rounded shrink-0">
+                                        <a-image-preview-group v-if="house.cover_img">
+                                            <a-image :width="180" :height="110"
+                                                :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                                :src="house.cover_img" />
                                         </a-image-preview-group>
+                                        <div class="text-center leading-[110px] text-gray-400" v-else>无封面图</div>
                                     </div>
                                     <div class="flex flex-1 pl-[12px] gap-x-[12px]">
                                         <div
-                                            class="flex-3 border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap min-w-[280px]">
+                                            class="flex-3 border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap max-w-[280px]">
                                             <div class="flex gap-x-[4px]">
                                                 <div class="flex-3">
                                                     <div class="text-[20px] font-bold text-red-400">
@@ -192,7 +195,8 @@
                                             <div class="flex mt-[8px] gap-x-[4px]">
                                                 <div class="flex-3">
                                                     <div class="text-[14px] font-medium">
-                                                        {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫</div>
+                                                        {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫
+                                                    </div>
                                                     <div class="text-gray-400 text-[12px]">房型</div>
                                                 </div>
                                                 <div class="flex-3">
@@ -312,44 +316,21 @@
                             </div>
                         </div>
 
-                        <div
-                            class="border border-gray-100 p-[18px] rounded bg-white">
+                        <div class="border border-gray-100 p-[18px] rounded bg-white">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">相册信息</div>
-                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
-                                </div>
                             </div>
-                            <div class="text-[14px] text-gray-600 mt-[12px] w-full overflow-x-auto">
-                                <a-tabs v-model:activeKey="activeKey" type="card">
-                                    <a-tab-pane key="1" tab="全部(4)">Content of Tab Pane 1</a-tab-pane>
-                                    <a-tab-pane key="2" tab="视频(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="3" tab="户型图(0)">Content of Tab Pane 3</a-tab-pane>
-                                    <a-tab-pane key="4" tab="客厅(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="5" tab="餐厅(0)">Content of Tab Pane 3</a-tab-pane>
-                                    <a-tab-pane key="6" tab="卧室(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="7" tab="厨房(0)">Content of Tab Pane 3</a-tab-pane>
-                                    <a-tab-pane key="8" tab="卫生间(0)">Content of Tab Pane 3</a-tab-pane>
-                                    <a-tab-pane key="9" tab="阳台(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="10" tab="其他(0)">Content of Tab Pane 3</a-tab-pane>
-                                </a-tabs>
+                            <div class="text-[14px] text-gray-600 mt-[12px]">
+                                <AttachmentsManager type="image" :id="props.id" :attachments="groupPhotos" :tabs="photoConst.options" @update="onUpdate" />
                             </div>
                         </div>
 
-                        <div
-                            class="border border-gray-100 p-[18px] rounded bg-white">
+                        <div class="border border-gray-100 p-[18px] rounded bg-white">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">附件信息</div>
-                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
-                                </div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px]">
-                                <a-tabs v-model:activeKey="activeKey" type="card">
-                                    <a-tab-pane key="1" tab="全部(4)">Content of Tab Pane 1</a-tab-pane>
-                                    <a-tab-pane key="2" tab="身份证(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="3" tab="房产证(0)">Content of Tab Pane 3</a-tab-pane>
-                                    <a-tab-pane key="4" tab="委托书(0)">Content of Tab Pane 2</a-tab-pane>
-                                    <a-tab-pane key="5" tab="其它(0)">Content of Tab Pane 3</a-tab-pane>
-                                </a-tabs>
+                                <AttachmentsManager type="file" :id="props.id" :attachments="groupFiles" :tabs="fileConst.options" @update="onUpdate" />
                             </div>
                         </div>
                     </div>
@@ -380,6 +361,7 @@
     <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
         v-if="house" />
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
+    <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title" :accept="uploaderModalData.accept" :payload="uploaderModalData.payload" @update="onUploaderDone" />
 </template>
 
 <script setup>
@@ -388,20 +370,23 @@ import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from '@/constants/form';
 import { message } from 'ant-design-vue';
 import {
-    VerticalAlignTopOutlined, WarningOutlined,
+    VerticalAlignTopOutlined, WarningOutlined, HistoryOutlined,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
-    LogoutOutlined
+    LogoutOutlined, CloudUploadOutlined, FileOutlined
 } from '@ant-design/icons-vue'
-import { formatTimeAgo } from '@/utils/helper'
+import { formatTimeAgo, fileType } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import { useHouseFormStore } from '@/stores/form'
+import UploadModal from "./UploadModal.vue"
+import AttachmentsManager from "./AttachmentManager.vue";
 
 import {
     priceConst, demandConst, areaConst,
     roomConst, floorConst, directionConst,
     decorationConst, ageConst, statusConst,
-    houseStatusConst
+    houseStatusConst,
+    photoConst, fileConst
 } from '@/constants/form'
 
 const props = defineProps({
@@ -415,16 +400,51 @@ const loading = ref(false)
 const house = ref(null)
 const tracking = ref([])
 const statusFormPayload = ref({})
+const isUploaderOpen = ref(false)
+const photoTabActiveKey = ref('')
+const fileTabActiveKey = ref('')
+const uploaderModalData = ref({})
+const groupPhotos = ref({})
+const groupFiles = ref({})
+
+const previewPhotoVisible = ref(false)
+const previewPhotoIndex = ref(0)
+
+const previewFileVisible = ref(false)
+const previewFileIndex = ref(0)
+
+const showPhotoPreviewImage = (index) => {
+    previewPhotoIndex.value = index
+    previewPhotoVisible.value = true
+}
+
+const showUploader = (type) => {
+    let key = '', label = ''
+    if (type === 'files') {
+        key = fileTabActiveKey.value || 'other_files'
+        label = '附件'
+    } else {
+        key = photoTabActiveKey.value || 'other_imgs'
+        label = '照片'
+    }
+    uploaderModalData.value = {
+        payload: {
+            id: props.id,
+            key
+        },
+        title: '上传' + label,
+        accept: type === 'files' ? '*/*': 'image/*'
+    }
+    isUploaderOpen.value = true
+}
+const onUploaderDone = (payload) => {
+    statusFormPayload.value = payload
+    isStatusOpen.value = false
+}
 
 const showStatusForm = () => {
     statusFormPayload.value = {
         status: house.value.status
-    }
-    isStatusOpen.value = true
-}
-const showDisableStatusForm = () => {
-    statusFormPayload.value = {
-        status: 2
     }
     isStatusOpen.value = true
 }
@@ -486,6 +506,40 @@ const fetchHouseInfo = async () => {
             //         remark: remark || ''
             //     }
             // }
+
+            const groupAllPhotos = []
+            photoConst.options.forEach(option => {
+                if (option.value) {
+                    const photos = (res.data[option.value] || []).map(item => ({
+                        url: item,
+                        key: option.value,
+                        type: fileType(item),
+                        name: item.split('/').pop(),
+                        label: option.label
+                    }))
+                    groupPhotos.value[option.value] = photos
+                    groupAllPhotos.push(...photos)
+                }
+            })
+            console.log(groupPhotos.value)
+            groupPhotos.value['_all_'] = groupAllPhotos
+
+            const groupAllFiles = []
+            fileConst.options.forEach(option => {
+                if (option.value) {
+                    const files = (res.data[option.value] || []).map(item => ({
+                        url: item,
+                        key: option.value,
+                        type: fileType(item),
+                        name: item.split('/').pop(),
+                        label: option.label
+                    }))
+                    groupFiles.value[option.value] = files
+                    groupAllFiles.push(...files)
+                }
+            })
+            groupFiles.value['_all_'] = groupAllFiles
+
             house.value.statusLabel = houseStatusConst.get(res.data.status || 0).label
         }
     } finally {

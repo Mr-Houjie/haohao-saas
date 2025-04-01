@@ -140,9 +140,9 @@
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
                 <div class="w-[80px] h-[50px] rounded bg-gray-100 text-center">
-                  <!-- <img class="w-full h-full block rounded object-cover"
-                  src="https://cdn.amillion.cn/trade/f4037b541643d8e35803bae1bccec228.png" /> -->
-                  <span class="text-gray-300 leading-[50px] text-[12px]">无图片</span>
+                  <img class="w-full h-full block rounded object-cover"
+                  :src="record.cover_img" v-if="record.cover_img" />
+                  <span class="text-gray-300 leading-[50px] text-[12px]" v-else>无图片</span>
                 </div>
                 <div class="flex-1 overflow-hidden">
                   <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
