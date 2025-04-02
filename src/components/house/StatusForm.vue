@@ -5,7 +5,7 @@
             <a-row :gutter="16" class="mt-[24px]">
                 <a-col :span="8">
                     <a-form-item label="状态" name="status">
-                        <a-select style="width: 250px;" v-model:value="formState.status" :options="statusConst.options" placeholder="请选择状态" />
+                        <a-select style="width: 250px;" v-model:value="formState.status" :options="houseStatusConst.options" placeholder="请选择状态" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -24,8 +24,8 @@
 import { ref, computed, reactive, watch} from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
-import { clientsApi } from '@/services';
-import { statusConst } from '@/constants/form'
+import { housesApi } from '@/services';
+import { houseStatusConst } from '@/constants/form'
 
 const props = defineProps({
     open: Boolean,
@@ -75,8 +75,8 @@ const onSubmit = async () => {
         const loading = Loading.show({
             text: '正在提交中...'
         })
-        const label = statusConst.get(values.status).label
-        const res = await clientsApi.update(props.id, {
+        const label = houseStatusConst.get(values.status).label
+        const res = await housesApi.update(props.id, {
             ...values,
             label: `转${label}`
         })

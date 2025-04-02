@@ -11,7 +11,7 @@
           <template #option="{ name, id, status }">
             <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
               <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
-              <span :class="'client-status-' + status">
+              <span :class="'house-status-' + status">
                 {{ houseStatusConst.get(status)?.label }}
               </span>
             </div>
@@ -155,7 +155,7 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'status'">
-              <span :class="'client-status-' + record.status">{{ houseStatusConst.get(record.status || 0)?.label
+              <span :class="'house-status-' + record.status">{{ houseStatusConst.get(record.status || 0)?.label
                 }}</span>
             </template>
             <template v-if="column.dataIndex === 'price'">

@@ -4,11 +4,148 @@
         :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
         :closable="false">
         <a-spin :spinning="loading">
-            <div class="min-h-[80vh] leading-none">
-                <div class="flex gap-x-[12px] items-start" v-if="house">
+            <div class="min-h-[80vh] leading-none" v-if="house">
+                <div
+                    class="border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[16px] font-medium flex items-center gap-x-[8px]">
+                            <!-- <span>房源信息</span> -->
+                            <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
+                            <div class="flex gap-x-[6px] text-[12px] font-normal text-gray-500">
+                                <span class="bg-gray-100 px-[6px] py-[4px] rounded" v-for="(item, index) in house.tags" :key="index">{{ item }}</span>
+                            </div>
+                        </div>
+                        <!-- <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
+                            @click="showRequirementForm">
+                            <IconBase width="12" height="12" name="setting" />
+                            <span class="ml-[4px] font-medium">编辑</span>
+                        </div> -->
+                    </div>
+                    <div class="text-[14px] text-gray-600 mt-[8px] min-h-[100px] flex flex-col gap-[12px]">
+                        <div class="flex">
+                            <div class="w-[180px] h-[110px] bg-gray-200 rounded shrink-0 overflow-hidden">
+                                <a-image-preview-group v-if="house.cover_img">
+                                    <a-image :width="180" :height="110"
+                                        :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                        :src="house.cover_img" />
+                                </a-image-preview-group>
+                                <div class="text-center leading-[110px] text-gray-400" v-else>无封面图</div>
+                            </div>
+                            <div class="flex flex-1 pl-[12px] gap-x-[12px]">
+                                <div
+                                    class="flex-3 border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap max-w-[280px]">
+                                    <div class="flex gap-x-[4px]">
+                                        <div class="flex-3">
+                                            <div class="text-[20px] font-bold text-red-400">
+                                                <span>{{ house.price }}</span>
+                                                <span class="text-[12px] font-normal">万</span>
+                                            </div>
+                                            <div class="text-gray-400 text-[12px]">总价</div>
+                                        </div>
+                                        <div class="flex-3">
+                                            <div class="text-[16px] font-medium">
+                                                <span>{{ house.unit_price }}</span>
+                                                <span class="text-[12px] font-normal">元/m²</span>
+                                            </div>
+                                            <div class="text-gray-400 text-[12px]">单价</div>
+                                        </div>
+                                        <div class="flex-2">
+                                            <div class="text-[16px] font-medium">
+                                                <span>{{ house.area }}</span>
+                                                <span class="text-[12px] font-normal">m²</span>
+                                            </div>
+                                            <div class="text-gray-400 text-[12px]">面积</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex mt-[8px] gap-x-[4px]">
+                                        <div class="flex-3">
+                                            <div class="text-[14px] font-medium">
+                                                {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫
+                                            </div>
+                                            <div class="text-gray-400 text-[12px]">房型</div>
+                                        </div>
+                                        <div class="flex-3">
+                                            <div class="text-[16px] font-medium" v-if="house.inner_area">
+                                                <span>{{ house.floor_index }}/{{ house.floor_total }}</span>
+                                            </div>
+                                            <div class="text-gray-400" v-else>-</div>
+                                            <div class="text-gray-400 text-[12px]">楼层</div>
+                                        </div>
+                                        <div class="flex-2">
+                                            <div class="text-[16px] font-medium" v-if="house.inner_area">
+                                                <span>80</span>
+                                                <span class="text-[12px] font-normal">%</span>
+                                            </div>
+                                            <div class="text-gray-400" v-else>-</div>
+                                            <div class="text-gray-400 text-[12px]">得房率</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-4 border border-gray-100 p-[10px] max-w-[400px] rounded">
+                                    <div class="flex flex-col gap-y-[12px] text-[13px]">
+                                        <div class="flex flex-1 whitespace-nowrap">
+                                            <div class="flex flex-1 gap-x-[6px] w-[33%]">
+                                                <span class="text-gray-400">套内面积:</span>
+                                                <span class="font-medium">{{ house.inner_area }}m²</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px] w-[33%]">
+                                                <span class="text-gray-400">朝向:</span>
+                                                <span class="font-medium">东南</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px] w-[33%]">
+                                                <span class="text-gray-400">装修:</span>
+                                                <span class="font-medium">精装</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">房本年限:</span>
+                                                <span class="font-medium">满二</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">是否唯一:</span>
+                                                <span class="font-medium">是</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">入住情况:</span>
+                                                <span class="font-medium">自住</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">看房时间:</span>
+                                                <span class="font-medium">随时可看</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">是否贷款:</span>
+                                                <span class="font-medium">是</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">是否抵押:</span>
+                                                <span class="font-medium">否</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400">出售原因:</span>
+                                                <span class=" text-gray-400" v-if="house.sell_reason">{{ house.sell_reason}}</span>
+                                                <span class="text-gray-300 text-[12px]" v-else>暂无内容</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 border border-gray-100 p-[10px] rounded">
+                                    <div class="text-gray-600 mb-[4px] text-[13px] font-medium">房源备注</div>
+                                    <div class="text-[12px] text-gray-400 leading-[14px] text-ellipsis line-clamp-3" v-if="house.remark">{{ house.remark }}</div>
+                                    <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃 暂无内容</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-x-[12px] items-start mt-[12px]">
                     <div class="sticky top-0 left-0">
-                        <div class="px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] bg-linear-to-b from-[#f0f5ffc0] to-30% to-[transparent] border border-gray-100"
-                            :class="{ 'from-[#fff6fead]': house.contact_gender === 1 }">
+                        <div class="px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] border border-gray-100">
                             <div
                                 class=" text-gray-600 text-[15px] font-medium border-b border-gray-100 pb-[12px] mb-[8px]">
                                 联系人/业主</div>
@@ -25,14 +162,13 @@
                             <div class="flex flex-col mt-[8px] gap-y-[8px]">
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">电话</div>
-                                    <div class="font-medium" :class="{ 'text-gray-400': !house.contact_phone }">{{
-        house.contact_phone || '-' }}</div>
+                                    <div class="font-medium" :class="{ 'text-gray-400': !house.contact_phone }">{{house.contact_phone || '-' }}</div>
                                 </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">微信号</div>
                                     <div class="font-medium"
                                         :class="{ 'text-gray-400 font-normal': !house.contact_weixin }">
-                                        {{ house.weixin || '-' }}
+                                        {{ house.contact_weixin || '-' }}
                                     </div>
                                 </div>
                                 <div class="flex">
@@ -115,19 +251,19 @@
                                         <VerticalAlignTopOutlined />
                                         <span>{{ house.is_favorite ? '取消置顶' : '置顶' }}</span>
                                     </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc]">
+                                    <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc]">
                                         <LogoutOutlined />
                                         <span>上传照片</span>
-                                    </div>
+                                    </div> -->
                                     <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="house.status !== 2"
-                                    @click="showDisableStatusForm">
-                                    <WarningOutlined />
-                                    <span>无效房源</span>
-                                </div> -->
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-gray-600" @click="onSubmit">
+                                        @click="showDisableStatusForm">
+                                        <WarningOutlined />
+                                        <span>无效房源</span>
+                                    </div> -->
+                                    <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-gray-600" @click="onSubmit">
                                         <HistoryOutlined />
                                         <span>操作记录</span>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
 
@@ -138,143 +274,9 @@
                         </div>
                     </div>
                     <div class="flex flex-1 flex-col gap-y-[12px] min-w-0">
+                        
                         <div
-                            class="border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white bg-linear-to-b from-[#e4faec48] to-40% to-[transparent]">
-                            <div class="flex items-center justify-between">
-                                <div class="text-[16px] font-medium flex items-center gap-x-[8px]">
-                                    <span>房源信息</span>
-                                    <span :class="'client-status-' + house.status">{{ house.statusLabel }}</span>
-                                    <div class="flex gap-x-[6px] text-[13px] font-normal">
-                                        <span class="bg-gray-200 px-[6px] py-[4px] rounded">满二</span>
-                                        <span class="bg-gray-200 px-[6px] py-[4px] rounded">必看好房</span>
-                                        <span class="bg-gray-200 px-[6px] py-[4px] rounded">近地铁</span>
-                                    </div>
-                                </div>
-                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
-                                    @click="showRequirementForm">
-                                    <IconBase width="12" height="12" name="setting" />
-                                    <span class="ml-[4px] font-medium">编辑</span>
-                                </div>
-                            </div>
-                            <div class="text-[14px] text-gray-600 mt-[12px] min-h-[100px] flex flex-col gap-[12px]">
-                                <div class="flex">
-                                    <div class="w-[180px] h-[110px] bg-gray-200 rounded shrink-0">
-                                        <a-image-preview-group v-if="house.cover_img">
-                                            <a-image :width="180" :height="110"
-                                                :style="{ objectFit: 'cover', borderRadius: '4px' }"
-                                                :src="house.cover_img" />
-                                        </a-image-preview-group>
-                                        <div class="text-center leading-[110px] text-gray-400" v-else>无封面图</div>
-                                    </div>
-                                    <div class="flex flex-1 pl-[12px] gap-x-[12px]">
-                                        <div
-                                            class="flex-3 border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap max-w-[280px]">
-                                            <div class="flex gap-x-[4px]">
-                                                <div class="flex-3">
-                                                    <div class="text-[20px] font-bold text-red-400">
-                                                        <span>{{ house.price }}</span>
-                                                        <span class="text-[12px] font-normal">万</span>
-                                                    </div>
-                                                    <div class="text-gray-400 text-[12px]">总价</div>
-                                                </div>
-                                                <div class="flex-3">
-                                                    <div class="text-[16px] font-medium">
-                                                        <span>{{ house.unit_price }}</span>
-                                                        <span class="text-[12px] font-normal">元/m²</span>
-                                                    </div>
-                                                    <div class="text-gray-400 text-[12px]">单价</div>
-                                                </div>
-                                                <div class="flex-2">
-                                                    <div class="text-[16px] font-medium">
-                                                        <span>{{ house.area }}</span>
-                                                        <span class="text-[12px] font-normal">m²</span>
-                                                    </div>
-                                                    <div class="text-gray-400 text-[12px]">面积</div>
-                                                </div>
-                                            </div>
-                                            <div class="flex mt-[8px] gap-x-[4px]">
-                                                <div class="flex-3">
-                                                    <div class="text-[14px] font-medium">
-                                                        {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫
-                                                    </div>
-                                                    <div class="text-gray-400 text-[12px]">房型</div>
-                                                </div>
-                                                <div class="flex-3">
-                                                    <div class="text-[16px] font-medium" v-if="house.inner_area">
-                                                        <span>{{ house.floor_no }}</span>
-                                                    </div>
-                                                    <div class="text-gray-400" v-else>-</div>
-                                                    <div class="text-gray-400 text-[12px]">楼层</div>
-                                                </div>
-                                                <div class="flex-2">
-                                                    <div class="text-[16px] font-medium" v-if="house.inner_area">
-                                                        <span>80</span>
-                                                        <span class="text-[12px] font-normal">%</span>
-                                                    </div>
-                                                    <div class="text-gray-400" v-else>-</div>
-                                                    <div class="text-gray-400 text-[12px]">得房率</div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex-4 border border-gray-100 p-[10px]">
-                                            <div class="flex flex-col gap-y-[12px] ">
-                                                <div class="flex flex-1 whitespace-nowrap">
-                                                    <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                        <span class="text-gray-400">套内面积:</span>
-                                                        <span class="font-medium">{{ house.inner_area }}m²</span>
-                                                    </div>
-                                                    <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                        <span class="text-gray-400">朝向:</span>
-                                                        <span class="font-medium">东南</span>
-                                                    </div>
-                                                    <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                        <span class="text-gray-400">装修:</span>
-                                                        <span class="font-medium">精装</span>
-                                                    </div>
-                                                </div>
-                                                <div class="flex">
-                                                    <div class="flex flex-1 gap-x-[6px]">
-                                                        <span class="text-gray-400">房本年限:</span>
-                                                        <span class="font-medium">满二</span>
-                                                    </div>
-                                                    <div class="flex flex-1 gap-x-[6px]">
-                                                        <span class="text-gray-400">是否唯一:</span>
-                                                        <span class="font-medium">是</span>
-                                                    </div>
-                                                    <div class="flex flex-1 gap-x-[6px]">
-                                                        <span class="text-gray-400">入住情况:</span>
-                                                        <span class="font-medium">自住</span>
-                                                    </div>
-                                                </div>
-                                                <div class="flex overflow-hidden">
-                                                    <div class="flex flex-1 gap-x-[6px]">
-                                                        <span class="text-gray-400">看房时间:</span>
-                                                        <span class="font-medium">随时可看</span>
-                                                    </div>
-                                                    <div
-                                                        class="flex flex-2 gap-x-[6px] overflow-hidden whitespace-nowrap">
-                                                        <span class="text-gray-400">出售原因:</span>
-                                                        <span
-                                                            class="text-[12px] leading-[14px] overflow-hidden text-ellipsis">出售原因出售原因出售原因出售原因出售原因出售原因</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="mt-[12px]">
-                                                <div class="flex flex-1 gap-x-[6px]">
-                                                    <div class="text-gray-400 shrink-0">房源备注:</div>
-                                                    <div class="text-[12px] leading-[14px] text-ellipsis line-clamp-1">
-                                                        出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因出售原因
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            class="border border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#fdebe448] to-[80px] to-[transparent]">
+                            class="border border-gray-100 p-[18px] rounded bg-white">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">跟进记录</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
@@ -311,7 +313,7 @@
                                 </div>
 
                                 <div class="my-[24px]" v-if="tracking.length === 0">
-                                    <div class="text-center text-gray-400 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
+                                    <div class="text-center text-gray-300 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
                                 </div>
                             </div>
                         </div>
@@ -343,7 +345,7 @@
                     <SwapOutlined />
                     <span>改状态</span>
                 </div>
-                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline">
+                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline" @click="showBasicFormModal">
                     <IconBase width="14" height="14" name="setting" />
                     <span>编辑资料</span>
                 </div>
@@ -514,14 +516,13 @@ const fetchHouseInfo = async () => {
                         url: item,
                         key: option.value,
                         type: fileType(item),
-                        name: item.split('/').pop(),
+                        name: item.split('/').pop().slice(-12),
                         label: option.label
                     }))
                     groupPhotos.value[option.value] = photos
                     groupAllPhotos.push(...photos)
                 }
             })
-            console.log(groupPhotos.value)
             groupPhotos.value['_all_'] = groupAllPhotos
 
             const groupAllFiles = []
@@ -531,7 +532,7 @@ const fetchHouseInfo = async () => {
                         url: item,
                         key: option.value,
                         type: fileType(item),
-                        name: item.split('/').pop(),
+                        name: item.split('/').pop().slice(-12),
                         label: option.label
                     }))
                     groupFiles.value[option.value] = files
@@ -540,6 +541,7 @@ const fetchHouseInfo = async () => {
             })
             groupFiles.value['_all_'] = groupAllFiles
 
+            house.value.status = res.data.status || 0
             house.value.statusLabel = houseStatusConst.get(res.data.status || 0).label
         }
     } finally {

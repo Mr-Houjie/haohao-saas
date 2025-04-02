@@ -560,8 +560,8 @@ export const viewingTimeConst = {
     get: (val) => _get.call(viewingTimeConst, val)
 }
 
-export const uniqueConst = {
-    key: "uniques",
+export const boolConst = {
+    key: "bools",
     options: [
         {
             label: "是",
@@ -572,7 +572,13 @@ export const uniqueConst = {
             value: 0
         }
     ],
-    get: (val) => _get.call(uniqueConst, val)
+    transValue: (val) => {
+        if (val === null) {
+            return null;
+        }
+        return val ? 1 : 0;
+    },
+    get: (val) => _get.call(boolConst, val)
 }
 
 
@@ -649,6 +655,33 @@ export const fileConst = {
         {
             label: "其他",
             value: 'other_files'
+        }
+    ],
+    get: (val) => _get.call(fileConst, val)
+}
+
+export const houseTagConst = {
+    key: "tags",
+    options: [
+        {
+            label: "必看好房",
+            value: '必看好房'
+        },
+        {
+            label: "近地铁",
+            value: '近地铁'
+        },
+        {
+            label: "房东急售",
+            value: '房东急售'
+        },
+        {
+            label: "优质户型",
+            value: '优质户型'
+        },
+        {
+            label: "南边通透",
+            value: '南边通透'
         }
     ],
     get: (val) => _get.call(fileConst, val)

@@ -1,58 +1,75 @@
 <template>
-  <a-modal v-model:open="formStore.isOpen" :title="!formStore.payload ? '添加房源' : '编辑房源'" :width="720"
+  <a-modal v-model:open="formStore.isOpen" :title="mode === 'create' ? '添加房源' : '编辑房源'" :width="820"
     :mask-closable="false" ok-text="保存" cancel-text="取消" @ok="onSubmit" @close="formStore.close" :zIndex="1001"
     :mask-style="{ backgroundColor: 'rgba(0, 0, 0, .5)', backdropFilter: 'blur(8px)' }" class="house-basic-form-modal">
-    <a-form :model="formState" :rules="rules" layout="vertical" autocomplete="off" ref="formRef">
+    <a-form :model="formState" :rules="rules" layout="vertical" autocomplete="off" ref="formRef" v-if="formState">
       <div class="mt-[16px] mb-[8px] ml-[-12px]">
         <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【基本信息】</span>
       </div>
       <a-row :gutter="16">
         <a-col :span="10">
           <a-form-item label="小区" name="xiaoqu_id" :rules="{ required: true }">
-            <XiaoquPicker placeholder="搜索小区：名字/拼音/首字母" v-model="formState.xiaoqu_id" @change="onXiaoquChange" />
+            <XiaoquPicker placeholder="搜索小区：名字/拼音/首字母" v-model="formState.xiaoqu_id" @change="onXiaoquChange" :disabled="!!formState.xiaoqu" :default-xiaoqu="formState.xiaoqu" />
           </a-form-item>
         </a-col>
         <a-col :span="14">
-          <a-form-item label="房屋所在" :rules="{ required: true }">
-            <a-input-group compact>
-              <a-input-number style="width: 25%" v-model:value="formState.building_no" placeholder="楼栋" />
-              <a-input-number style="width: 25%;" v-model:value="formState.unit_no" placeholder="单元" />
-              <a-input style="width: 25%;" v-model:value="formState.room_no" placeholder="门牌号" />
-              <a-input-number style="width: 25%;" v-model:value="formState.floor_no" placeholder="楼层" />
-            </a-input-group>
+          <a-form-item label="户室号" :rules="{ required: true }">
+            <a-row :gutter="8">
+              <a-col :span="8">
+                <a-input-number v-model:value="formState.building_no" placeholder="楼栋" addonAfter="栋" />
+              </a-col>
+              <a-col :span="8">
+                <a-input-number v-model:value="formState.unit_no" placeholder="单元" addonAfter="单元" />
+              </a-col>
+              <a-col :span="8">
+                <a-input v-model:value="formState.room_no" placeholder="门牌号" addonAfter="号" />
+              </a-col>
+            </a-row>
           </a-form-item>
         </a-col>
       </a-row>
       <a-row :gutter="16">
-        <a-col :span="24">
-          <a-form-item label="户型" :rules="{ required: true }">
+        <a-col :span="10">
+          <a-form-item label="楼层" :rules="{ required: true }">
             <a-row :gutter="8">
+              <a-col :span="12">
+                <a-input-number v-model:value="formState.floor_index" :controls="false" placeholder="几" addonBefore="第" addonAfter="层" />
+              </a-col>
+              <a-col :span="12">
+                <a-input-number v-model:value="formState.floor_total" :controls="false" placeholder="总楼层" addonBefore="共" addonAfter="层" />
+              </a-col>
+            </a-row>
+          </a-form-item>
+        </a-col>
+        <a-col :span="14">
+          <a-form-item label="户型" :rules="{ required: true }">
+            <a-row :gutter="0">
               <a-col :span="6">
                 <a-input-group compact>
-                  <a-select style="width:70%" v-model:value="formState.room_num" :options="numberConst.options"
+                  <a-select style="width:60%" v-model:value="formState.room_num" :options="numberConst.options"
                     placeholder="几" />
-                  <a-button>室</a-button>
+                  <span class="px-[10px] leading-[30px] border border-gray-300">室</span>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
-                  <a-select style="width:70%" v-model:value="formState.hall_num" :options="numberConst.options"
+                  <a-select style="width:60%" v-model:value="formState.hall_num" :options="numberConst.options"
                     placeholder="几" />
-                  <a-button>厅</a-button>
+                  <span class="px-[10px] leading-[30px] border border-gray-300">厅</span>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
-                  <a-select style="width:70%" v-model:value="formState.bath_num" :options="numberConst.options"
+                  <a-select style="width:60%" v-model:value="formState.bath_num" :options="numberConst.options"
                     placeholder="几" />
-                  <a-button>卫</a-button>
+                    <span class="px-[10px] leading-[30px] border border-gray-300">卫</span>
                 </a-input-group>
               </a-col>
               <a-col :span="6">
                 <a-input-group compact>
-                  <a-select style="width:60%" v-model:value="formState.balcony_num" :options="numberConst.options"
+                  <a-select style="width:55%" v-model:value="formState.balcony_num" :options="numberConst.options"
                     placeholder="几" />
-                  <a-button>阳台</a-button>
+                    <span class="px-[10px] leading-[30px] border border-gray-300">阳台</span>
                 </a-input-group>
               </a-col>
             </a-row>
@@ -61,13 +78,13 @@
       </a-row>
       <a-row :gutter="16">
         <a-col :span="6">
-          <a-form-item label="建筑面积" name="area">
-            <a-input-number v-model:value="formState.area" placeholder="建筑面积" addonAfter="m²" />
+          <a-form-item label="售价" name="price">
+            <a-input-number v-model:value="formState.price" placeholder="请输入售价" addonAfter="万" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
-          <a-form-item label="售价" name="price">
-            <a-input-number v-model:value="formState.price" placeholder="请输入售价" addonAfter="万" />
+          <a-form-item label="建筑面积" name="area">
+            <a-input-number v-model:value="formState.area" placeholder="建筑面积" addonAfter="m²" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
@@ -90,21 +107,33 @@
           </a-form-item>
         </a-col>
         <a-col :span="6">
-          <a-form-item label="房本年限" name="holding_years">
-            <a-select v-model:value="formState.holding_years" :options="propertyYearConst.options" placeholder="请选择房本年限"
-              allowClear></a-select>
-          </a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="是否唯一" name="is_unique">
-            <a-select v-model:value="formState.is_unique" :options="uniqueConst.options" placeholder="请选择是否唯一"
+          <a-form-item label="入住情况" name="occupancy">
+            <a-select v-model:value="formState.occupancy" :options="occupancyConst.options" placeholder="请选择入住情况"
               allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="看房时间" name="viewing_time">
-            <a-select v-model:value="formState.viewing_time" :options="viewingTimeConst.options" placeholder="请选择是否唯一"
+            <a-select v-model:value="formState.viewing_time" :options="viewingTimeConst.options" placeholder="请选择看房时间"
               allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="vr链接" name="vr">
+            <a-input v-model:value="formState.vr" placeholder="请输入vr链接" allowClear />
+          </a-form-item>
+        </a-col>
+      </a-row>
+      <a-row :gutter="16">
+        <a-col :span="12">
+          <a-form-item label="标签" name="tags">
+            <a-select v-model:value="formState.tags" mode="tags" :options="houseTagConst.options" placeholder="请选择或输入标签"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="12">
+          <a-form-item label="房源备注" name="remark">
+            <a-textarea v-model:value="formState.remark" :autoSize="{ minRows: 1, maxRows: 5 }" placeholder="请输入房源备注" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -137,9 +166,47 @@
       </a-row>
       <a-row :gutter="16">
         <a-col :span="24">
-          <a-form-item label="备注" name="contact_remark">
-            <a-textarea v-model:value="formState.contact_remark" :autoSize="{ minRows: 2, maxRows: 6 }"
-              placeholder="请输入备注内容" />
+          <a-form-item label="业主/联系人备注" name="contact_remark">
+            <a-textarea v-model:value="formState.contact_remark" :autoSize="{ minRows: 1, maxRows: 5 }"
+              placeholder="请输入业主/联系人相关备注内容" />
+          </a-form-item>
+        </a-col>
+      </a-row>
+
+      <div class="mt-[16px] mb-[8px] ml-[-12px]">
+        <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【交易相关】</span>
+      </div>
+      <a-row :gutter="16">
+        <a-col :span="6">
+          <a-form-item label="房本年限" name="holding_years">
+            <a-select v-model:value="formState.holding_years" :options="propertyYearConst.options" placeholder="请选择房本年限"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="是否唯一" name="is_unique">
+            <a-select v-model:value="formState.is_unique" :options="boolConst.options" placeholder="请选择是否唯一"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="有无贷款" name="is_loan">
+            <a-select v-model:value="formState.is_loan" :options="boolConst.options" placeholder="请选择有无贷款"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="是否抵押" name="is_mortgage">
+            <a-select v-model:value="formState.is_mortgage" :options="boolConst.options" placeholder="请选择是否抵押"
+              allowClear></a-select>
+          </a-form-item>
+        </a-col>
+      </a-row>
+      <a-row :gutter="16">
+        <a-col :span="24">
+          <a-form-item label="出售原因" name="sell_reason">
+            <a-textarea v-model:value="formState.sell_reason" :autoSize="{ minRows: 1, maxRows: 6 }"
+              placeholder="请输入出售原因" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -183,21 +250,44 @@ import Loading from '@/components/loading';
 import { housesApi } from '@/services';
 import {
   genderConst, numberConst, directionConst, decorationConst,
-  propertyYearConst, viewingTimeConst, uniqueConst
+  propertyYearConst, viewingTimeConst, boolConst,
+  occupancyConst, houseTagConst
  } from '@/constants/form';
 
 const formStore = useHouseFormStore()
 const userStore = useUserStore()
 
-const formState = ref({});
+const formState = ref(null);
+const mode = ref('create')
 
 formStore.$subscribe(async (_, state) => {
   const { isOpen, payload } = state
   if (isOpen) {
     if (payload) {
+      const { related_users } = payload
       formState.value = {
-        ...payload
+        ...payload,
+        ...related_users,
+        xiaoqu: {
+          id: payload.xiaoqu_id,
+          name: payload.xiaoqu_name
+        },
+        is_loan: boolConst.transValue(payload.is_loan),
+        is_mortgage: boolConst.transValue(payload.is_mortgage),
+        is_unique: boolConst.transValue(payload.is_unique),
+        creator_id: related_users.creator?.id,
+        owner_id: related_users.owner?.id,
+        inspector_id: related_users.inspector?.id,
+        keyholder_id: related_users.keyholder?.id,
+        tags: payload.tags.map(item => {
+          return {
+            value: item,
+            label: item
+          }
+        })
       }
+      console.log(payload.tags)
+      mode.value = 'edit'
     } else {
       const userInfo = await userStore.getUserInfo()
       formState.value = {
@@ -206,7 +296,10 @@ formStore.$subscribe(async (_, state) => {
           name: userInfo.name
         }
       }
+      mode.value = 'create'
     }
+  } else {
+    formState.value = null
   }
 })
 
@@ -270,7 +363,6 @@ const onSubmit = async () => {
       ...formState.value,
       ...values
     }
-    console.log(payload)
     const loading = Loading.show({
       text: '正在提交中...'
     })
@@ -289,3 +381,9 @@ const onSubmit = async () => {
   }).catch(() => { })
 };
 </script>
+
+<style scoped>
+:deep(.ant-input-group.ant-input-group-compact>*:not(:last-child)) {
+  border-width: 0!important;
+}
+</style>

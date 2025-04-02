@@ -37,6 +37,10 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false
+  },
+  defaultXiaoqu: {
+    type: Object,
+    default: null
   }
 })
 
@@ -75,9 +79,17 @@ const handleSearch = debounce(async (value = '') => {
   }
 }, 300)
 
+// 修改 onMounted
 onMounted(async () => {
   if (props.defaultXiaoqu) {
-    options.value = [props.defaultXiaoqu]
+    const { id, name } = props.defaultXiaoqu
+
+    options.value = [{
+      value: id,
+      label: name,
+      groupName: ''
+    }]
+    selectedXiaoqu.value = id
   }
 })
 

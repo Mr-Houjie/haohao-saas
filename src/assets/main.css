@@ -102,7 +102,7 @@ dd {
     @apply rounded leading-none px-[12px] py-[6px] cursor-pointer font-medium text-black transition-transform outline hover:scale-102 active:scale-98;
 }
 
-.client-status-0 {
+.client-status-0, .house-status-1 {
     @apply leading-none rounded whitespace-nowrap bg-[#27b85c] text-white font-medium text-[13px] px-[8px] py-[4px];
 }
 
@@ -111,10 +111,14 @@ dd {
 }
 
 .client-status-2,
-.client-status-3 {
+.client-status-3,
+.house-status-3 {
     @apply leading-none rounded whitespace-nowrap bg-gray-200 text-gray-400 font-medium text-[13px] px-[8px] py-[4px];
 }
 
-.client-status-4 {
+.client-status-4, .house-status-2 {
     @apply leading-none rounded whitespace-nowrap bg-gray-100 border border-dashed text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
+}
+.house-status-0 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-100 text-red-400 font-medium text-[13px] px-[8px] py-[4px];
 }
