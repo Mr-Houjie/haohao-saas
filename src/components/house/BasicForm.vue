@@ -278,15 +278,8 @@ formStore.$subscribe(async (_, state) => {
         creator_id: related_users.creator?.id,
         owner_id: related_users.owner?.id,
         inspector_id: related_users.inspector?.id,
-        keyholder_id: related_users.keyholder?.id,
-        tags: payload.tags.map(item => {
-          return {
-            value: item,
-            label: item
-          }
-        })
+        keyholder_id: related_users.keyholder?.id
       }
-      console.log(payload.tags)
       mode.value = 'edit'
     } else {
       const userInfo = await userStore.getUserInfo()

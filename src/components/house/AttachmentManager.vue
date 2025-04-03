@@ -16,9 +16,9 @@
                 <span class="ml-[6px]" v-else>上传{{ activeKey === 'videos' ? '视频' : '照片' }}</span>
             </div>
         </div>
-        <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || keyForAll].length">
+        <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
             <div class="relative group cursor-pointer w-[120px] h-[85px] rounded overflow-hidden border border-gray-100 hover:border-gray-200"
-                v-for="(item, index) in attachments[activeKey || keyForAll]" :key="index"
+                v-for="(item, index) in attachments[activeKey || key4all]" :key="index"
                 :class="{'outline-2 outline-blue-600 outline-dashed opacity-80': item.url === draggedImage?.url}"
                 @click="showPhotoPreviewImage(index)"
                 draggable="true" 
@@ -48,7 +48,7 @@
                 <a-image-preview-group
                     :preview="{ visible: previewerVisible, current: previewerIndex, onVisibleChange: visible => (previewerVisible = visible) }">
                     <a-image :src="item.url"
-                        v-for="(item, index) in attachments[activeKey || keyForAll].filter(item => !item.type || item.type === 'img')"
+                        v-for="(item, index) in attachments[activeKey || key4all].filter(item => !item.type || item.type === 'img')"
                         :key="index" />
                 </a-image-preview-group>
             </div>
@@ -64,6 +64,7 @@ import { Empty, Modal, message } from 'ant-design-vue'
 import { CloudUploadOutlined, FileOutlined, VideoCameraOutlined, DeleteOutlined } from '@ant-design/icons-vue'
 import UploadModal from './UploadModal.vue'
 import { housesApi } from '@/services'
+import { key4all } from '@/constants/form'
 
 const props = defineProps({
     id: {
@@ -83,7 +84,6 @@ const props = defineProps({
         default: 'image'
     }
 })
-const keyForAll = '_all_'
 const activeKey = ref('')
 const previewerVisible = ref(false)
 const previewerIndex = ref(0)
@@ -108,7 +108,7 @@ const tabContent = (item) => {
             activeDropZone.value = null
         },
         onDrop: (e) => handleDrop(e, item.value)
-    }, `${item.label} (${props.attachments[item.value || keyForAll].length})`)
+    }, `${item.label} (${props.attachments[item.value || key4all].length})`)
 }
 
 const doTransfer = async (payload) => {
@@ -208,10 +208,10 @@ const showUploader = () => {
     isUploaderOpen.value = true
 }
 const showPhotoPreviewImage = (index) => {
-    const item = props.attachments[activeKey.value || keyForAll][index]
+    const item = props.attachments[activeKey.value || key4all][index]
     if (!item.type || item.type === 'img') {
         previewerVisible.value = true
-        const images = props.attachments[activeKey.value || keyForAll].filter(elem => !elem.type || elem.type === 'img')
+        const images = props.attachments[activeKey.value || key4all].filter(elem => !elem.type || elem.type === 'img')
         const index = images.findIndex(elem => elem.url === item.url)
         previewerIndex.value = index
         return

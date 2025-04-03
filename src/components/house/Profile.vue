@@ -7,11 +7,18 @@
             <div class="min-h-[80vh] leading-none" v-if="house">
                 <div
                     class="border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white">
-                    <div class="flex items-center justify-between">
-                        <div class="text-[16px] font-medium flex items-center gap-x-[8px]">
+                    <div class="flex items-center">
+                        <div class="text-[16px] font-medium flex items-center">
                             <!-- <span>房源信息</span> -->
                             <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
-                            <div class="flex gap-x-[6px] text-[12px] font-normal text-gray-500">
+                            <div class="flex items-center gap-x-[6px] text-[12px] font-normal text-white [&:empty]:hidden [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
+                                <span class="px-[6px] py-[4px] rounded bg-[#f79b14]" v-if="house.videos.length">视频</span>
+                                <span class="px-[6px] py-[4px] rounded bg-purple-400" v-if="house.vr">VR</span>
+                                <span class="px-[6px] py-[4px] rounded bg-[#b98a61]" v-if="house.layout_imgs.length">户型图</span>
+                                <span class="px-[6px] py-[4px] rounded bg-blue-400" v-if="house.totalImgCount">图片({{ house.totalImgCount }})</span>
+                            </div>
+                            <div class="flex items-center gap-x-[6px] text-[12px] font-normal text-gray-500 [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
+                                <span class="bg-gray-100 px-[6px] py-[4px] rounded" v-if="house.selectedLabel.holding_years">{{ house.selectedLabel.holding_years }}</span>
                                 <span class="bg-gray-100 px-[6px] py-[4px] rounded" v-for="(item, index) in house.tags" :key="index">{{ item }}</span>
                             </div>
                         </div>
@@ -23,7 +30,7 @@
                     </div>
                     <div class="text-[14px] text-gray-600 mt-[8px] min-h-[100px] flex flex-col gap-[12px]">
                         <div class="flex">
-                            <div class="w-[180px] h-[110px] bg-gray-200 rounded shrink-0 overflow-hidden">
+                            <div class="w-[180px] h-[110px] bg-gray-100 rounded shrink-0 overflow-hidden">
                                 <a-image-preview-group v-if="house.cover_img">
                                     <a-image :width="180" :height="110"
                                         :style="{ objectFit: 'cover', borderRadius: '4px' }"
@@ -85,49 +92,58 @@
                                     <div class="flex flex-col gap-y-[12px] text-[13px]">
                                         <div class="flex flex-1 whitespace-nowrap">
                                             <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                <span class="text-gray-400">套内面积:</span>
-                                                <span class="font-medium">{{ house.inner_area }}m²</span>
+                                                <span class="text-gray-400 min-w-[55px]">套内面积:</span>
+                                                <span class="font-medium" v-if="house.inner_area">{{ house.inner_area }}m²</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                             <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                <span class="text-gray-400">朝向:</span>
-                                                <span class="font-medium">东南</span>
+                                                <span class="text-gray-400 min-w-[55px]">朝向:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.direction">{{ house.selectedLabel.direction }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                             <div class="flex flex-1 gap-x-[6px] w-[33%]">
-                                                <span class="text-gray-400">装修:</span>
-                                                <span class="font-medium">精装</span>
+                                                <span class="text-gray-400 min-w-[55px]">装修:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.decoration">{{ house.selectedLabel.decoration }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex">
                                             <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">房本年限:</span>
-                                                <span class="font-medium">满二</span>
+                                                <span class="text-gray-400 min-w-[55px]">房本年限:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.holding_years">{{ house.selectedLabel.holding_years }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                             <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">是否唯一:</span>
-                                                <span class="font-medium">是</span>
+                                                <span class="text-gray-400 min-w-[55px]">是否唯一:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.is_unique">{{ house.selectedLabel.is_unique }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                             <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">入住情况:</span>
-                                                <span class="font-medium">自住</span>
-                                            </div>
-                                        </div>
-                                        <div class="flex">
-                                            <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">看房时间:</span>
-                                                <span class="font-medium">随时可看</span>
-                                            </div>
-                                            <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">是否贷款:</span>
-                                                <span class="font-medium">是</span>
-                                            </div>
-                                            <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">是否抵押:</span>
-                                                <span class="font-medium">否</span>
+                                                <span class="text-gray-400 min-w-[55px]">入住情况:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.occupancy">{{ house.selectedLabel.occupancy }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex">
                                             <div class="flex flex-1 gap-x-[6px]">
-                                                <span class="text-gray-400">出售原因:</span>
+                                                <span class="text-gray-400 min-w-[55px]">看房时间:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.viewing_time">{{ house.selectedLabel.viewing_time }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400 min-w-[55px]">有无贷款:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.is_loan">{{ house.selectedLabel.is_loan }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
+                                            </div>
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400 min-w-[55px]">是否抵押:</span>
+                                                <span class="font-medium" v-if="house.selectedLabel.is_mortgage">{{ house.selectedLabel.is_mortgage }}</span>
+                                                <span class="text-gray-400" v-else>-</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex flex-1 gap-x-[6px]">
+                                                <span class="text-gray-400 min-w-[55px]">出售原因:</span>
                                                 <span class=" text-gray-400" v-if="house.sell_reason">{{ house.sell_reason}}</span>
                                                 <span class="text-gray-300 text-[12px]" v-else>暂无内容</span>
                                             </div>
@@ -315,6 +331,7 @@
                                 <div class="my-[24px]" v-if="tracking.length === 0">
                                     <div class="text-center text-gray-300 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
                                 </div>
+                                <div class="mt-[12px] text-right" v-if="tracking.length > 0"><a-pagination size="small" v-model:current="currentTrackingPage" :total="totalTrackingCount" show-less-items /></div>
                             </div>
                         </div>
 
@@ -363,18 +380,18 @@
     <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
         v-if="house" />
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
-    <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title" :accept="uploaderModalData.accept" :payload="uploaderModalData.payload" @update="onUploaderDone" />
+    <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title" :accept="uploaderModalData.accept" :payload="uploaderModalData.payload" @update="onUpdate" />
 </template>
 
 <script setup>
 import { housesApi, accountApi } from "@/services";
 import { ref, watch, computed, onMounted } from 'vue';
-import { genderConst } from '@/constants/form';
+import { genderConst, key4all } from '@/constants/form';
 import { message } from 'ant-design-vue';
 import {
-    VerticalAlignTopOutlined, WarningOutlined, HistoryOutlined,
-    SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
-    LogoutOutlined, CloudUploadOutlined, FileOutlined
+    VerticalAlignTopOutlined,
+    SwapOutlined, FormOutlined,
+    InfoCircleOutlined, CheckCircleOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo, fileType } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
@@ -384,11 +401,12 @@ import UploadModal from "./UploadModal.vue"
 import AttachmentsManager from "./AttachmentManager.vue";
 
 import {
-    priceConst, demandConst, areaConst,
-    roomConst, floorConst, directionConst,
-    decorationConst, ageConst, statusConst,
+    directionConst,
+    decorationConst,
     houseStatusConst,
-    photoConst, fileConst
+    photoConst, fileConst, boolConst,
+    occupancyConst,
+    viewingTimeConst,
 } from '@/constants/form'
 
 const props = defineProps({
@@ -403,46 +421,11 @@ const house = ref(null)
 const tracking = ref([])
 const statusFormPayload = ref({})
 const isUploaderOpen = ref(false)
-const photoTabActiveKey = ref('')
-const fileTabActiveKey = ref('')
 const uploaderModalData = ref({})
 const groupPhotos = ref({})
 const groupFiles = ref({})
-
-const previewPhotoVisible = ref(false)
-const previewPhotoIndex = ref(0)
-
-const previewFileVisible = ref(false)
-const previewFileIndex = ref(0)
-
-const showPhotoPreviewImage = (index) => {
-    previewPhotoIndex.value = index
-    previewPhotoVisible.value = true
-}
-
-const showUploader = (type) => {
-    let key = '', label = ''
-    if (type === 'files') {
-        key = fileTabActiveKey.value || 'other_files'
-        label = '附件'
-    } else {
-        key = photoTabActiveKey.value || 'other_imgs'
-        label = '照片'
-    }
-    uploaderModalData.value = {
-        payload: {
-            id: props.id,
-            key
-        },
-        title: '上传' + label,
-        accept: type === 'files' ? '*/*': 'image/*'
-    }
-    isUploaderOpen.value = true
-}
-const onUploaderDone = (payload) => {
-    statusFormPayload.value = payload
-    isStatusOpen.value = false
-}
+const currentTrackingPage = ref(1)
+const totalTrackingCount = ref(0)
 
 const showStatusForm = () => {
     statusFormPayload.value = {
@@ -472,17 +455,6 @@ const close = () => {
     emit('update:open', false)
 }
 
-function getSelectedLabels(values = [], get) {
-    const res = []
-    values.forEach(val => {
-        const item = get(val)
-        if (item) {
-            res.push(`${item.label}`)
-        }
-    })
-    return res.join('｜')
-}
-
 const fetchHouseInfo = async () => {
     if (!props.id) return
 
@@ -490,25 +462,24 @@ const fetchHouseInfo = async () => {
     try {
         const res = await housesApi.detail(props.id)
         if (res?.code === 0) {
-            const { xiaoqu_name, building_no, unit_no, room_no, price, area } = res.data
+            const {
+                xiaoqu_name, building_no, unit_no, room_no, price, area,
+                is_loan, is_mortgage, occupancy, is_unique, decoration,
+                viewing_time, direction
+                
+             } = res.data
             house.value = res.data
             house.value.name = `【${xiaoqu_name}】${building_no}栋${unit_no}单元${room_no}号`
             house.value.unit_price = price ? (price * 10000 / area).toFixed(0) : '-'
-            // if (res.data.requirements) {
-            //     const { demands, prices, areas, rooms, floors, directions, decorations, ages, remark } = res.data.requirements
-            //     house.value.formatedRequirements = {
-            //         demands: getSelectedLabels(demands, demandConst.get),
-            //         prices: getSelectedLabels(prices, priceConst.get),
-            //         areas: getSelectedLabels(areas, areaConst.get),
-            //         rooms: getSelectedLabels(rooms, roomConst.get),
-            //         floors: getSelectedLabels(floors, floorConst.get),
-            //         directions: getSelectedLabels(directions, directionConst.get),
-            //         decorations: getSelectedLabels(decorations, decorationConst.get),
-            //         ages: getSelectedLabels(ages, ageConst.get),
-            //         remark: remark || ''
-            //     }
-            // }
-
+            house.value.selectedLabel = {
+                direction: directionConst.get(direction)?.label,
+                decoration: decorationConst.get(decoration)?.label,
+                is_loan: boolConst.get(is_loan)?.label,
+                is_mortgage: boolConst.get(is_mortgage)?.label,
+                is_unique: boolConst.get(is_unique)?.label,
+                occupancy: occupancyConst.get(occupancy)?.label,
+                viewing_time: viewingTimeConst.get(viewing_time)?.label,
+            }
             const groupAllPhotos = []
             photoConst.options.forEach(option => {
                 if (option.value) {
@@ -523,7 +494,15 @@ const fetchHouseInfo = async () => {
                     groupAllPhotos.push(...photos)
                 }
             })
-            groupPhotos.value['_all_'] = groupAllPhotos
+            groupPhotos.value[key4all] = groupAllPhotos
+            house.value.totalImgCount = [
+                'layout_imgs',
+                'livingroom_imgs',
+                'bedroom_imgs',
+                'diningroom_imgs',
+                'exterior_imgs',
+                'other_imgs'
+            ].reduce((total, key) => total + res.data[key].length, 0)
 
             const groupAllFiles = []
             fileConst.options.forEach(option => {
@@ -539,7 +518,7 @@ const fetchHouseInfo = async () => {
                     groupAllFiles.push(...files)
                 }
             })
-            groupFiles.value['_all_'] = groupAllFiles
+            groupFiles.value[key4all] = groupAllFiles
 
             house.value.status = res.data.status || 0
             house.value.statusLabel = houseStatusConst.get(res.data.status || 0).label
@@ -557,13 +536,14 @@ const fetchTracking = async (page = 1) => {
     }).catch(() => { })
     if (res?.code === 0) {
         tracking.value = [...tracking.value, ...res.data.results]
+        totalTrackingCount.value = res.data.count
     }
 }
 
 watch(() => props.open, (val) => {
     if (val) {
         fetchHouseInfo()
-        // fetchTracking()
+        fetchTracking()
     } else {
         house.value = null
         tracking.value = []

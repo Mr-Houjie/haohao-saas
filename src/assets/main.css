@@ -122,3 +122,13 @@ dd {
 .house-status-0 {
     @apply leading-none rounded whitespace-nowrap bg-gray-100 text-red-400 font-medium text-[13px] px-[8px] py-[4px];
 }
+
+
+.hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}

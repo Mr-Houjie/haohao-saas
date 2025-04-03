@@ -135,14 +135,14 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1130 }">
+        }" :scroll="{ x: 1400 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
-                <div class="w-[80px] h-[50px] rounded bg-gray-100 text-center">
+                <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
                   <img class="w-full h-full block rounded object-cover"
                   :src="record.cover_img" v-if="record.cover_img" />
-                  <span class="text-gray-300 leading-[50px] text-[12px]" v-else>无图片</span>
+                  <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无图片</span>
                 </div>
                 <div class="flex-1 overflow-hidden">
                   <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
@@ -151,8 +151,44 @@
                     <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
                     <span><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
                   </div>
+                  <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-80 whitespace-nowrap grayscale-30 overflow-x-auto hide-scrollbar">
+                    <span class="px-[4px] py-[2px] rounded bg-[#f79b14] scale-90" v-if="record.videos.length">视频</span>
+                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vr">VR</span>
+                    <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-90" v-if="record.layout_imgs.length">户型图</span>
+                    <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-90" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
+                  </div>
                 </div>
               </div>
+            </template>
+            <template v-if="column.dataIndex === 'latest_tracking'">
+              <a-popover v-if="record.latest_tracking">
+                <template #content>
+                  <div class="max-w-[250px]">
+                    <div class="text-blue-500 text-[14px]">
+                      <CheckCircleOutlined />
+                      <span class="font-medium">【{{ record.latest_tracking.label }}】</span>
+                    </div>
+                    <div class="mt-[4px] text-gray-700 leading-[18px] text-[13px]">
+                      {{ record.latest_tracking.content }}
+                    </div>
+                    <div class="flex items-center mt-[8px] text-gray-400 text-[12px]">
+                      <div class="flex items-center gap-x-[8px]">
+                        <Avatar :src="record.latest_tracking.creator.avatar"
+                          class="rounded-full block w-[18px] h-[18px]" />
+                        <span>{{ record.latest_tracking.creator.name }}</span>
+                      </div>
+                      <div class="ml-[20px]">{{ record.latest_tracking.created_at }}</div>
+                    </div>
+                  </div>
+                </template>
+                <div class="cursor-default leading-none text-[12px]">
+                  <div class="text-gray-500 mb-[4px]">{{ formatTimeAgo(record.latest_tracking.created_at) }}</div>
+                  <div class="inline-block bg-gray-100 rounded-[2px] px-[5px] py-[3px] text-blue-500 font-medium">
+                    <CheckCircleOutlined />
+                    <span class="ml-[3px]">{{ record.latest_tracking.label }}</span>
+                  </div>
+                </div>
+              </a-popover>
             </template>
             <template v-if="column.dataIndex === 'status'">
               <span :class="'house-status-' + record.status">{{ houseStatusConst.get(record.status || 0)?.label
@@ -179,6 +215,12 @@
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.owner">
                 <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.owner.avatar" />
                 <span class="text-gray-600 text-[13px]">{{ record.related_users.owner.name }}</span>
+              </div>
+            </template>
+            <template v-if="column.dataIndex === 'keyholder'">
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.keyholder">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.keyholder.avatar" />
+                <span class="text-gray-600 text-[13px]">{{ record.related_users.keyholder.name }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
@@ -275,7 +317,17 @@ const fetchList = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    houseList.value = results
+    houseList.value = results.map(item => {
+      item.totalImgCount = [
+        'layout_imgs',
+        'livingroom_imgs',
+        'bedroom_imgs',
+        'diningroom_imgs',
+        'exterior_imgs',
+        'other_imgs'
+      ].reduce((total, key) => total + item[key].length, 0)
+      return item
+    })
     totalCount.value = count
   }
   tableLoading.value = false
@@ -297,7 +349,8 @@ const columns = [
   {
     title: '名称',
     dataIndex: 'name',
-    fixed: true
+    fixed: true,
+    width: 260
   },
   {
     title: '状态',
@@ -344,9 +397,19 @@ const columns = [
     }
   },
   {
+    title: '最新跟进',
+    dataIndex: 'latest_tracking',
+    width: 150
+  },
+  {
     title: '出售方',
     dataIndex: 'owner',
-    width: 80
+    width: 100
+  },
+  {
+    title: '钥匙方',
+    dataIndex: 'keyholder',
+    width: 100
   },
   {
     title: '录入时间',

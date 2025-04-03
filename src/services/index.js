@@ -98,6 +98,14 @@ export const housesApi = {
     update: async (id, payload) => {
         return request.put(`/houses/${id}/`, payload).catch(() => {});
     },
+    tracking: {
+        list: async (payload) => {
+            return request.get(`/house/trackings/`, { params: payload }).catch(() => {});
+        },
+        create: async (payload) => {
+            return request.post(`/house/trackings/`, payload).catch(() => {});
+        },
+    },
     attachments: {
         append: async (id, payload) => {
             return request.patch(`/house_attachments/${id}/`, payload).catch(() => {});

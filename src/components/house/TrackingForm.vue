@@ -32,7 +32,7 @@
 import { ref, computed, reactive } from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
-import { clientsApi } from '@/services';
+import { housesApi } from '@/services';
 import { trackingConst } from '@/constants/form';
 import Uploader from "@/components/Uploader.vue";
 
@@ -81,8 +81,8 @@ const onSubmit = async () => {
         const loading = Loading.show({
             text: '正在提交中...'
         })
-        const res = await clientsApi.tracking.create({
-            client_id: props.id,
+        const res = await housesApi.tracking.create({
+            house_id: props.id,
             attachments: formState.files.map(item => item.url || item.response?.data.url),
             ...values
         })

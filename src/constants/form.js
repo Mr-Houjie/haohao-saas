@@ -379,25 +379,33 @@ export const channelConst = {
 export const trackingConst = {
     options: [
         {
-            label: "回拨",
-            value: "回拨"
+            label: "业主跟进",
+            value: "业主跟进"
         },
         {
-            label: "推房",
-            value: "推房"
+            label: "议价",
+            value: "议价"
+        },
+        {
+            label: "回访",
+            value: "回访"
+        },
+        {
+            label: "谈委托",
+            value: "谈委托"
         },
         {
             label: "带看",
             value: "带看"
         },
         {
-            label: "维护",
-            value: "维护"
+            label: "勘察看房",
+            value: "勘察看房"
         },
         {
-            label: "其他",
-            value: "其他"
-        },
+            label: "派单驻守",
+            value: "派单驻守"
+        }
     ]
 }
 
@@ -578,7 +586,7 @@ export const boolConst = {
         }
         return val ? 1 : 0;
     },
-    get: (val) => _get.call(boolConst, val)
+    get: (val) => _get.call(boolConst, boolConst.transValue(val))
 }
 
 
@@ -686,3 +694,5 @@ export const houseTagConst = {
     ],
     get: (val) => _get.call(fileConst, val)
 }
+
+export const key4all = '_all_'
