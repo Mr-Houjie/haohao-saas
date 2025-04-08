@@ -13,7 +13,11 @@
             <div class="hao-btn-outline cursor-pointer !rounded" @click="showUploader">
                 <CloudUploadOutlined />
                 <span class="ml-[6px]" v-if="type === 'file'">上传附件</span>
-                <span class="ml-[6px]" v-else>上传{{ activeKey === 'videos' ? '视频' : '照片' }}</span>
+                <span class="ml-[6px]" v-else>
+                    <span v-if="activeKey === 'videos'">上传视频</span>
+                    <span v-else-if="activeKey === 'vrs'">上传VR</span>
+                    <span v-else>上传照片</span>
+                </span>
             </div>
         </div>
         <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
@@ -25,26 +29,36 @@
                 @dragstart="handleDragStart($event, item)"
                 @dragend="handleDragEnd"
             >
-                <img class="block w-full h-full object-cover rounded transition-transform duration-300 group-hover:scale-105" :src="item.url"
-                    v-if="!item.type || item.type === 'img'" />
-                <div class="flex flex-col h-full items-center justify-center text-[26px] text-gray-400 px-[12px]"
-                    v-else>
+                <img
+                    class="block w-full h-full object-cover rounded transition-transform duration-300 group-hover:scale-105"
+                    :class="{'cursor-zoom-in': item.type === 'img'}"
+                    :src="item.thumbnail"
+                    v-if="!item.type || item.type === 'img' || item.cover" />
+                <div class="flex flex-col h-full items-center justify-center text-[20px] text-gray-500 px-[12px]" v-else>
                     <VideoCameraOutlined v-if="item.type === 'video'" />
+                    <LinkOutlined v-else-if="item.type === 'vr'" />
                     <FileOutlined v-else />
                     <div class="w-full text-[12px] text-gray-500 mt-[6px] text-center text-ellipsis overflow-hidden whitespace-nowrap"
                         :title="item.url">{{ item.name }}</div>
                 </div>
                 <div
-                    class="absolute left-1/2 -translate-x-1/2 bottom-[3px] bg-black/40 rounded-full text-white text-[12px] leading-none flex justify-between items-center">
+                    class="absolute left-1/2 -translate-x-1/2 bottom-[3px] bg-black/45 rounded-full text-white text-[12px] leading-none flex justify-between items-center scale-90">
                     <span class="font-medium px-[6px] py-[2px]">
                         {{ item.label }}
                     </span>
                 </div>
-                <span class="absolute top-0 right-0 text-[12px] hidden px-[4px] py-[2px] bg-black/40 text-white group-hover:block hover:bg-red-400" title="删除" @click.stop="onDelete(item)">
-                    <DeleteOutlined />
-                </span>
+                <div class="absolute top-0 right-0 text-[12px] hidden bg-black/50 text-white group-hover:flex">
+                    <div class="whitespace-nowrap py-[2px] px-[4px] text-[12px] hover:bg-gray-800"
+                        @click.stop="showCoverUploader(item)"
+                        v-if="['video', 'vr'].includes(item.type)"
+                    >{{ item.type === 'video' ? '视频' : 'VR'}}封面</div>
+                    <div class="whitespace-nowrap py-[2px] px-[4px] text-[12px] hover:bg-blue-500" v-else-if="type=== 'image' && item.type === 'img'" @click.stop="setCover(item)">设封面</div>
+                    <div class="px-[4px] py-[2px] hover:bg-red-400" title="删除" @click.stop="onDelete(item)">
+                        <DeleteOutlined />
+                    </div>
+                </div>
             </div>
-            <div style="display: none">
+            <div style="display: none" v-if="previewerVisible">
                 <a-image-preview-group
                     :preview="{ visible: previewerVisible, current: previewerIndex, onVisibleChange: visible => (previewerVisible = visible) }">
                     <a-image :src="item.url"
@@ -55,13 +69,18 @@
         </div>
         <a-empty description="暂无内容" :image="Empty.PRESENTED_IMAGE_SIMPLE" v-else />
     </div>
-    <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title" :accept="uploaderModalData.accept"
-        :payload="uploaderModalData.payload" @update="onUploaderDone" />
+    <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title"
+        :maxCount="uploaderModalData.maxCount" :accept="uploaderModalData.accept"
+        :action="uploaderModalData.action" :payload="uploaderModalData.payload" @update="onUploaderDone" />
 </template>
 <script setup>
 import { ref, h } from 'vue'
 import { Empty, Modal, message } from 'ant-design-vue'
-import { CloudUploadOutlined, FileOutlined, VideoCameraOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import {
+    CloudUploadOutlined, FileOutlined,
+    VideoCameraOutlined, DeleteOutlined,
+    LinkOutlined
+ } from '@ant-design/icons-vue'
 import UploadModal from './UploadModal.vue'
 import { housesApi } from '@/services'
 import { key4all } from '@/constants/form'
@@ -94,10 +113,20 @@ const emit = defineEmits(['update', 'transfer'])
 const draggedImage = ref(null);
 const activeDropZone = ref(null)
 
+const setCover = async (item) => {
+    const res = await housesApi.update(props.id, {
+        'cover_img': item.url
+    })
+    if (res && res.code === 0) {
+        message.success('设置封面成功')
+        emit('update')
+    }
+}
+
 const tabContent = (item) => {
     return h('div', {
         class: ['tab-title', { 'drag-target': activeDropZone.value === item.value }],
-        style: 'width: 100%; height: 100%; padding: 2px 6px;', 
+        style: 'width: 100%; height: 100%; padding: 2px 4px;', 
         onDragover: (e) => {
             e.preventDefault()
             if (activeKey.value !== item.value && draggedImage.value) {
@@ -133,6 +162,13 @@ const handleDrop = async (event, targetKey) => {
         draggedImage.value = null
         return
     }
+
+    const forbidden = ['videos', 'vr']
+    if (forbidden.includes(targetKey) || forbidden.includes(attachment.key)) {
+        message.error('类型不符，不允许转移')
+        return
+    }
+    
 
     Modal.confirm({
         title: '提示',
@@ -179,6 +215,21 @@ const handleDragEnd = () => {
 const onUploaderDone = () => {
     emit('update')
 }
+const showCoverUploader = (item) => {
+    const key = item.key
+    uploaderModalData.value = {
+        payload: {
+            id: props.id,
+            key,
+            url: item.url
+        },
+        action: 'updateCover',
+        title: `上传${key === 'videos'? '视频封面' : 'VR封面'}`,
+        accept: 'image/*',
+        maxCount: 1
+    }
+    isUploaderOpen.value = true
+}
 const showUploader = () => {
     const key = activeKey.value
     const type = props.type
@@ -186,7 +237,7 @@ const showUploader = () => {
     if (key) {
         label = props.tabs.find(item => item.value === key).label
     }
-    const title = `上传${label}${type === 'image' ? '照片' : '附件'}`
+    let title = `上传${label}${type === 'image' ? '照片' : '附件'}`
     let accept = 'image/*'
     let maxCount = 100
     if (type === 'file') {
@@ -195,6 +246,10 @@ const showUploader = () => {
     if (key === 'videos') {
         accept = 'video/*'
         maxCount = 1
+        title = `上传视频`
+    } else if (key === 'vrs') {
+        maxCount = 1
+        title = '添加VR'
     }
     uploaderModalData.value = {
         payload: {

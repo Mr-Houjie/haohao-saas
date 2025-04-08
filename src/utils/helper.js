@@ -75,4 +75,3 @@ export function fileType(url) {
   }
   return url.split('.').pop()
 }
-  

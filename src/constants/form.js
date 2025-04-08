@@ -602,6 +602,10 @@ export const photoConst = {
             value: 'videos'
         },
         {
+            label: "VR",
+            value: 'vrs'
+        },
+        {
             label: "户型图",
             value: 'layout_imgs'
         },

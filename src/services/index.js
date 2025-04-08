@@ -118,6 +118,9 @@ export const housesApi = {
         transfer: async (id, payload) => {
             return request.post(`/house_attachments/${id}/transfer/`, payload).catch(() => {});
         },
+        cover: async (id, payload) => {
+            return request.post(`/house_attachments/${id}/cover/`, payload).catch(() => {});
+        }
     }
 }
 

@@ -141,7 +141,7 @@
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
                 <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
                   <img class="w-full h-full block rounded object-cover"
-                  :src="record.cover_img" v-if="record.cover_img" />
+                  :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
                   <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无图片</span>
                 </div>
                 <div class="flex-1 overflow-hidden">
@@ -153,7 +153,7 @@
                   </div>
                   <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-80 whitespace-nowrap grayscale-30 overflow-x-auto hide-scrollbar">
                     <span class="px-[4px] py-[2px] rounded bg-[#f79b14] scale-90" v-if="record.videos.length">视频</span>
-                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vr">VR</span>
+                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vrs.length">VR</span>
                     <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-90" v-if="record.layout_imgs.length">户型图</span>
                     <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-90" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
                   </div>
@@ -237,21 +237,16 @@
 <script setup>
 import { reactive, onMounted, ref, watch } from 'vue';
 import { useHouseFormStore } from '@/stores/form';
-import { useUserStore } from '@/stores/user';
 import { housesApi, accountApi } from '@/services'
 import Profile from '@/components/house/Profile.vue'
-import { FieldNumberOutlined, ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import { ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
-  decorationConst, ageConst, hasTrackingConst,
-  getBriefLabels
+  decorationConst, ageConst, hasTrackingConst
 } from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
-import { message } from 'ant-design-vue'
-
-const userStore = useUserStore()
 const hasNext = ref(false)
 const currentPage = ref(1)
 const houseList = ref([])
