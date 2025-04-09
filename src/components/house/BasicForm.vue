@@ -1,7 +1,7 @@
 <template>
   <a-modal v-model:open="formStore.isOpen" :title="mode === 'create' ? '添加房源' : '编辑房源'" :width="820"
     :mask-closable="false" ok-text="保存" cancel-text="取消" @ok="onSubmit" @close="formStore.close" :zIndex="1001"
-    :mask-style="{ backgroundColor: 'rgba(0, 0, 0, .5)', backdropFilter: 'blur(8px)' }" :class="{'house-basic-form-modal': !editGroups.length }">
+    :class="{'house-basic-form-modal': !editGroups.length }">
     <a-form :model="formState" :rules="rules" layout="vertical" autocomplete="off" ref="formRef" v-if="formState">
       <template v-if="!editGroups.length ||editGroups.includes('basic')">
         <div class="mt-[16px] mb-[8px] ml-[-12px]">
@@ -218,7 +218,10 @@
         <a-row :gutter="16">
           <a-col :span="24">
             <a-form-item label="出售原因" name="sell_reason">
-              <a-textarea v-model:value="formState.sell_reason" :autoSize="{ minRows: 1, maxRows: 6 }"
+              <a-textarea
+                v-model:value="formState.sell_reason"
+                :autoSize="{ minRows: 1, maxRows: 6 }"
+                :maxLength="200"
                 placeholder="请输入出售原因" />
             </a-form-item>
           </a-col>

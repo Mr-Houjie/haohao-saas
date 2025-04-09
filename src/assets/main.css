@@ -124,7 +124,7 @@ dd {
     @apply leading-none rounded whitespace-nowrap bg-gray-100 border border-dashed text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
 }
 .house-status-0 {
-    @apply leading-none rounded whitespace-nowrap bg-gray-100 text-red-400 font-medium text-[13px] px-[8px] py-[4px];
+    @apply leading-none rounded whitespace-nowrap bg-[#fef4df] text-[#FF9800] font-medium text-[13px] px-[8px] py-[4px];
 }
 
 

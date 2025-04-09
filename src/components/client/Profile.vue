@@ -438,7 +438,7 @@ const onStatusUpdate = () => {
 const onFavoriteChange = async () => {
     const res = await accountApi.favorites.update({
         type: 'client',
-        id: props.id,
+        id: client.value.id,
         status: !client.value.is_favorite
     })
     if (res?.code === 0) {

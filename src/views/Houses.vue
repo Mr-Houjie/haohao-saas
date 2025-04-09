@@ -31,11 +31,6 @@
               <div class="mt-[12px]">
                 <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
                   <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">客池</div>
-                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
-                      style="display: flex; column-gap: 22px;" />
-                  </div>
-                  <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
                     <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
                   </div>
@@ -54,10 +49,6 @@
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">需求</div>
-                    <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
-                  </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">总价</div>
                     <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
@@ -109,13 +100,34 @@
     </nav>
     <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
       <h5 class="text-[16px]">置顶房源 ({{ favoriteTotalCount }})</h5>
-      <div class="flex items-start gap-[12px] text-[14px] mt-[12px]">
+      <div class="flex items-start gap-x-[12px] gap-y-[8px] text-[14px] mt-[12px] flex-wrap">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
-          v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.info.id })">
-          <div class="text-(--color-primary) flex items-center gap-x-[4px]">
-            <IconBase width="16" height="16" name="user" />
-            <span class="font-medium text-[14px]">{{ item.info.name }}</span>
+          v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.id })">
+          <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(item.info)">
+            <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
+              <img class="w-full h-full block rounded object-cover"
+              :src="item.info.cover_img + '?imageMogr2/thumbnail/500x'" v-if="item.info.cover_img" />
+              <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无图片</span>
+            </div>
+            <div class="flex-1 overflow-hidden">
+              <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{item.info.xiaoqu_name }}】</div>
+              <div class="inline-flex leading-none text-black border-b whitespace-nowrap mt-[4px]">
+                <span><span class="font-medium mx-[2px]">{{ item.info.building_no }}</span>栋</span>
+                <span><span class="font-medium mx-[2px]">{{ item.info.unit_no }}</span>单元</span>
+                <span><span class="font-medium mx-[2px]">{{ item.info.room_no }}</span>号</span>
+              </div>
+              <div class="flex items-center gap-x-[6px] mt-[6px]">
+                <div class="flex items-center">
+                  <span class="text-red-400 text-[16px] font-bold ">{{ item.info.price }}</span>
+                  <span class="text-[13px] text-gray-500 ml-[1px]">万</span>
+                </div>
+                <div class="flex items-center">
+                  <span class="text-gray-700 text-[14px] font-medium ">{{ item.info.area }}</span>
+                  <span class="text-[13px] text-gray-500 ml-[1px]">m²</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -135,7 +147,7 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1400 }">
+        }" :scroll="{ x: 1460 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
@@ -152,7 +164,7 @@
                     <span><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
                   </div>
                   <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-80 whitespace-nowrap grayscale-30 overflow-x-auto hide-scrollbar">
-                    <span class="px-[4px] py-[2px] rounded bg-[#f79b14] scale-90" v-if="record.videos.length">视频</span>
+                    <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-90" v-if="record.videos.length">视频</span>
                     <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vrs.length">VR</span>
                     <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-90" v-if="record.layout_imgs.length">户型图</span>
                     <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-90" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
@@ -241,8 +253,8 @@ import { housesApi, accountApi } from '@/services'
 import Profile from '@/components/house/Profile.vue'
 import { ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
-  houseStatusConst, priceConst, demandConst, areaConst,
-  roomConst, floorConst, directionConst, poolConst,
+  houseStatusConst, priceConst, areaConst,
+  roomConst, floorConst, directionConst,
   decorationConst, ageConst, hasTrackingConst
 } from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'

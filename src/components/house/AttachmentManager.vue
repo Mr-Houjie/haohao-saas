@@ -9,7 +9,7 @@
         </a-tabs>
     </div>
     <div class="min-h-[100px] p-[12px] py-0">
-        <div class="flex">
+        <div class="flex items-center">
             <div class="hao-btn-outline cursor-pointer !rounded" @click="showUploader">
                 <CloudUploadOutlined />
                 <span class="ml-[6px]" v-if="type === 'file'">上传附件</span>
@@ -19,6 +19,7 @@
                     <span v-else>上传照片</span>
                 </span>
             </div>
+            <span class="ml-[12px] text-[13px] text-gray-400" v-if="type === 'image'">提示: 可将上传内容拖动到上方分类栏中哦～ ⬆️</span>
         </div>
         <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
             <div class="relative group cursor-pointer w-[120px] h-[85px] rounded overflow-hidden border border-gray-100 hover:border-gray-200"

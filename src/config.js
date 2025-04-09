@@ -1,5 +1,6 @@
+// eslint-disable-next-line no-undef
 export const API_BASE_URL = process.env.NODE_ENV === 'development' 
-  ? 'http://192.168.110.22:8000/api'
+  ? 'http://127.0.0.1:8000/api'
   : 'http://saas.amillion.cn/api'
 
 export const CDN_BASE_URL = 'https://cdn.amillion.cn/saas'
@@ -11,3 +12,4 @@ export const ROLE_NAMES = {
     'admin': '管理员',
     'user': '普通账号'
 }
+

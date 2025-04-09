@@ -10,10 +10,9 @@
                     <div class="cursor-pointer absolute right-[10px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['basic', 'related_trading'])"><IconBase width="12" height="12" name="setting" /></div>
                     <div class="flex items-center">
                         <div class="text-[16px] font-medium flex items-center">
-                            <!-- <span>房源信息</span> -->
                             <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
                             <div class="flex items-center gap-x-[6px] text-[12px] font-normal text-white [&:empty]:hidden [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
-                                <span class="px-[6px] py-[4px] rounded bg-[#f79b14]" v-if="house.videos.length">视频</span>
+                                <span class="px-[6px] py-[4px] rounded bg-[#f85db0]" v-if="house.videos.length">视频</span>
                                 <span class="px-[6px] py-[4px] rounded bg-purple-400" v-if="house.vrs.length">VR</span>
                                 <span class="px-[6px] py-[4px] rounded bg-[#b98a61]" v-if="house.layout_imgs.length">户型图</span>
                                 <span class="px-[6px] py-[4px] rounded bg-blue-400" v-if="house.totalImgCount">图片({{ house.totalImgCount }})</span>
@@ -23,11 +22,6 @@
                                 <span class="bg-gray-100 px-[6px] py-[4px] rounded" v-for="(item, index) in house.tags" :key="index">{{ item }}</span>
                             </div>
                         </div>
-                        <!-- <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
-                            @click="showRequirementForm">
-                            <IconBase width="12" height="12" name="setting" />
-                            <span class="ml-[4px] font-medium">编辑</span>
-                        </div> -->
                     </div>
                     <div class="text-[14px] text-gray-600 mt-[8px] min-h-[100px] flex flex-col gap-[12px]">
                         <div class="flex">
@@ -50,7 +44,10 @@
                                                 <span>{{ house.price }}</span>
                                                 <span class="text-[12px] font-normal">万</span>
                                             </div>
-                                            <div class="text-gray-400 text-[12px]">总价</div>
+                                            <div class="text-gray-400 text-[12px] cursor-pointer flex gap-x-[3px] items-center" @click="showPriceHistory">
+                                                <span>总价</span>
+                                                <span class="text-red-400"><LineChartOutlined /></span>
+                                            </div>
                                         </div>
                                         <div class="flex-3">
                                             <div class="text-[16px] font-medium">
@@ -146,22 +143,22 @@
                                                 </div>
                                             </div>
                                             <div class="flex">
-                                                <div class="flex flex-1 gap-x-[6px]">
-                                                    <span class="text-gray-400 min-w-[55px]">出售原因:</span>
-                                                    <span class=" text-gray-400" v-if="house.sell_reason">{{ house.sell_reason}}</span>
+                                                <div class="flex flex-1 gap-x-[6px] overflow-hidden">
+                                                    <span class="text-gray-400 min-w-[55px] whitespace-nowrap">出售原因:</span>
+                                                    <span class=" text-gray-400 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis" @click="showContent('出售原因', house.sell_reason)" v-if="house.sell_reason">{{ house.sell_reason}}</span>
                                                     <span class="text-gray-300 text-[12px]" v-else>暂无内容</span>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="flex-1 border border-gray-100 p-[10px] rounded min-w-[200px]">
-                                        <div class="text-gray-600 mb-[4px] text-[13px] font-medium">房源备注</div>
-                                        <div class="text-[12px] text-gray-400 leading-[14px] text-ellipsis line-clamp-5" :title="house.remark" v-if="house.remark">{{ house.remark }}</div>
+                                    <div class="relative flex-1 border border-gray-100 p-[10px] rounded min-w-[200px] pt-[24px]">
+                                        <div class="text-gray-600 mb-[4px] text-[12px] font-medium absolute top-0 left-0 bg-gray-100 py-[3px] px-[5px]">房源备注</div>
+                                        <div class="text-[12px] text-gray-500 leading-[14px] text-ellipsis line-clamp-5 cursor-pointer" @click="showContent('房源备注', house.remark)" v-if="house.remark">{{ house.remark }}</div>
                                         <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃 暂无内容</div>
                                     </div>
-                                    <div class="flex-1 border border-gray-100 p-[10px] rounded min-w-[200px]">
-                                        <div class="text-gray-600 mb-[4px] text-[13px] font-medium">房源推荐语</div>
-                                        <div class="text-[12px] text-gray-400 leading-[14px] text-ellipsis line-clamp-5" :title="house.evaluation" v-if="house.evaluation">{{ house.evaluation }}</div>
+                                    <div class="relative flex-1 border border-gray-100 p-[10px] rounded min-w-[200px] pt-[24px]">
+                                        <div class="text-gray-600 mb-[4px] text-[12px] font-medium absolute top-0 left-0 bg-gray-100 py-[3px] px-[5px]">房源推荐语</div>
+                                        <div class="text-[12px] text-gray-500 leading-[14px] text-ellipsis line-clamp-5 cursor-pointer" @click="showContent('房源推荐语', house.evaluation)" v-if="house.evaluation">{{ house.evaluation }}</div>
                                         <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃 暂无内容</div>
                                     </div>
                                 </div>
@@ -172,7 +169,7 @@
                 <div class="flex gap-x-[12px] items-start mt-[12px]">
                     <div class="sticky top-0 left-0">
                         <div class="relative px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] border border-gray-100">
-                            <div class=" text-gray-600 text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px]">
+                            <div class=" text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px]">
                                 联系人/业主
                             </div>
                             <div class="cursor-pointer absolute right-[18px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['contact'])"><IconBase width="12" height="12" name="setting" /></div>
@@ -207,6 +204,7 @@
                                             <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
                                         </a-tooltip>
                                     </div>
+                                    <div v-else class="text-gray-400 font-normal">-</div>
                                 </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">录入时间</div>
@@ -219,14 +217,16 @@
                                 </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">联系备注</div>
-                                    <div class="font-medium"
-                                        :class="{ 'text-gray-400 font-normal': !house.contact_remark }">
+                                    <div class="whitespace-nowrap overflow-hidden text-ellipsis cursor-pointer"
+                                        :class="{ 'text-gray-400 font-medium': !house.contact_remark }"
+                                        @click="showContent('联系备注', house.contact_remark)"
+                                    >
                                         {{ house.contact_remark || '-' }}
                                     </div>
                                 </div>
                                 <div class="relative">
                                     <div
-                                        class=" text-gray-600 text-[15px] font-medium border-b border-gray-100 pb-[8px] mt-[12px] mb-[8px]">
+                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mt-[12px] mb-[8px]">
                                         相关方</div>
                                     <div class="cursor-pointer absolute right-0 top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['related_user'])"><IconBase width="12" height="12" name="setting" /></div>
                                     <div class="flex flex-col gap-y-[12px]">
@@ -281,7 +281,11 @@
                                         <VerticalAlignTopOutlined />
                                         <span>{{ house.is_favorite ? '取消置顶' : '置顶' }}</span>
                                     </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-500">
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" @click="showStatusForm">
+                                        <SwapOutlined />
+                                        <span>改状态</span>
+                                    </div>
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-white !bg-red-400 !py-[8px]">
                                         <MobileOutlined />
                                         <span>发布到小程序</span>
                                     </div>
@@ -308,7 +312,7 @@
                         <div
                             class="border border-gray-100 p-[18px] rounded bg-white">
                             <div class="flex items-center justify-between">
-                                <div class="text-[16px] font-medium">跟进记录</div>
+                                <div class="text-[16px] font-medium">跟进记录({{ totalTrackingCount }})</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
                                 </div>
                             </div>
@@ -345,7 +349,9 @@
                                 <div class="my-[24px]" v-if="tracking.length === 0">
                                     <div class="text-center text-gray-300 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
                                 </div>
-                                <div class="mt-[12px] text-right" v-if="tracking.length > 0"><a-pagination size="small" v-model:current="currentTrackingPage" :total="totalTrackingCount" show-less-items /></div>
+                                <div class="mt-[12px] text-right" v-if="tracking.length > 0">
+                                    <a-pagination size="small" v-model:current="currentTrackingPage" :pageSize="3" :total="totalTrackingCount" show-less-items @change="onTrackingPageChange" />
+                                </div>
                             </div>
                         </div>
 
@@ -372,9 +378,9 @@
         </a-spin>
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
-                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showStatusForm">
-                    <SwapOutlined />
-                    <span>改状态</span>
+                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showPriceForm">
+                    <MoneyCollectOutlined />
+                    <span>调价格</span>
                 </div>
                 <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline" @click="showBasicFormModal()">
                     <IconBase width="14" height="14" name="setting" />
@@ -394,24 +400,28 @@
     <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
         v-if="house" />
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
+    <PriceForm v-model:open="isPriceModalOpen" @update="onUpdate" :id="props.id" :payload="PriceFormPayload"
+        v-if="house" />
 </template>
 
 <script setup>
 import { housesApi, accountApi } from "@/services";
-import { ref, watch, computed, onMounted } from 'vue';
+import { ref, watch, computed, onMounted, h } from 'vue';
 import { genderConst, key4all } from '@/constants/form';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import {
     VerticalAlignTopOutlined,
     SwapOutlined, FormOutlined,
     InfoCircleOutlined, CheckCircleOutlined,
-    MobileOutlined
+    MobileOutlined, MoneyCollectOutlined,
+    LineChartOutlined, MessageOutlined
 } from '@ant-design/icons-vue'
-import { formatTimeAgo, fileType } from '@/utils/helper'
+import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import { useHouseFormStore } from '@/stores/form'
-import AttachmentManager from "./AttachmentManager.vue";
+import AttachmentManager from "./AttachmentManager.vue"
+import PriceForm from "./PriceForm.vue"
 
 import {
     directionConst,
@@ -420,6 +430,7 @@ import {
     photoConst, fileConst, boolConst,
     occupancyConst,
     viewingTimeConst,
+    propertyYearConst
 } from '@/constants/form'
 
 const props = defineProps({
@@ -429,6 +440,8 @@ const props = defineProps({
 
 const isStatusOpen = ref(false)
 const isTrackingOpen = ref(false)
+const isPriceModalOpen = ref(false)
+const PriceFormPayload = ref({})
 const loading = ref(false)
 const house = ref(null)
 const tracking = ref([])
@@ -447,6 +460,12 @@ const showStatusForm = () => {
 const showTrackingForm = () => {
     isTrackingOpen.value = true
 }
+const showPriceForm = () => {
+    PriceFormPayload.value = {
+        price: house.value.price
+    }
+    isPriceModalOpen.value = true
+}
 
 const houseBasicFromStore = useHouseFormStore()
 const showBasicFormModal = (groups = []) => {
@@ -454,6 +473,38 @@ const showBasicFormModal = (groups = []) => {
         ...house.value,
         editGroups: groups
     })
+}
+
+const showContent = (title, content) => {
+    Modal.info({
+        icon: h(MessageOutlined),
+        title,
+        content,
+        okText: '确定'
+    });
+}
+
+const showPriceHistory = () => {
+    const priceHistory = house.value.price_his || []
+    if (priceHistory.length === 0) {
+        showContent('调价记录', '暂无价格变更记录')
+        return
+    }
+    const content = priceHistory.map((item) => {
+        const [created_at, price ] = item
+        const timedate = formatDate(created_at)
+        const timeAgo = formatTimeAgo(created_at)
+        return `<div style="display:flex;margin-bottom:4px;">
+            <div style="color:#888;">
+               <span style="display:inline-block;min-width:145px;">${timedate}</span>
+               <span style="display:inline-block;min-width:70px;">(${timeAgo})</span>
+            </div>
+            <div style="font-weight:medium;"><span>【${price}万】</span></div>
+        </div>`
+    }).join('')
+    showContent(`调价记录(${priceHistory.length})`, h('div', {
+        innerHTML: content
+    }))
 }
 
 const emit = defineEmits(['update:open', 'update'])
@@ -477,8 +528,7 @@ const fetchHouseInfo = async () => {
             const {
                 xiaoqu_name, building_no, unit_no, room_no, price, area,
                 is_loan, is_mortgage, occupancy, is_unique, decoration,
-                viewing_time, direction
-                
+                viewing_time, direction, holding_years
              } = res.data
             house.value = res.data
             house.value.name = `【${xiaoqu_name}】${building_no}栋${unit_no}单元${room_no}号`
@@ -491,6 +541,7 @@ const fetchHouseInfo = async () => {
                 is_unique: boolConst.get(is_unique)?.label,
                 occupancy: occupancyConst.get(occupancy)?.label,
                 viewing_time: viewingTimeConst.get(viewing_time)?.label,
+                holding_years: propertyYearConst.get(holding_years)?.label,
             }
             const groupAllPhotos = []
             photoConst.options.forEach(option => {
@@ -569,9 +620,13 @@ const fetchTracking = async (page = 1) => {
         page
     }).catch(() => { })
     if (res?.code === 0) {
-        tracking.value = [...tracking.value, ...res.data.results]
+        tracking.value = res.data.results
         totalTrackingCount.value = res.data.count
     }
+}
+
+const onTrackingPageChange = (page) => {
+    fetchTracking(page)
 }
 
 watch(() => props.open, (val) => {
@@ -604,7 +659,7 @@ const onStatusUpdate = () => {
 const onFavoriteChange = async () => {
     const res = await accountApi.favorites.update({
         type: 'house',
-        id: props.id,
+        id: house.value.id,
         status: !house.value.is_favorite
     })
     if (res?.code === 0) {

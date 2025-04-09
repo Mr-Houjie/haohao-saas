@@ -1,5 +1,5 @@
 <template>
-    <a-modal v-model:open="isOpen" title="修改客户状态" :width="500" :mask-closable="false" ok-text="保存" cancel-text="取消"
+    <a-modal v-model:open="isOpen" title="修改房源状态" :width="500" :mask-closable="false" ok-text="保存" cancel-text="取消"
         @ok="onSubmit" @close="close">
         <a-form :model="formState" :rules="rules" layout="vertical" autocomplete="off" ref="formRef">
             <a-row :gutter="16" class="mt-[24px]">
