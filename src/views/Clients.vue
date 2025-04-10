@@ -112,7 +112,7 @@
       </div>
     </nav>
     <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
-      <h5 class="text-[16px]">置顶客源 ({{ favoriteTotalCount }})</h5>
+      <h5 class="text-[16px]">收藏客源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-[12px] text-[14px] mt-[12px] flex-wrap">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"

@@ -318,10 +318,6 @@ export const decorationConst = {
         {
             label: "精装",
             value: 2
-        },
-        {
-            label: "豪装",
-            value: 3
         }
     ],
     get: (val) => _get.call(decorationConst, val)

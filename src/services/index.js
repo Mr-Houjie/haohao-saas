@@ -98,6 +98,12 @@ export const housesApi = {
     update: async (id, payload) => {
         return request.put(`/houses/${id}/`, payload).catch(() => {});
     },
+    publish: async (id) => {
+        return request.post(`/houses/${id}/publish/`).catch(() => {});
+    },
+    unpublish: async (id) => {
+        return request.post(`/houses/${id}/unpublish/`).catch(() => {});
+    },
     tracking: {
         list: async (payload) => {
             return request.get(`/house/trackings/`, { params: payload }).catch(() => {});
@@ -130,4 +136,7 @@ export const proxyApi = {
     xiaoquSearch: async (payload) => {
         return request.get(`/proxy/xiaoqu/search`, { params: payload }).catch(() => {});
     },
+    housePreview: async (payload) => {
+        return request.post(`/proxy/house/preview`, payload).catch(() => {});
+    }
 }

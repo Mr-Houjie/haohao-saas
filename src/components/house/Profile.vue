@@ -26,11 +26,14 @@
                     <div class="text-[14px] text-gray-600 mt-[8px] min-h-[100px] flex flex-col gap-[12px]">
                         <div class="flex">
                             <div class="w-[180px] h-[110px] bg-gray-100 rounded shrink-0 overflow-hidden">
-                                <a-image-preview-group v-if="house.cover_img">
-                                    <a-image :width="180" :height="110"
-                                        :style="{ objectFit: 'cover', borderRadius: '4px' }"
-                                        :src="house.cover_img + '?imageMogr2/thumbnail/500x'"
-                                        :preview="{ src: house.cover_img }" 
+                                <a-image-preview-group v-if="house.groupPreviewImages.length">
+                                    <a-image
+                                        :width="index=== 0 ? 180 : 0" :height="index=== 0 ? 110 : 0"
+                                        :style="{ objectFit: 'cover', borderRadius: '4px', display: index === 0 ? 'block' : 'none' }"
+                                        :src="item.url + '?imageMogr2/thumbnail/500x'"
+                                        :preview="{ src: item.url }" 
+                                         v-for="(item, index) in house.groupPreviewImages"
+                                         :key="index"
                                     />
                                 </a-image-preview-group>
                                 <div class="text-center leading-[110px] text-gray-400" v-else>无封面图</div>
@@ -50,14 +53,14 @@
                                             </div>
                                         </div>
                                         <div class="flex-3">
-                                            <div class="text-[16px] font-medium">
+                                            <div class="text-[15px] font-medium">
                                                 <span>{{ house.unit_price }}</span>
                                                 <span class="text-[12px] font-normal">元/m²</span>
                                             </div>
                                             <div class="text-gray-400 text-[12px]">单价</div>
                                         </div>
                                         <div class="flex-2">
-                                            <div class="text-[16px] font-medium">
+                                            <div class="text-[15px] font-medium">
                                                 <span>{{ house.area }}</span>
                                                 <span class="text-[12px] font-normal">m²</span>
                                             </div>
@@ -66,20 +69,20 @@
                                     </div>
                                     <div class="flex mt-[8px] gap-x-[4px]">
                                         <div class="flex-3">
-                                            <div class="text-[14px] font-medium">
+                                            <div class="text-[15px] font-medium">
                                                 {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫
                                             </div>
                                             <div class="text-gray-400 text-[12px]">房型</div>
                                         </div>
                                         <div class="flex-3">
-                                            <div class="text-[16px] font-medium" v-if="house.inner_area">
+                                            <div class="text-[15px] font-medium" v-if="house.floor_total">
                                                 <span>{{ house.floor_index }}/{{ house.floor_total }}</span>
                                             </div>
                                             <div class="text-gray-400" v-else>-</div>
                                             <div class="text-gray-400 text-[12px]">楼层</div>
                                         </div>
                                         <div class="flex-2">
-                                            <div class="text-[16px] font-medium" v-if="house.inner_area">
+                                            <div class="text-[15px] font-medium" v-if="house.inner_area">
                                                 <span>80</span>
                                                 <span class="text-[12px] font-normal">%</span>
                                             </div>
@@ -145,7 +148,7 @@
                                             <div class="flex">
                                                 <div class="flex flex-1 gap-x-[6px] overflow-hidden">
                                                     <span class="text-gray-400 min-w-[55px] whitespace-nowrap">出售原因:</span>
-                                                    <span class=" text-gray-400 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis" @click="showContent('出售原因', house.sell_reason)" v-if="house.sell_reason">{{ house.sell_reason}}</span>
+                                                    <span class=" text-gray-600 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis" @click="showContent('出售原因', house.sell_reason)" v-if="house.sell_reason">{{ house.sell_reason}}</span>
                                                     <span class="text-gray-300 text-[12px]" v-else>暂无内容</span>
                                                 </div>
                                             </div>
@@ -226,9 +229,9 @@
                                 </div>
                                 <div class="relative">
                                     <div
-                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mt-[12px] mb-[8px]">
+                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] my-[8px]">
                                         相关方</div>
-                                    <div class="cursor-pointer absolute right-0 top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['related_user'])"><IconBase width="12" height="12" name="setting" /></div>
+                                    <div class="cursor-pointer absolute right-0 top-[6px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['related_user'])"><IconBase width="12" height="12" name="setting" /></div>
                                     <div class="flex flex-col gap-y-[12px]">
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
@@ -272,22 +275,19 @@
                                     </div>
                                 </div>
                                 <div
-                                    class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
+                                    class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[8px] mt-[8px]">
                                     快捷操作</div>
 
                                 <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500"
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500 !bg-blue-50/50"
                                         @click="onFavoriteChange">
-                                        <VerticalAlignTopOutlined />
-                                        <span>{{ house.is_favorite ? '取消置顶' : '置顶' }}</span>
+                                        <StarFilled v-if="house.is_favorite" />
+                                        <StarOutlined v-else  />
+                                        <span>{{ house.is_favorite ? '取消收藏' : '收藏' }}</span>
                                     </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" @click="showStatusForm">
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" @click="showStatusForm">
                                         <SwapOutlined />
                                         <span>改状态</span>
-                                    </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-white !bg-red-400 !py-[8px]">
-                                        <MobileOutlined />
-                                        <span>发布到小程序</span>
                                     </div>
                                     <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="house.status !== 2"
                                         @click="showDisableStatusForm">
@@ -298,6 +298,28 @@
                                         <HistoryOutlined />
                                         <span>操作记录</span>
                                     </div> -->
+                                </div>
+                                <div
+                                    class="border-t border-gray-100 pt-[8px] mt-[8px] flex justify-between items-center">
+                                    <span class="text-gray-600 text-[15px] font-medium ">
+                                        <span>小程序</span>
+                                        <span class="text-gray-400 text-[12px] font-normal">
+                                            ({{ house.is_online ? '已上架' : '未发布' }})
+                                        </span>
+                                    </span>
+                                    <div class="cursor-pointer flex items-center gap-[4px] text-blue-500 text-[12px]"
+                                        :class="{ '!text-blue-300': !house.is_online }"
+                                        @click="showPreviewQrcode">
+                                        <QrcodeOutlined />
+                                        <span>预览</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]" @click="onlineToggle">
+                                        <MobileOutlined />
+                                        <span>{{ house.is_online ? '从小程序下架房源' : '发布房源到小程序' }}</span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -402,19 +424,21 @@
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
     <PriceForm v-model:open="isPriceModalOpen" @update="onUpdate" :id="props.id" :payload="PriceFormPayload"
         v-if="house" />
+    <PreviewModal v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
 </template>
 
 <script setup>
-import { housesApi, accountApi } from "@/services";
+import { housesApi, accountApi, proxyApi } from "@/services";
 import { ref, watch, computed, onMounted, h } from 'vue';
 import { genderConst, key4all } from '@/constants/form';
 import { message, Modal } from 'ant-design-vue';
 import {
-    VerticalAlignTopOutlined,
+    StarOutlined, StarFilled,
     SwapOutlined, FormOutlined,
     InfoCircleOutlined, CheckCircleOutlined,
     MobileOutlined, MoneyCollectOutlined,
-    LineChartOutlined, MessageOutlined
+    LineChartOutlined, MessageOutlined,
+    QrcodeOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
@@ -422,6 +446,7 @@ import TrackingForm from './TrackingForm.vue'
 import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
+import PreviewModal from "./PreviewModal.vue";
 
 import {
     directionConst,
@@ -451,6 +476,9 @@ const groupFiles = ref({})
 const currentTrackingPage = ref(1)
 const totalTrackingCount = ref(0)
 
+const isPreviewQrcodeOpen = ref(false)
+const previewQrcodeUrl = ref('')
+
 const showStatusForm = () => {
     statusFormPayload.value = {
         status: house.value.status
@@ -467,6 +495,22 @@ const showPriceForm = () => {
     isPriceModalOpen.value = true
 }
 
+const showPreviewQrcode = async () => {
+    if (!house.value.is_online) {
+        message.error('该房源还未发布到小程序，无法预览')
+        return
+    }
+    const res = await proxyApi.housePreview({
+        id: props.id
+    })
+    if (res && res.code === 0 && res.data.qrcode) {
+        previewQrcodeUrl.value = res.data.qrcode
+        isPreviewQrcodeOpen.value = true
+    } else {
+        message.error(res?.data.msg)
+    }
+}
+
 const houseBasicFromStore = useHouseFormStore()
 const showBasicFormModal = (groups = []) => {
     houseBasicFromStore.show({
@@ -479,9 +523,26 @@ const showContent = (title, content) => {
     Modal.info({
         icon: h(MessageOutlined),
         title,
-        content,
-        okText: '确定'
+        content
     });
+}
+
+const onlineToggle = () => {
+    const content = house.value.is_online ? '确定将该房源从小程序里下架吗？' : '确定将该房源发布到小程序吗？'
+    Modal.confirm({
+        title: '提示',
+        content,
+        okText: '确定',
+        cancelText: '取消',
+        onOk: async () => {
+            const api = house.value.is_online ? housesApi.unpublish : housesApi.publish
+            const res = await api(house.value.id)
+            if (res && res.code === 0) {
+                message.success('操作成功')
+                house.value.is_online = !house.value.is_online
+            }
+        }
+    })
 }
 
 const showPriceHistory = () => {
@@ -579,6 +640,20 @@ const fetchHouseInfo = async () => {
                 }
             })
             groupPhotos.value[key4all] = groupAllPhotos
+
+            // 用于预览
+            const groupPreviewImages = groupAllPhotos.filter(item => item.type === 'img')
+            if (house.value.cover_img) {
+                const findIndex = groupPreviewImages.findIndex(item => item.url === house.value.cover_img)
+                if (findIndex !== -1) {
+                    groupPreviewImages.splice(findIndex, 1)
+                }
+                groupPreviewImages.unshift({
+                    url: house.value.cover_img,
+                })
+            }
+            house.value.groupPreviewImages = groupPreviewImages
+
             house.value.totalImgCount = [
                 'layout_imgs',
                 'livingroom_imgs',

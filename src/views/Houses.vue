@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] leading-none">
-    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/85 z-10 backdrop-blur">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>房源中心</span>
       </div>
@@ -99,7 +99,7 @@
       </div>
     </nav>
     <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
-      <h5 class="text-[16px]">置顶房源 ({{ favoriteTotalCount }})</h5>
+      <h5 class="text-[16px]">收藏房源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-x-[12px] gap-y-[8px] text-[14px] mt-[12px] flex-wrap">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
@@ -147,7 +147,7 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1460 }">
+        }" :scroll="{ x: 1360 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
@@ -203,25 +203,40 @@
               </a-popover>
             </template>
             <template v-if="column.dataIndex === 'status'">
-              <span :class="'house-status-' + record.status">{{ houseStatusConst.get(record.status || 0)?.label
-                }}</span>
+              <span :class="'house-status-' + record.status">
+                {{ houseStatusConst.get(record.status || 0)?.label }}
+              </span>
             </template>
             <template v-if="column.dataIndex === 'price'">
-              <span class="font-medium">{{ record.price }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">万</span></span>
+              <div>
+                <span class="font-medium outline-[#c00] outline-1 text-[#c00] rounded-xs px-[4px]">
+                  {{ record.price }}<span class="ml-[2px] font-normal text-[12px]">万</span>
+                </span>
+              </div>
+              <div class="text-[13px]">
+                <span class="font-medium">
+                  {{ record.price ? (record.price * 10000 / record.area).toFixed(0) : '-' }}
+                  <span class="font-normal text-[12px] text-gray-500">元/m²</span>
+                </span>
+              </div>
+            </template>
+            <template v-if="column.dataIndex === 'floor'">
+              <span class="flex items-center text-[14px]">
+                <span>{{ record.floor_index }}</span>
+                <span class="text-gray-400 text-[12px] mx-[2px]">/</span>
+                <span class="text-gray-600">{{ record.floor_total }}</span>
+              </span>
             </template>
             <template v-if="column.dataIndex === 'area'">
-              <span class="font-medium">{{ record.area }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">m²</span></span>
-            </template>
-            <template v-if="column.dataIndex === 'unit_price'">
-              <span class="font-medium">{{ record.price ? (record.price * 10000 / record.area).toFixed(0) : '-' }}<span class="ml-[2px] font-normal text-[12px] text-gray-400">元/m²</span></span>
-            </template>
-            <template v-if="column.dataIndex === 'layout'">
-              <span class="text-gray-600">
-                <span><span class="font-medium">{{ record.room_num }}</span>室/</span>
-                <span><span class="font-medium">{{ record.hall_num }}</span>厅/</span>
-                <span><span class="font-medium">{{ record.bath_num }}</span>卫/</span>
-                <span><span class="font-medium">{{ record.balcony_num }}</span>阳台</span>
-              </span>
+              <span class="font-medium outline-[#333] outline-1 text-[#333] rounded-xs px-[4px]">{{ record.area }}<span class="ml-[2px] font-normal text-[12px]">m²</span></span>
+              <div>
+                <span class="text-gray-600 text-[13px]">
+                  <span><span class="font-medium">{{ record.room_num }}</span>室/</span>
+                  <span><span class="font-medium">{{ record.hall_num }}</span>厅/</span>
+                  <span><span class="font-medium">{{ record.bath_num }}</span>卫/</span>
+                  <span><span class="font-medium">{{ record.balcony_num }}</span>阳台</span>
+                </span>
+              </div>
             </template>
             <template v-if="column.dataIndex === 'owner'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.owner">
@@ -365,27 +380,19 @@ const columns = [
     width: 70
   },
   {
-    title: '售价',
+    title: '价格',
     dataIndex: 'price',
-    width: 90
-  },
-  {
-    title: '单价',
-    dataIndex: 'unit_price',
-    width: 110,
-    customRender: ({ record }) => {
-      return record.price ? (record.price * 10000 / record.area).toFixed(0) : '-'
-    },
+    width: 110
   },
   {
     title: '面积',
     dataIndex: 'area',
-    width: 100
+    width: 140
   },
   {
-    title: '户型',
-    dataIndex: 'layout',
-    width: 160
+    title: '楼层',
+    dataIndex: 'floor',
+    width: 80
   },
   {
     title: '朝向',

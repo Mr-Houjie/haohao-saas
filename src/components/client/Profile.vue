@@ -99,15 +99,16 @@
                                 快捷操作</div>
 
                             <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500" @click="onFavoriteChange">
-                                    <VerticalAlignTopOutlined />
-                                    <span>{{ client.is_favorite ? '取消置顶' : '置顶' }}</span>
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500 !bg-blue-50/50" @click="onFavoriteChange">
+                                    <StarFilled v-if="client.is_favorite" />
+                                    <StarOutlined v-else  />
+                                    <span>{{ client.is_favorite ? '取消收藏' : '收藏' }}</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc]" @click="transToPublic">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50" @click="transToPublic">
                                     <LogoutOutlined />
                                     <span>转公客</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400" v-if="client.status !== 2"
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" v-if="client.status !== 2"
                                     @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
@@ -291,7 +292,7 @@ import { ref, watch, computed, onMounted } from 'vue';
 import { genderConst } from '@/constants/form';
 import { message } from 'ant-design-vue';
 import {
-    VerticalAlignTopOutlined, WarningOutlined,
+    WarningOutlined, StarOutlined, StarFilled,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
     LogoutOutlined
 } from '@ant-design/icons-vue'

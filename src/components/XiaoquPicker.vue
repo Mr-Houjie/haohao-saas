@@ -51,6 +51,10 @@ const options = ref([])
 const selectedXiaoqu = ref(props.modelValue)
 
 const handleSearch = debounce(async (value = '') => {
+  if (!value) {
+    options.value = []
+    return
+  }
   loading.value = true
   try {
     const res = await proxyApi.xiaoquSearch({
