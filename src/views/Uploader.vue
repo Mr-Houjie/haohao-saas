@@ -1,5 +1,5 @@
 <template>
-    <div class="pb-[100px]" v-if="isVerifed">
+    <div class="pb-[120px]" v-if="isVerifed">
         <div class="px-[6px]">
             <file-pond class="hidden-filepond" name="file" ref="pond" allow-multiple="true"
                 :accepted-file-types="acceptType"
@@ -28,22 +28,24 @@
                 </template>
             </a-empty>
         </div>
-        <div class="fixed bottom-0 left-0 right-0 flex p-[24px]  gap-x-[12px] bg-[#fafafa]/80 backdrop-blur-[10px]">
-            <div
-                class="flex flex-1 items-center justify-center gap-x-[4px] border-2 rounded-full py-[8px] text-[15px] font-bold"
-                @click="triggerUpload"
-            >
-                <PlusOutlined />
-                <span>上传{{ uploadTypeLabel }}</span>
-            </div>
-            <div class="flex w-1/3 items-center justify-center gap-x-[6px] border-2 rounded-full py-[8px] text-[15px] font-bold border-gray-200 cursor-pointer text-gray-400 transition-width duration-300"
-                :class="{
-                    '!w-2/3': files.length > 0,
-                    'bg-blue-500 !border-blue-500 text-white': files.length > 0 && !isUploading 
-                }"
-                @click="onSubmit"
-            >
-                <span>{{ isUploading ? '上传中...' : `保存 (${files.length})` }}</span>
+        <div class="fixed bottom-0 left-0 right-0 px-[24px] py-[12px] bg-[#fafafad9] backdrop-blur-[10px]">
+            <div class="padding-safe-bottom flex gap-x-[12px]">
+                <div
+                    class="flex flex-1 items-center justify-center gap-x-[4px] border-2 rounded-full py-[8px] text-[15px] font-bold"
+                    @click="triggerUpload"
+                >
+                    <PlusOutlined />
+                    <span>上传{{ uploadTypeLabel }}</span>
+                </div>
+                <div class="flex w-1/3 items-center justify-center gap-x-[6px] border-2 rounded-full py-[8px] text-[15px] font-bold border-gray-200 cursor-pointer text-gray-400 transition-width duration-300"
+                    :class="{
+                        '!w-2/3': files.length > 0 || isUploading,
+                        'bg-blue-500 !border-blue-500 text-white': files.length > 0 && !isUploading 
+                    }"
+                    @click="onSubmit"
+                >
+                    <span>{{ isUploading ? '上传中...' : `保存 (${files.length})` }}</span>
+                </div>
             </div>
         </div>
     </div>
@@ -101,7 +103,7 @@ const updateFiles = () => {
     if (!pond.value) return;
     
     const allFiles = pond.value.getFiles();
-    isUploading.value = allFiles.some(f => f.status === 2);
+    isUploading.value = allFiles.some(f => f.status >= 1 && f.status <= 3);
     
     const processedFiles = allFiles
         .filter(f => f.status === 5)
