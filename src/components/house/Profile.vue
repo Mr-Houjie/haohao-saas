@@ -318,7 +318,7 @@
                                 <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]" @click="onlineToggle">
                                         <MobileOutlined />
-                                        <span>{{ house.is_online ? '从小程序下架房源' : '发布房源到小程序' }}</span>
+                                        <span>{{ house.is_online ? '从小程序下架改房源' : '发布房源到小程序' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -500,6 +500,7 @@ const showPreviewQrcode = async () => {
         message.error('该房源还未发布到小程序，无法预览')
         return
     }
+    housesApi.attachments.uploadSign(props.id)
     const res = await proxyApi.housePreview({
         id: props.id
     })

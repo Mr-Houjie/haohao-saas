@@ -126,7 +126,16 @@ export const housesApi = {
         },
         cover: async (id, payload) => {
             return request.post(`/house_attachments/${id}/cover/`, payload).catch(() => {});
-        }
+        },
+        uploadSign: async (id) => {
+            return request.post(`/house_attachments/${id}/upload_sign/`).catch(() => {});
+        },
+        addBySignature: async (payload) => {
+            return request.post('/house_attachments/add_by_signature/', payload).catch(() => {});
+        },
+        verifySignature: async (payload) => {
+            return request.post('/house_attachments/verify_signature/', payload).catch(() => {});
+        },
     }
 }
 

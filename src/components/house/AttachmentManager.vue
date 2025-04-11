@@ -19,7 +19,11 @@
                     <span v-else>上传照片</span>
                 </span>
             </div>
-            <span class="ml-[12px] text-[13px] text-gray-400" v-if="type === 'image'">提示: 可将上传内容拖动到上方分类栏中哦～ ⬆️</span>
+            <div class="cursor-pointer !rounded ml-[12px] text-blue-500 text-[13px]" @click="showUploadQrcode" v-if="activeKey !== 'vrs'">
+                <MobileOutlined />
+                <span class="ml-[2px]">手机上传</span>
+            </div>
+            <span class="ml-[12px] text-[13px] text-gray-400" v-if="type === 'image'">提示: 可将下方已上传的内容拖动到上面的分类栏中哦～ ⬆️</span>
         </div>
         <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
             <div class="relative group cursor-pointer w-[120px] h-[85px] rounded overflow-hidden border border-gray-100 hover:border-gray-200"
@@ -73,6 +77,7 @@
     <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title"
         :maxCount="uploaderModalData.maxCount" :accept="uploaderModalData.accept"
         :action="uploaderModalData.action" :payload="uploaderModalData.payload" @update="onUploaderDone" />
+    <QrcodeModal v-model:open="isQrcodeModalOpen" :value="qrcodeValue" @update="onUploaderDone" />
 </template>
 <script setup>
 import { ref, h } from 'vue'
@@ -80,11 +85,12 @@ import { Empty, Modal, message } from 'ant-design-vue'
 import {
     CloudUploadOutlined, FileOutlined,
     VideoCameraOutlined, DeleteOutlined,
-    LinkOutlined
+    LinkOutlined, MobileOutlined
  } from '@ant-design/icons-vue'
 import UploadModal from './UploadModal.vue'
 import { housesApi } from '@/services'
 import { key4all } from '@/constants/form'
+import QrcodeModal from "@/components/QrcodeModal.vue";
 
 const props = defineProps({
     id: {
@@ -109,10 +115,22 @@ const previewerVisible = ref(false)
 const previewerIndex = ref(0)
 const uploaderModalData = ref({})
 const isUploaderOpen = ref(false)
+const isQrcodeModalOpen = ref(false)
+const qrcodeValue = ref('')
+
 const emit = defineEmits(['update', 'transfer'])
 
 const draggedImage = ref(null);
 const activeDropZone = ref(null)
+
+const showUploadQrcode = async () => {
+    const res = await housesApi.attachments.uploadSign(props.id)
+    if (res && res.code === 0) {
+        const key = activeKey.value || props.tabs[props.tabs.length - 1].value
+        qrcodeValue.value = `${location.origin}/uploader?key=${key}&sign=${res.data.sign}`
+    }
+    isQrcodeModalOpen.value = true
+}
 
 const setCover = async (item) => {
     const res = await housesApi.update(props.id, {

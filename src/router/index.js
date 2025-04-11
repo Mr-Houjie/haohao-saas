@@ -1,11 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Loading from '@/components/loading'
 import Home from '@/views/Home.vue'
-import Houses from '@/views/Houses.vue'
-import Clients from '@/views/Clients.vue'
-import Settings from '@/views/Settings.vue'
-import Notifications from '@/views/Notifications.vue'
-import Accounts from '@/views/Accounts.vue'
 
 const router = createRouter({
   history: createWebHistory('/'),
@@ -21,7 +16,7 @@ const router = createRouter({
     {
       path: '/houses',
       name: 'houses',
-      component: Houses,
+      component: () => import('../views/Houses.vue'),
       meta: {
         layout: 'app',
       },
@@ -29,7 +24,7 @@ const router = createRouter({
     {
       path: '/clients',
       name: 'clients',
-      component: Clients,
+      component: () => import('../views/Clients.vue'),
       meta: {
         layout: 'app',
       },
@@ -37,7 +32,7 @@ const router = createRouter({
     {
       path: '/settings',
       name: 'setttings',
-      component: Settings,
+      component: () => import('../views/Settings.vue'),
       meta: {
         layout: 'app',
       },
@@ -45,7 +40,7 @@ const router = createRouter({
     {
       path: '/notifications',
       name: 'notifications',
-      component: Notifications,
+      component: () => import('../views/Notifications.vue'),
       meta: {
         layout: 'app',
       },
@@ -53,7 +48,7 @@ const router = createRouter({
     {
       path: '/accounts',
       name: 'accounts',
-      component: Accounts,
+      component: () => import('../views/Accounts.vue'),
       meta: {
         layout: 'app',
       },
@@ -62,6 +57,11 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('../views/Login.vue'),
+    },
+    {
+      path: '/uploader',
+      name: 'uploader',
+      component: () => import('../views/Uploader.vue'),
     },
     {
       path: '/:pathMatch(.*)',

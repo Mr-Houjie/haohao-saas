@@ -1,6 +1,5 @@
 <template>
-    <a-modal v-model:open="isOpen" title="小程序预览" :width="300" :mask-closable="false" :footer="null"
-        @ok="onSubmit" @close="close">
+    <a-modal v-model:open="isOpen" title="小程序预览" :width="300" :mask-closable="false" :footer="null" @close="close">
         <div>
             <img :src="qrcodeUrl" style="width: 100%;" />
         </div>

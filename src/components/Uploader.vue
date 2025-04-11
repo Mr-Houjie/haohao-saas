@@ -1,19 +1,17 @@
 <template>
     <a-upload v-bind="attrs" :headers="headers" :action="uploadUrl" :file-list="fileList" @change="handleChange">
         <div class="text-gray-400" v-if="showUploadButton">
-            <loading-outlined v-if="loading"></loading-outlined>
-            <plus-outlined v-else></plus-outlined>
+            <plus-outlined></plus-outlined>
             <div class="ant-upload-text">上传</div>
         </div>
     </a-upload>
 </template>
 
 <script setup>
-import { useAttrs, ref, computed } from 'vue'
+import { useAttrs, computed } from 'vue'
 import { useUserStore } from '@/stores/user'
 import {
-    PlusOutlined,
-    LoadingOutlined,
+    PlusOutlined
 } from "@ant-design/icons-vue";
 import { uploadUrl } from "@/services";
 
@@ -32,15 +30,14 @@ const userStore = useUserStore()
 
 const headers = computed(() => {
     if (!userStore.user) {
-        return {}
+      return {}
     }
     return {
-        'X-Requested-With': null,
-        'Authorization': `Bearer ${userStore.user.token}`
+      'X-Requested-With': null,
+      'Authorization': `Bearer ${userStore.user.token}`
     }
 })
 
-const loading = ref(false)
 const attrs = useAttrs()
 
 const showUploadButton = computed(() => {
@@ -48,7 +45,6 @@ const showUploadButton = computed(() => {
 });
 
 const handleChange = (info) => {
-  loading.value = info.file.status === "uploading";
   if (info.file.status === "done") {
     info.file.url = info.file.response.data.url;
   }
