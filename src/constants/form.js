@@ -369,6 +369,10 @@ export const channelConst = {
             label: "平台",
             value: "平台"
         },
+        {
+            label: "小区业主",
+            value: "小区业主"
+        }
     ]
 }
 
@@ -585,6 +589,33 @@ export const boolConst = {
     get: (val) => _get.call(boolConst, boolConst.transValue(val))
 }
 
+export const clientLevelConst = {
+    key: "clientLevels",
+    options: [
+        {
+            label: "A(急迫)",
+            value: 'A'
+        },
+        {
+            label: "B(较强)",
+            value: 'B'
+        },
+        {
+            label: "C(一般)",
+            value: 'C'
+        },
+        {
+            label: "D(较弱)",
+            value: 'D'
+        },
+        {
+            label: "E(暂不关注)",
+            value: 'E'
+        }
+    ],
+    get: (val) => _get.call(clientLevelConst, val)
+}
+
 
 export const photoConst = {
     key: "photos",
@@ -634,7 +665,7 @@ export const photoConst = {
             value: 'exterior_imgs'
         },
         {
-            label: "其他",
+            label: "其它图",
             value: 'other_imgs'
         }
     ],
@@ -661,7 +692,7 @@ export const fileConst = {
             value: 'contract_files'
         },
         {
-            label: "其他",
+            label: "其它附件",
             value: 'other_files'
         }
     ],
@@ -690,6 +721,21 @@ export const houseTagConst = {
         {
             label: "南边通透",
             value: '南边通透'
+        }
+    ],
+    get: (val) => _get.call(fileConst, val)
+}
+
+export const clientTagConst = {
+    key: "tags",
+    options: [
+        {
+            label: "VIP客户",
+            value: 'VIP'
+        },
+        {
+            label: "SVIP客户",
+            value: 'SVIP'
         }
     ],
     get: (val) => _get.call(fileConst, val)

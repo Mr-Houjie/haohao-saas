@@ -43,6 +43,20 @@
                                 </div>
                             </div>
                             <div class="flex">
+                                <div class="min-w-[65px] text-gray-400">等级</div>
+                                <div class="font-medium"
+                                    :class="{ 'text-gray-400 font-normal': !client.levelLabel }">
+                                    {{ client.levelLabel || '-' }}
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="min-w-[65px] text-gray-400">标签</div>
+                                <div class="font-medium flex gap-[4px]" v-if=" client.tags.length">
+                                    <span class="border rounded text-[12px] px-[4px]" v-for="(item, index) in client.tags" :key="index">{{ item }}</span>
+                                </div>
+                                <div class="text-gray-400 font-normal" v-else>-</div>
+                            </div>
+                            <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">最新跟进</div>
                                 <div v-if="client.latest_tracking">
                                     <a-tooltip placement="topLeft" :title="client.latest_tracking.created_at">
@@ -51,6 +65,7 @@
                                         <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
                                 </div>
+                                <div class="text-gray-400 font-normal" v-else>-</div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">录入时间</div>
@@ -305,7 +320,8 @@ import { useClientFormStore } from '@/stores/form'
 import {
     priceConst, demandConst, areaConst,
     roomConst, floorConst, directionConst,
-    decorationConst, ageConst, statusConst
+    decorationConst, ageConst, statusConst,
+    clientLevelConst
 } from '@/constants/form'
 
 const props = defineProps({
@@ -392,6 +408,8 @@ const fetchClientInfo = async () => {
                 }
             }
             client.value.statusLabel = statusConst.get(res.data.status || 0).label
+            console.log(clientLevelConst.get(res.data.level))
+            client.value.levelLabel = res.data.level ? clientLevelConst.get(res.data.level)?.label : null
         }
     } finally {
         loading.value = false

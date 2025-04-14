@@ -13,7 +13,7 @@ export default {
     labelFileRemoveError: '删除出错',
     labelTapToCancel: '点击取消',
     labelTapToRetry: '点击重试',
-    labelTapToUndo: '点击撤销',
+    labelTapToUndo: '点击删除',
     labelButtonRemoveItem: '删除',
     labelButtonAbortItemLoad: '中止',
     labelButtonRetryItemLoad: '重试',

@@ -115,7 +115,8 @@
               <div class="inline-flex leading-none text-black border-b whitespace-nowrap mt-[4px]">
                 <span><span class="font-medium mx-[2px]">{{ item.info.building_no }}</span>栋</span>
                 <span><span class="font-medium mx-[2px]">{{ item.info.unit_no }}</span>单元</span>
-                <span><span class="font-medium mx-[2px]">{{ item.info.room_no }}</span>号</span>
+                <span v-if="item.info.room_no"><span class="font-medium mx-[2px]">{{ item.info.room_no }}</span>号</span>
+                <span v-else>****</span>
               </div>
               <div class="flex items-center gap-x-[6px] mt-[6px]">
                 <div class="flex items-center">
@@ -161,7 +162,8 @@
                   <div class="inline-flex leading-none text-black border-b whitespace-nowrap">
                     <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
                     <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
-                    <span><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                    <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                    <span v-else>****</span>
                   </div>
                   <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-80 whitespace-nowrap grayscale-30 overflow-x-auto hide-scrollbar">
                     <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-90" v-if="record.videos.length">视频</span>

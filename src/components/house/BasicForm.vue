@@ -168,22 +168,22 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="姓名" name="contact_name" :rules="{ required: true, message: '' }">
-              <a-input v-model:value="formState.contact_name" placeholder="请输入姓名" />
+              <a-input v-model:value="formState.contact_name" placeholder="请输入姓名" :disabled="formState.edit_disabled" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="电话" name="contact_phone" :rules="{ required: true, message: '' }">
-              <a-input v-model:value="formState.contact_phone" placeholder="请输入电话" />
+              <a-input v-model:value="formState.contact_phone" placeholder="请输入电话" :disabled="formState.edit_disabled" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="微信" name="contact_weixin">
-              <a-input v-model:value="formState.contact_weixin" placeholder="请输入微信" />
+              <a-input v-model:value="formState.contact_weixin" placeholder="请输入微信" :disabled="formState.edit_disabled" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="性别" name="contact_gender">
-              <a-select v-model:value="formState.contact_gender" :options="genderConst.options" placeholder="请选择性别"
+              <a-select v-model:value="formState.contact_gender" :options="genderConst.options" placeholder="请选择性别" :disabled="formState.edit_disabled" 
                 allowClear></a-select>
             </a-form-item>
           </a-col>
@@ -192,7 +192,7 @@
           <a-col :span="24">
             <a-form-item label="业主/联系人备注" name="contact_remark">
               <a-textarea v-model:value="formState.contact_remark" :autoSize="{ minRows: 1, maxRows: 5 }"
-                placeholder="请输入业主/联系人相关备注内容" />
+                placeholder="请输入业主/联系人相关备注内容" :disabled="formState.edit_disabled" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -251,7 +251,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="出售方" name="owner_id">
-              <UserPicker placeholder="请选择出售方" v-model="formState.owner_id" :default-user="formState.owner" />
+              <UserPicker placeholder="请选择出售方" v-model="formState.owner_id" :default-user="formState.owner" :disabled="formState.edit_disabled" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -293,9 +293,11 @@ const editGroups = ref([])
 
 formStore.$subscribe(async (_, state) => {
   const { isOpen, payload } = state
+  const userInfo = await userStore.getUserInfo()
   if (isOpen) {
     if (payload) {
       const { related_users } = payload
+      const disabled = !userInfo.isAdmin && userInfo.id!== related_users.creator?.id && userInfo.id!== related_users.owner?.id
       formState.value = {
         ...payload,
         ...related_users,
@@ -309,12 +311,13 @@ formStore.$subscribe(async (_, state) => {
         creator_id: related_users.creator?.id,
         owner_id: related_users.owner?.id,
         inspector_id: related_users.inspector?.id,
-        keyholder_id: related_users.keyholder?.id
+        keyholder_id: related_users.keyholder?.id,
+
+        edit_disabled: disabled
       }
       mode.value = 'edit'
       editGroups.value = payload.editGroups || []
     } else {
-      const userInfo = await userStore.getUserInfo()
       formState.value = {
         creator: {
           id: userInfo.id,
@@ -345,6 +348,13 @@ const onSubmit = async () => {
     }
     if (values.xiaoqu_id) {
       payload.xiaoqu_name = formState.value.xiaoqu_name
+    }
+    // 没有编辑权限的账户，去除不能编辑的字段
+    if (payload.disabled) {
+      delete payload.contact_gender
+      delete payload.contact_name
+      delete payload.contact_phone
+      delete payload.contact_weixin
     }
     const loading = Loading.show({
       text: '正在提交中...'

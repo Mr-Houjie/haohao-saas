@@ -7,7 +7,12 @@
             <div class="min-h-[80vh] leading-none" v-if="house">
                 <div
                     class="relative border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white">
-                    <div class="cursor-pointer absolute right-[10px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['basic', 'related_trading'])"><IconBase width="12" height="12" name="setting" /></div>
+                    <div class="cursor-pointer absolute right-[10px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700"
+                        @click="showBasicFormModal(['basic', 'related_trading'])"
+                        v-if="editable"
+                    >
+                        <IconBase width="12" height="12" name="setting" />
+                    </div>
                     <div class="flex items-center">
                         <div class="text-[16px] font-medium flex items-center">
                             <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
@@ -175,7 +180,12 @@
                             <div class=" text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px]">
                                 联系人/业主
                             </div>
-                            <div class="cursor-pointer absolute right-[18px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['contact'])"><IconBase width="12" height="12" name="setting" /></div>
+                            <div class="cursor-pointer absolute right-[18px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700"
+                                @click="showBasicFormModal(['contact'])"
+                                v-if="editable"
+                            >
+                                <IconBase width="12" height="12" name="setting" />
+                            </div>
                             <div class="flex items-center">
                                 <div class="min-w-[65px] text-gray-400">姓名</div>
                                 <div class="font-medium">
@@ -231,7 +241,12 @@
                                     <div
                                         class="text-[15px] font-medium border-b border-gray-100 pb-[8px] my-[8px]">
                                         相关方</div>
-                                    <div class="cursor-pointer absolute right-0 top-[6px] p-[2px] text-gray-500 hover:text-gray-700" @click="showBasicFormModal(['related_user'])"><IconBase width="12" height="12" name="setting" /></div>
+                                    <div class="cursor-pointer absolute right-0 top-[6px] p-[2px] text-gray-500 hover:text-gray-700"
+                                        @click="showBasicFormModal(['related_user'])"
+                                        v-if="editable"
+                                    >
+                                        <IconBase width="12" height="12" name="setting" />
+                                    </div>
                                     <div class="flex flex-col gap-y-[12px]">
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
@@ -285,7 +300,7 @@
                                         <StarOutlined v-else  />
                                         <span>{{ house.is_favorite ? '取消收藏' : '收藏' }}</span>
                                     </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" @click="showStatusForm">
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" @click="showStatusForm" v-if="editable">
                                         <SwapOutlined />
                                         <span>改状态</span>
                                     </div>
@@ -315,7 +330,7 @@
                                     </div>
                                 </div>
 
-                                <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
+                                <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]" v-if="editable">
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]" @click="onlineToggle">
                                         <MobileOutlined />
                                         <span>{{ house.is_online ? '从小程序下架改房源' : '发布房源到小程序' }}</span>
@@ -382,7 +397,7 @@
                                 <div class="text-[16px] font-medium">相册信息</div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px]">
-                                <AttachmentManager type="image" :id="props.id" :attachments="groupPhotos" :tabs="photoConst.options" @update="onUpdate" />
+                                <AttachmentManager type="image" :id="props.id" :attachments="groupPhotos" :tabs="photoConst.options" :editable="editable" @update="onUpdate" />
                             </div>
                         </div>
 
@@ -391,7 +406,7 @@
                                 <div class="text-[16px] font-medium">附件信息</div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px]">
-                                <AttachmentManager type="file" :id="props.id" :attachments="groupFiles" :tabs="fileConst.options" @update="onUpdate" />
+                                <AttachmentManager type="file" :id="props.id" :attachments="groupFiles" :tabs="fileConst.options" :editable="editable" @update="onUpdate" />
                             </div>
                         </div>
                     </div>
@@ -400,11 +415,11 @@
         </a-spin>
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
-                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showPriceForm">
+                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showPriceForm" v-if="editable">
                     <MoneyCollectOutlined />
                     <span>调价格</span>
                 </div>
-                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline" @click="showBasicFormModal()">
+                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline" @click="showBasicFormModal()" v-if="editable">
                     <IconBase width="14" height="14" name="setting" />
                     <span>编辑资料</span>
                 </div>
@@ -447,6 +462,7 @@ import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
 import PreviewModal from "./PreviewModal.vue";
+import { useUserStore } from '@/stores/user';
 
 import {
     directionConst,
@@ -463,6 +479,8 @@ const props = defineProps({
     id: String
 })
 
+const userStore = useUserStore()
+
 const isStatusOpen = ref(false)
 const isTrackingOpen = ref(false)
 const isPriceModalOpen = ref(false)
@@ -478,6 +496,7 @@ const totalTrackingCount = ref(0)
 
 const isPreviewQrcodeOpen = ref(false)
 const previewQrcodeUrl = ref('')
+const editable = ref(false)
 
 const showStatusForm = () => {
     statusFormPayload.value = {
@@ -590,10 +609,10 @@ const fetchHouseInfo = async () => {
             const {
                 xiaoqu_name, building_no, unit_no, room_no, price, area,
                 is_loan, is_mortgage, occupancy, is_unique, decoration,
-                viewing_time, direction, holding_years
+                viewing_time, direction, holding_years, related_users
              } = res.data
             house.value = res.data
-            house.value.name = `【${xiaoqu_name}】${building_no}栋${unit_no}单元${room_no}号`
+            house.value.name = `【${xiaoqu_name}】${building_no}栋${unit_no}单元${room_no ? room_no + '号' : '****'}`
             house.value.unit_price = price ? (price * 10000 / area).toFixed(0) : '-'
             house.value.selectedLabel = {
                 direction: directionConst.get(direction)?.label,
@@ -683,6 +702,9 @@ const fetchHouseInfo = async () => {
 
             house.value.status = res.data.status || 0
             house.value.statusLabel = houseStatusConst.get(res.data.status || 0).label
+
+            const userInfo = userStore.user
+            editable.value = userInfo.isAdmin || userInfo.id === related_users.creator?.id || userInfo.id === related_users.owner?.id
         }
     } finally {
         loading.value = false

@@ -23,7 +23,7 @@
         </a-auto-complete>
         <a-popover trigger="click" placement="topRight">
           <template #content>
-            <div class="w-[535px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+            <div class="w-[580px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
               <div class="flex justify-between items-center leading-none">
                 <span class="font-medium text-[16px]">筛选条件</span>
                 <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
@@ -42,6 +42,10 @@
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
                     <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">等级</div>
+                    <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">归属人</div>
@@ -248,7 +252,8 @@ import {
   statusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
-  getBriefLabels
+  getBriefLabels,
+  clientLevelConst
 } from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
@@ -413,6 +418,13 @@ const columns = [
     dataIndex: 'owner'
   },
   {
+    title: '等级',
+    dataIndex: 'level',
+    customRender: ({ text }) => {
+      return text ? clientLevelConst.get(text)?.label : '-'
+    },
+  },
+  {
     title: '最新跟进',
     dataIndex: 'latest_tracking',
     width: 150
@@ -469,10 +481,6 @@ const fetchClientsByFilter = async () => {
   const trackings = filterState.value.trackings
   payload.has_tracking = trackings.length === 1 ? trackings[0] : null
   delete payload.trackings
-
-  const pools = filterState.value.pools
-  payload.pool = pools.length === 1 ? pools[0] : null
-  delete payload.pools
 
   const res = await clientsApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {

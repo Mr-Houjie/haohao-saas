@@ -15,13 +15,23 @@
           </a-form-item>
         </a-col>
         <a-col :span="8">
+          <a-form-item label="微信号" name="weixin">
+            <a-input v-model:value="formState.weixin" placeholder="请输入微信号" />
+          </a-form-item>
+        </a-col>
+      </a-row>
+      <a-row :gutter="16">
+        <a-col :span="8">
           <a-form-item label="性别" name="gender">
             <a-select v-model:value="formState.gender" :options="genderConst.options" placeholder="请选择性别"
               allowClear></a-select>
           </a-form-item>
         </a-col>
-      </a-row>
-      <a-row :gutter="16">
+        <a-col :span="8">
+          <a-form-item label="来源渠道" name="source_channel">
+            <a-auto-complete v-model:value="formState.source_channel" :options="channelConst.options" placeholder="请选择来源渠道" />
+          </a-form-item>
+        </a-col>
         <a-col :span="8">
           <a-form-item label="来源人" name="source_id">
             <UserPicker 
@@ -32,14 +42,18 @@
             />
           </a-form-item>
         </a-col>
+      </a-row>
+      <a-row :gutter="16">
         <a-col :span="8">
-          <a-form-item label="来源渠道" name="source_channel">
-            <a-auto-complete v-model:value="formState.source_channel" :options="channelConst.options" placeholder="请选择来源渠道" />
+          <a-form-item label="等级" name="level">
+            <a-select v-model:value="formState.level" :options="clientLevelConst.options" placeholder="请选择等级"
+              allowClear></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
-          <a-form-item label="微信号" name="weixin">
-            <a-input v-model:value="formState.weixin" placeholder="请输入微信号" />
+          <a-form-item label="标签" name="tags">
+            <a-select v-model:value="formState.tags" mode="tags" :maxTagCount="1" :options="clientTagConst.options"
+                placeholder="请选择或输入标签" allowClear></a-select>
           </a-form-item>
         </a-col>
       </a-row>
@@ -74,7 +88,7 @@ import { useClientFormStore } from '@/stores/form';
 import UserPicker from '@/components/UserPicker.vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
-import { genderConst, channelConst } from '@/constants/form'
+import { genderConst, channelConst, clientLevelConst, clientTagConst } from '@/constants/form'
 
 const formStore = useClientFormStore()
 const userStore = useUserStore()
@@ -131,7 +145,7 @@ const rules = {
       message: '',
     },
   ],
-  phone: [
+  source_channel: [
     {
       required: true,
       message: '',
@@ -141,6 +155,10 @@ const rules = {
 
 const onSubmit = async () => {
   formRef.value.validate().then(async (values) => {
+    if (!values.phone && !values.weixin) {
+      message.error('电话和微信号必填其一')
+      return
+    }
     const loading = Loading.show({
       text: '正在提交中...'
     })

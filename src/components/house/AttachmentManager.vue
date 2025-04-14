@@ -48,7 +48,7 @@
                 </div>
                 <div
                     class="absolute left-1/2 -translate-x-1/2 bottom-[3px] bg-black/45 rounded-full text-white text-[12px] leading-none flex justify-between items-center scale-90">
-                    <span class="font-medium px-[6px] py-[2px]">
+                    <span class="font-medium px-[6px] py-[2px] whitespace-nowrap">
                         {{ item.label }}
                     </span>
                 </div>
@@ -58,7 +58,7 @@
                         v-if="['video', 'vr'].includes(item.type)"
                     >{{ item.type === 'video' ? '视频' : 'VR'}}封面</div>
                     <div class="whitespace-nowrap py-[2px] px-[4px] text-[12px] hover:bg-blue-500" v-else-if="type=== 'image' && item.type === 'img'" @click.stop="setCover(item)">设封面</div>
-                    <div class="px-[4px] py-[2px] hover:bg-red-400" title="删除" @click.stop="onDelete(item)">
+                    <div class="px-[4px] py-[2px] hover:bg-red-400" title="删除" @click.stop="onDelete(item)" v-if="editable">
                         <DeleteOutlined />
                     </div>
                 </div>
@@ -108,6 +108,10 @@ const props = defineProps({
     type: {
         type: String,
         default: 'image'
+    },
+    editable: {
+        type: Boolean,
+        default: false
     }
 })
 const activeKey = ref('')
