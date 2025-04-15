@@ -264,6 +264,33 @@ export const floorConst = {
     get: (val) => _get.call(floorConst, val)
 }
 
+export const floorFilterConst = {
+    key: "floorfilter",
+    options: [
+        {
+            label: "一层",
+            value: 0
+        },
+        {
+            label: "低楼层",
+            value: 1
+        },
+        {
+            label: "中楼层",
+            value: 2
+        },
+        {
+            label: "高楼层",
+            value: 3
+        },
+        {
+            label: "顶层",
+            value: 4
+        },
+    ],
+    get: (val) => _get.call(floorConst, val)
+}
+
 
 export const directionConst = {
     key: "directions",

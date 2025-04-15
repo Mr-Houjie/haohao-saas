@@ -29,7 +29,7 @@
         </a-col>
         <a-col :span="8">
           <a-form-item label="来源渠道" name="source_channel">
-            <a-auto-complete v-model:value="formState.source_channel" :options="channelConst.options" placeholder="请选择来源渠道" />
+            <a-select v-model:value="formState.source_channel" :options="channelConst.options" placeholder="请选择来源渠道" />
           </a-form-item>
         </a-col>
         <a-col :span="8">

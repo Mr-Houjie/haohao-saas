@@ -5,7 +5,7 @@
         <span>房源中心</span>
       </div>
       <div class="flex gap-x-[20px] items-center whitespace-nowrap">
-        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入房源名字/电话/备注信息"
+        <!-- <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入房源名字/电话/备注信息"
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">
@@ -16,7 +16,7 @@
               </span>
             </div>
           </template>
-        </a-auto-complete>
+        </a-auto-complete> -->
         <a-popover trigger="click" placement="topRight">
           <template #content>
             <div class="w-[535px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
@@ -35,17 +35,21 @@
                     <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">归属人</div>
-                    <UserPicker style="width: 400px;" placeholder="请选择归属人" v-model="filterState.owner_id" />
+                    <div class="font-medium min-w-[45px]">小区</div>
+                    <XiaoquPicker style="width: 400px;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
+                  </div>
+                  <div class="flex gap-[24px] items-center">
+                    <div class="font-medium min-w-[45px]">出售方</div>
+                    <UserPicker style="width: 400px;" placeholder="请选择出售方" v-model="filterState.owner_id" />
                   </div>
                   <!-- <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">来源人</div>
                     <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
                   </div> -->
-                  <div class="flex gap-[24px]">
+                  <!-- <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">跟进</div>
                     <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
-                  </div>
+                  </div> -->
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
@@ -63,7 +67,7 @@
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">楼层</div>
-                    <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
+                    <a-checkbox-group v-model:value="filterState.floors" :options="floorFilterConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">朝向</div>
@@ -72,10 +76,6 @@
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">装修</div>
                     <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
-                  </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">房龄</div>
-                    <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
                   </div>
                 </div>
               </div>
@@ -271,11 +271,12 @@ import Profile from '@/components/house/Profile.vue'
 import { ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
-  roomConst, floorConst, directionConst,
-  decorationConst, ageConst, hasTrackingConst
+  roomConst, directionConst,
+  decorationConst, floorFilterConst
 } from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
+import XiaoquPicker from '@/components/XiaoquPicker.vue'
 const hasNext = ref(false)
 const currentPage = ref(1)
 const houseList = ref([])
@@ -456,14 +457,6 @@ const fetchHousesByFilter = async () => {
     ...filterState.value
   }
 
-  const trackings = filterState.value.trackings
-  payload.has_tracking = trackings.length === 1 ? trackings[0] : null
-  delete payload.trackings
-
-  const pools = filterState.value.pools
-  payload.pool = pools.length === 1 ? pools[0] : null
-  delete payload.pools
-
   const res = await housesApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
@@ -478,8 +471,10 @@ const hasActiveFilters = () => {
   if (filterState.value.owner_id) return true
 
   // 检查数组类型的筛选条件是否有值
-  const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools']
+  const arrayFilters = [
+    'status', 'xiaoqu_id', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
+    'directions', 'decorations'
+  ]
 
   return arrayFilters.some(key => filterState.value[key]?.length > 0)
 }

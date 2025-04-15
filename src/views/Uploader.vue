@@ -1,6 +1,6 @@
 <template>
     <div class="pb-[120px] pt-[36px]" v-if="isVerifed === true">
-        <div class="fixed flex items-center gap-x-[6px] top-0 left-0 right-0 px-[20px] py-[12px] leading-none bg-[#fafafad9] backdrop-blur-[10px] z-10 font-bold text-[18px]">
+        <div class="fixed flex items-center gap-x-[6px] top-0 left-0 right-0 px-[20px] py-[12px] leading-none bg-[#fafafad9] backdrop-blur-[10px] z-10 font-bold text-[18px] border-b border-gray-100">
             <div>{{ houseInfo.xiaoqu_name }}</div>
             <div class="rounded px-[6px] py-[2px] font-normal bg-blue-500 text-white">{{ houseInfo.name }}</div>
         </div>
@@ -25,12 +25,11 @@
                 @addfilestart="handleUploadStart"
             />
         </div>
-        <div class="fixed left-1/2 top-1/2 -translate-1/2" v-if="!files.length && !isUploading">
-            <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE">
-                <template #description>
-                    <div class="text-gray-400 mt-[12px]">点击下方按钮进行上传</div>
-                </template>
-            </a-empty>
+        <div class="fixed left-1/2 top-1/2 -translate-1/2 text-center" v-if="!files.length && !isUploading">
+            <div>
+                <img src="@/assets/images/placeholder.svg" class="w-[150px]" />
+            </div>
+            <div class="text-gray-400 mt-[16px] text-[13px]">点击下方按钮进行上传</div>
         </div>
         <div class="fixed bottom-0 left-0 right-0 px-[12px] py-[12px] bg-[#fafafad9] backdrop-blur-[10px]">
             <div class="padding-safe-bottom flex gap-x-[8px] leading-none">
@@ -59,7 +58,7 @@
     <div class="p-[24px] fixed left-1/2 top-1/2 -translate-1/2" v-if="isVerifed === false">
         <div class="border-1 border-red-200 px-[32px] py-[18px] rounded bg-red-100 leading-none whitespace-nowrap">
             <div class="font-bold text-[18px] text-red-400 flex items-center gap-x-[8px]">
-                <SmileOutlined />
+                <MehOutlined />
                 <span>参数错误</span>
             </div>
             <div class="mt-[12px] text-gray-700">链接已过期，请重新扫码上传</div>
@@ -76,7 +75,7 @@
     >
         <div class="text-[18px] font-bold">选择对应上传内容</div>
         <div class="text-[16px] font-medium mt-[12px]">相册信息</div>
-        <div class="flex gap-y-[6px] flex-wrap mt-[8px] text-blue-400">
+        <div class="flex gap-y-[6px] flex-wrap mt-[8px] text-blue-500">
             <div class="w-[25%] h-[38px] px-[3px]" v-for="(item, index) in photoGroupOptions" :key="index" @click="optionClicked(item)">
                 <div
                     class="text-center leading-[36px] border border-gray-200 rounded font-medium"
@@ -87,7 +86,7 @@
             </div>
         </div>
         <div class="text-[16px] font-medium mt-[24px]">附件信息</div>
-        <div class="flex gap-y-[6px] flex-wrap mt-[8px] text-blue-400">
+        <div class="flex gap-y-[6px] flex-wrap mt-[8px] text-blue-500">
             <div class="w-[25%] h-[38px] px-[3px]" v-for="(item, index) in fileGroupOptions" :key="index"  @click="optionClicked(item)">
                 <div
                     class="text-center leading-[36px] border border-gray-200 rounded font-medium"
@@ -106,7 +105,7 @@ import { uploadUrl } from "@/services";
 import { setOptions } from 'filepond';
 import vueFilePond from 'vue-filepond';
 import { useRoute } from "vue-router";
-import { message, Empty } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 import { housesApi } from '@/services';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type'
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
@@ -114,7 +113,7 @@ import zhCN from '@/locales/filepond-zh-CN.js';
 
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
-import { PlusOutlined, AppstoreOutlined, SmileOutlined } from '@ant-design/icons-vue';
+import { PlusOutlined, AppstoreOutlined, MehOutlined } from '@ant-design/icons-vue';
 import Loading from '@/components/loading';
 import { photoConst, fileConst } from '@/constants/form'
 

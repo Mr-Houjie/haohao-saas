@@ -104,6 +104,20 @@ export const housesApi = {
     unpublish: async (id) => {
         return request.post(`/houses/${id}/unpublish/`).catch(() => {});
     },
+    filter:  async (page, payload) => {
+        return request.post(`/houses/filter/?page=${page}`, payload).catch(() => {});
+    },
+    contacts: {
+        create: async (payload) => {
+            return request.post(`/house/contacts/`, payload).catch(() => {});
+        },
+        update: async (id, payload) => {
+            return request.patch(`/house/contacts/${id}/`, payload).catch(() => {});
+        },
+        delete: async (id) => {
+            return request.delete(`/house/contacts/${id}/`).catch(() => {});
+        }
+    },
     tracking: {
         list: async (payload) => {
             return request.get(`/house/trackings/`, { params: payload }).catch(() => {});
