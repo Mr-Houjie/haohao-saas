@@ -10,6 +10,7 @@
     @change="handleChange"
     :disabled="disabled"
     allowClear
+    :dropdownMatchSelectWidth="200"
   >
     <template #option="{ label, groupName }">
       <div class="flex items-center gap-2 font-medium">
@@ -21,7 +22,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { debounce } from '@/utils/helper'
 import { proxyApi } from '@/services'
 
@@ -83,17 +84,28 @@ const handleSearch = debounce(async (value = '') => {
   }
 }, 300)
 
-// 修改 onMounted
-onMounted(async () => {
+const updateDefaultXiaoqu = () => {
   if (props.defaultXiaoqu) {
     const { id, name } = props.defaultXiaoqu
-
     options.value = [{
       value: id,
       label: name,
       groupName: ''
     }]
     selectedXiaoqu.value = id
+  } else {
+    options.value = []
+    selectedXiaoqu.value = null
+  }
+}
+
+watch(() => props.defaultXiaoqu, () => {
+  updateDefaultXiaoqu()
+}, { deep: true })
+
+onMounted(async () => {
+  if (props.defaultXiaoqu) {
+    updateDefaultXiaoqu()
   }
 })
 

@@ -1,13 +1,13 @@
 <template>
   <aside class="relative w-[230px] flex flex-col justify-between">
-    <div class="flex-1 px-[20px] py-[10px] overflow-auto">
+    <div class="flex-1 px-[20px] pt-[10px] overflow-auto">
       <h1 class="flex items-center text-[22px] pt-[8px] text-black mb-0 pb-[16px] border-b border-gray-100">
         <img class="block w-[36px] h-[36px] mr-[12px]" src="https://cdn.amillion.cn/saas/assets/haohao-logo.svg" />
         <div class="leading-none pt-[2px]">
           <img class="block h-[32px] mr-[12px]" src="https://cdn.amillion.cn/saas/assets/logo-text.png" />
         </div>
       </h1>
-      <div class="flex w-full flex-col gap-y-[8px] mt-[16px] font-bold text-gray-600">
+      <div class="flex w-full flex-col gap-y-[3px] mt-[16px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in mainMenus" :key="index">
           <div class="flex items-center rounded py-[8px] px-[16px]"
             :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
@@ -20,7 +20,7 @@
         </router-link>
       </div>
       <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">账户</div>
-      <div class="flex flex-col gap-y-[8px] font-bold text-gray-600">
+      <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
           <div class="flex items-center py-[8px] px-[16px]"
             :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
@@ -30,13 +30,13 @@
             </div>
             <div class="relative ml-[20px] leading-none">
               <span>{{ item.name }}</span>
-              <span class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]" v-if="item.path === '/notifications'">10</span>
+              <!-- <span class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]" v-if="item.path === '/notifications'">10</span> -->
             </div>
           </div>
         </router-link>
       </div>
       <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">快捷操作</div>
-      <div class="flex flex-col gap-y-[8px] font-bold text-gray-600">
+      <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <a class="group rounded-full cursor-pointer hover:bg-white hover:text-black hover:inset-ring-2"
           v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
           <div class="flex items-center py-[8px] px-[16px]">
@@ -50,10 +50,35 @@
       </div>
     </div>
     <div class="leading-none px-[16px] py-[10px]">
-      <a-popover trigger="click">
+      <a-popover trigger="click" v-model:open="popoverVisible">
         <template #content>
-          <div class="w-[170px]">
-            <div class="flex justify-center py-[2px] color-black font-bold cursor-pointer hover:text-(--color-primary)"
+          <div class="w-[196px]">
+            <div class="border-b border-gray-100 pb-[12px]" @click="showLoginModal" v-if="otherAccounts.length === 0">
+              <div class="text-center border-dashed font-bold border-1 rounded py-[8px] cursor-pointer hover:bg-gray-100">+ 添加账号</div>
+            </div>
+            <div class="border-b border-gray-100 pb-[12px] leading-none" v-else>
+              <div class="flex items-center border-b border-gray-100 pb-[12px] gap-x-[6px] text-[16px] font-medium mb-[12px] pl-[8px]">
+                <span class="text-[12px] w-[16px] h-[16px] text-center leading-[15px] border text-gray-600 rounded"><SwapOutlined /></span>
+                <span>切换账号</span>
+              </div>
+              <div
+                class="flex items-center cursor-pointer p-[6px] rounded-full hover:bg-gray-200"
+                v-for="(item, index) in otherAccounts"
+                :key="index"
+                @click="switchAccount(item)"
+              >
+                <div class="w-[42px] h-[42px] rounded-full bg-gray-300 shrink-0">
+                  <img class="w-full h-full object-cover rounded-full" :src="item.user.avatar || DEFAULT_AVATAR_URL" />
+                </div>
+                <div class="ml-[12px] overflow-hidden">
+                  <div class="text-[15px] font-bold">{{  item.user.name  }}</div>
+                  <div class="text-[12px] mt-[6px] text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                    {{ item.user.org_info.name }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-center color-black font-bold cursor-pointer hover:text-(--color-primary) mt-[12px]"
               @click="logout">
               <IconBase width="20" height="20" name="logout" />
               <span class="ml-[8px]">退出登录</span>
@@ -74,17 +99,48 @@
       </a-popover>
     </div>
   </aside>
+  <LoginModal v-model:open="isLoginModalOpen" @update="onUpdate" />
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL } from '@/config'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
+import LoginModal from '@/components/LoginModal.vue';
+import { authedUsersStorage, authStorage } from '@/utils/storage'
+import { SwapOutlined } from '@ant-design/icons-vue';
+
+const otherAccounts = ref([])
+const popoverVisible = ref(false);
+
 const houseFormStore = useHouseFormStore()
 const clientFormStore = useClientFormStore()
 
 const userStore = useUserStore()
+
+const isLoginModalOpen = ref(false)
+const showLoginModal = () => {
+  isLoginModalOpen.value = true
+  popoverVisible.value = false
+}
+
+const onAuthedUserUpdate = () => {
+  const authedUsers = authedUsersStorage.getAll()
+  if (authedUsers.length) {
+    const userId = authStorage.getUserId()
+    otherAccounts.value = authedUsers.filter((item) => item.user.id !== userId)
+  }
+}
+const onUpdate = () => {
+  onAuthedUserUpdate()
+}
+
+const switchAccount = (item) => {
+  authStorage.save(item.access, item.refresh, item.user.id)
+  location.reload()
+}
 
 const shortcutsMenuClicked = (item) => {
   if (item.id === 'newHouse') {
@@ -127,6 +183,11 @@ const accountMenus = [
     path: '/accounts',
     icon: 'userGroup'
   },
+  {
+    name: '企业配置',
+    path: '/organization',
+    icon: 'userGroup'
+  }
 ]
 
 const shortcutsMenus = [
@@ -144,6 +205,9 @@ const shortcutsMenus = [
   },
 ]
 
+onMounted(() => {
+  onAuthedUserUpdate()
+})
 const logout = () => {
   accountApi.logout()
   location.replace('/login')

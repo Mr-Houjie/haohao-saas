@@ -31,10 +31,10 @@
                 登录
               </div>
             </a-form>
-            <div class="text-[14px] text-black pt-2">
+            <!-- <div class="text-[14px] text-black pt-2">
               没有账号?
               <span class="text-(--color-primary) underline cursor-pointer" @click="showRegisterModal">立即注册</span>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -84,11 +84,11 @@
 </template>
 
 <script setup>
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { reactive, ref, onMounted } from "vue";
 import { accountApi } from "@/services";
 import { message } from "ant-design-vue";
-import { organizationStorage } from "@/utils/storage";
+import { organizationStorage, authedUsersStorage } from "@/utils/storage";
 import Loading from '@/components/loading'
 
 const loginFormState = reactive({
@@ -106,11 +106,16 @@ const registerFormState = reactive({
   confirm_password: "",
 });
 
+const route = useRoute()
+
 onMounted(() => {
+  const { orgid } = route.query
   const org = organizationStorage.get()
   if (org) {
     loginFormState.orgid = org.id
     loginFormState.orgname = org.name
+  } else {
+    loginFormState.orgid = orgid
   }
 })
 
@@ -128,6 +133,7 @@ const onLogin = async () => {
       if (res && res.code === 0) {
         message.success('登录成功');
         organizationStorage.set(res.data.user.org_info)
+        authedUsersStorage.set(res.data)
         const { user } = res.data;
         // 去完善个人信息
         if (!user.avatar || !user.phone) {

@@ -34,13 +34,21 @@
                     <div class="font-medium min-w-[45px]">状态</div>
                     <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
                   </div>
-                  <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">小区</div>
-                    <XiaoquPicker style="width: 400px;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">发布</div>
+                    <a-checkbox-group v-model:value="filterState.publish_status" :options="publishStatusConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">出售方</div>
-                    <UserPicker style="width: 400px;" placeholder="请选择出售方" v-model="filterState.owner_id" />
+                    <div class="font-medium min-w-[45px]">小区</div>
+                    <XiaoquPicker style="width: 440px;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
+                  </div>
+                  <div class="flex gap-[24px] items-center">
+                    <div class="font-medium min-w-[45px]">相关方</div>
+                    <div class="flex gap-[8px]">
+                      <UserPicker style="width: 140px;" placeholder="首录方" v-model="filterState.creator_id" />
+                      <UserPicker style="width: 140px;" placeholder="出售方" v-model="filterState.owner_id" />
+                      <UserPicker style="width: 140px;" placeholder="实堪方" v-model="filterState.inspector_id" />
+                    </div>
                   </div>
                   <!-- <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">来源人</div>
@@ -50,6 +58,13 @@
                     <div class="font-medium min-w-[45px]">跟进</div>
                     <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
                   </div> -->
+                </div>
+
+                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="houseTags.length">
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">标签</div>
+                    <a-checkbox-group v-model:value="filterState.marks" :options="houseTags" />
+                  </div>
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
@@ -108,7 +123,7 @@
             <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
               <img class="w-full h-full block rounded object-cover"
               :src="item.info.cover_img + '?imageMogr2/thumbnail/500x'" v-if="item.info.cover_img" />
-              <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无图片</span>
+              <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
             </div>
             <div class="flex-1 overflow-hidden">
               <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{item.info.xiaoqu_name }}】</div>
@@ -148,14 +163,14 @@
           pageSize: 30,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1360 }">
+        }" :scroll="{ x: 1460 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
                 <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
                   <img class="w-full h-full block rounded object-cover"
                   :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
-                  <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无图片</span>
+                  <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
                 </div>
                 <div class="flex-1 overflow-hidden">
                   <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
@@ -208,6 +223,14 @@
               <span :class="'house-status-' + record.status">
                 {{ houseStatusConst.get(record.status || 0)?.label }}
               </span>
+              <div class="mt-[6px]">
+                <span class="inline-flex items-center gap-x-[2px]" :class="'house-publish-status-' + record.publish_status">
+                  <MobileOutlined />
+                  <span>
+                    {{  publishStatusConst.get(record.publish_status || 0)?.label }}
+                  </span>
+                </span>
+              </div>
             </template>
             <template v-if="column.dataIndex === 'price'">
               <div>
@@ -240,6 +263,11 @@
                 </span>
               </div>
             </template>
+            <template v-if="column.dataIndex === 'marks_info'">
+              <div class="flex flex-col items-start overflow-hidden leading-none gap-y-[3px]">
+                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border whitespace-nowrap rounded-xs overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.marks_info" :key="index">{{ item.label }}</span>
+              </div>
+            </template>
             <template v-if="column.dataIndex === 'owner'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.owner">
                 <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.owner.avatar" />
@@ -266,17 +294,22 @@
 <script setup>
 import { reactive, onMounted, ref, watch } from 'vue';
 import { useHouseFormStore } from '@/stores/form';
+import { useTagsStore } from '@/stores/tags';
 import { housesApi, accountApi } from '@/services'
 import Profile from '@/components/house/Profile.vue'
-import { ClearOutlined, CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import { ClearOutlined, CheckCircleOutlined, ReloadOutlined, MobileOutlined } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
   roomConst, directionConst,
-  decorationConst, floorFilterConst
+  decorationConst, floorFilterConst, publishStatusConst
 } from '@/constants/form'
 import { formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import XiaoquPicker from '@/components/XiaoquPicker.vue'
+
+const tagsStore = useTagsStore()
+const houseTags = ref([])
+
 const hasNext = ref(false)
 const currentPage = ref(1)
 const houseList = ref([])
@@ -290,9 +323,12 @@ const favoriteList = ref([])
 const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
 const isActiveFilter = ref(false)
+const isRefreshing = ref(false)
 
 const defaultFilterValues = {
   owner_id: null,
+  creator_id: null,
+  source_id: null,
   status: [],
   prices: [],
   areas: [],
@@ -309,29 +345,39 @@ const filterState = ref({
   ...defaultFilterValues
 })
 
-const suggestResults = ref([])
-const searchKeyword = ref('')
-const isRefreshing = ref(false)
+// const suggestResults = ref([])
+// const searchKeyword = ref('')
 
-const handleSearch = async (val) => {
-  if (!val) {
-    setTimeout(() => {
-      suggestResults.value = []
-    }, 0)
-    return
+// const handleSearch = async (val) => {
+//   if (!val) {
+//     setTimeout(() => {
+//       suggestResults.value = []
+//     }, 0)
+//     return
+//   }
+//   const res = await housesApi.search({
+//     keyword: val
+//   })
+//   if (res?.code === 0) {
+//     suggestResults.value = res.data.results
+//   }
+// }
+// const onSeachResultSelected = (id) => {
+//   showProfile({ id })
+// }
+tagsStore.$subscribe((_, state) => {
+  if (state.tags && state.tags['house']) {
+    houseTags.value = state.tags['house'].map(item => ({
+      value: item.id,
+      label: item.label
+    }))
+  } else {
+    houseTags.value = []
   }
-  const res = await housesApi.search({
-    keyword: val
-  })
-  if (res?.code === 0) {
-    suggestResults.value = res.data.results
-  }
-}
-const onSeachResultSelected = (id) => {
-  showProfile({ id })
-}
+})
 
 onMounted(() => {
+  tagsStore.getTags()
   fetchFavoriteList()
   fetchList()
 })
@@ -380,7 +426,7 @@ const columns = [
   {
     title: '状态',
     dataIndex: 'status',
-    width: 70
+    width: 100
   },
   {
     title: '价格',
@@ -396,6 +442,11 @@ const columns = [
     title: '楼层',
     dataIndex: 'floor',
     width: 80
+  },
+  {
+    title: '标签',
+    dataIndex: 'marks_info',
+    width: 120,
   },
   {
     title: '朝向',
@@ -468,12 +519,16 @@ const fetchHousesByFilter = async () => {
 }
 
 const hasActiveFilters = () => {
-  if (filterState.value.owner_id) return true
+  if (
+    filterState.value.owner_id ||
+    filterState.value.creator_id ||
+    filterState.value.inspector_id
+  ) return true
 
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = [
     'status', 'xiaoqu_id', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations'
+    'directions', 'decorations', 'marks', 'publish_status'
   ]
 
   return arrayFilters.some(key => filterState.value[key]?.length > 0)
@@ -492,11 +547,15 @@ const handlePageChange = (page) => {
   } else {
     fetchList()
   }
+  document.getElementById('mainScroll')?.scrollTo({
+    top: 0
+  })
 }
 
 const handleRefresh = async () => {
   if (isRefreshing.value) return
   isRefreshing.value = true
+  isActiveFilter.value = false
   await fetchList()
   setTimeout(() => {
     isRefreshing.value = false

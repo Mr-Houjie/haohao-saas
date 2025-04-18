@@ -301,7 +301,10 @@ const copyUserInfo = (info) => {
   const text = `账号登录信息：
 企业码：${info.org_info.id}
 姓名：${info.name}
-密码：${info.password}`;
+密码：${info.password}
+
+登录链接：
+${window.location.origin}/login?orgid=${info.org_info.id}`;
 
   try {
     navigator.clipboard.writeText(text).then(() => {

@@ -51,8 +51,8 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">标签</div>
-                                <div class="font-medium flex gap-[4px]" v-if=" client.tags.length">
-                                    <span class="border rounded text-[12px] px-[4px]" v-for="(item, index) in client.tags" :key="index">{{ item }}</span>
+                                <div class="font-medium flex gap-[4px] flex-wrap" v-if=" client.tags_info.length">
+                                    <span class="border rounded text-[12px] px-[4px]" v-for="(item, index) in client.tags_info" :key="index">{{ item.label }}</span>
                                 </div>
                                 <div class="text-gray-400 font-normal" v-else>-</div>
                             </div>
@@ -74,6 +74,15 @@
                                         <span class="font-medium">{{ formatTimeAgo(client.created_at) }}</span>
                                         <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
+                                </div>
+                            </div>
+                            <div class="flex" v-if="client.current_xiaoqu_name">
+                                <div class="min-w-[65px] text-gray-400">住所</div>
+                                <div>
+                                    <span>{{  client.current_xiaoqu_name }}</span>
+                                    <span v-if="client.current_building">{{  client.current_building }}栋</span>
+                                    <span v-if="client.current_unit">{{  client.current_unit }}单元</span>
+                                    <span v-if="client.current_room">{{  client.current_room }}号</span>
                                 </div>
                             </div>
                             <div
@@ -408,8 +417,13 @@ const fetchClientInfo = async () => {
                 }
             }
             client.value.statusLabel = statusConst.get(res.data.status || 0).label
-            console.log(clientLevelConst.get(res.data.level))
             client.value.levelLabel = res.data.level ? clientLevelConst.get(res.data.level)?.label : null
+            client.value.tags = (res.data.tags || []).map(tag => {
+                return {
+                    value: tag.id,
+                    label: tag.label
+                }
+            })
         }
     } finally {
         loading.value = false

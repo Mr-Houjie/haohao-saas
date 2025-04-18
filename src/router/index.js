@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Loading from '@/components/loading'
 import Home from '@/views/Home.vue'
+import Clients from '@/views/Clients.vue'
+import Houses from '@/views/Houses.vue'
 
 const router = createRouter({
   history: createWebHistory('/'),
@@ -16,7 +18,7 @@ const router = createRouter({
     {
       path: '/houses',
       name: 'houses',
-      component: () => import('../views/Houses.vue'),
+      component: Houses,
       meta: {
         layout: 'app',
       },
@@ -24,7 +26,7 @@ const router = createRouter({
     {
       path: '/clients',
       name: 'clients',
-      component: () => import('../views/Clients.vue'),
+      component: Clients,
       meta: {
         layout: 'app',
       },
@@ -62,6 +64,17 @@ const router = createRouter({
       path: '/uploader',
       name: 'uploader',
       component: () => import('../views/Uploader.vue'),
+      meta: {
+        title: '上传文件'
+      }
+    },
+    {
+      path: '/organization',
+      name: 'organization',
+      component: () => import('../views/OrganizationManager.vue'),
+      meta: {
+        layout: 'app',
+      },
     },
     {
       path: '/:pathMatch(.*)',
@@ -72,6 +85,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   Loading.closeAll()
+  document.title = to.meta?.title || '好好选房SaaS系统 | 一站式房产中介系统'
   next()
 })
 

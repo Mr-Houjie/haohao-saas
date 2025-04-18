@@ -20,21 +20,21 @@
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
             <div class="text-[16px] font-medium text-gray-400">今日客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">130</span>
-              <span class="ml-[6px] text-red-500 text-[16px]">+5.2%</span>
+              <span class="text-[32px] text-black">♾️</span>
+              <!-- <span class="ml-[6px] text-red-500 text-[16px]">+5.2%</span> -->
             </div>
           </div>
           <div class="flex-1">
             <div class="text-[16px] font-medium text-gray-400">本周客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">230</span>
-              <span class="ml-[6px] text-green-500 text-[16px]">-2%</span>
+              <span class="text-[32px] text-black">♾️</span>
+              <!-- <span class="ml-[6px] text-green-500 text-[16px]">-2%</span> -->
             </div>
           </div>
           <div class="flex-1">
             <div class="text-[16px] font-medium text-gray-400">总客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">2300</span>
+              <span class="text-[32px] text-black">♾️</span>
             </div>
           </div>
         </div>
@@ -52,21 +52,21 @@
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
             <div class="text-[16px] font-medium text-gray-400">今日房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">23</span>
-              <span class="ml-[6px] text-red-500 text-[16px]">+15%</span>
+              <span class="text-[32px] text-black">♾️</span>
+              <!-- <span class="ml-[6px] text-red-500 text-[16px]">+15%</span> -->
             </div>
           </div>
           <div class="flex-1">
             <div class="text-[16px] font-medium text-gray-400">本周房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">30</span>
-              <span class="ml-[6px] text-green-500 text-[16px]">-3.1%</span>
+              <span class="text-[32px] text-black">♾️</span>
+              <!-- <span class="ml-[6px] text-green-500 text-[16px]">-3.1%</span> -->
             </div>
           </div>
           <div class="flex-1">
             <div class="text-[16px] font-medium text-gray-400">总房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">300</span>
+              <span class="text-[32px] text-black">♾️</span>
             </div>
           </div>
         </div>
@@ -74,11 +74,23 @@
     </div>
 
     <div class="mt-[18px] flex gap-[24px]">
-      <div class="flex-1 bg-white rounded p-[24px] border-1 border-gray-100">
-        <div>
-          <div class="text-[18px] font-medium text-(--color-text)">
-            本周之星
-          </div>
+      <!-- <div class="flex-1 bg-white rounded p-[24px] border-1 border-gray-100">
+        <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+        <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
+          <defs>
+            <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M-3 13 15-5M-5 5l18-18M-1 21 17 3"></path>
+            </pattern>
+          </defs>
+          <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
+        </svg>
+        <div class="text-[18px] font-medium text-(--color-text) relative">
+          今日待办
+        </div>
+          <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
+            <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>
+            <div class="text-3xl">正在建设中...</div>
+          </h1>
           <div class="mt-[8px]">
             <ul role="list" class="divide-y divide-gray-100">
               <li class="py-3 sm:py-4">
@@ -198,6 +210,23 @@
             </ul>
           </div>
         </div>
+      </div> -->
+      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col min-h-[500px]">
+        <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
+          <defs>
+            <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M-3 13 15-5M-5 5l18-18M-1 21 17 3"></path>
+            </pattern>
+          </defs>
+          <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
+        </svg>
+        <div class="text-[18px] font-medium text-(--color-text) relative">
+          今日之星
+        </div>
+        <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
+          <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>
+          <div class="text-3xl">正在建设中...</div>
+        </h1>
       </div>
       <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
         <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">

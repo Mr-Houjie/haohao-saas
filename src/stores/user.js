@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { accountApi } from '@/services'
 import { message } from 'ant-design-vue'
 import { ROLE_NAMES } from '@/config'
+import { authedUsersStorage } from '@/utils/storage'
 
 export const useUserStore = defineStore('user', () => {
     const user = ref(null)
@@ -24,6 +25,7 @@ export const useUserStore = defineStore('user', () => {
                     roleName: ROLE_NAMES[role],
                     token: localStorage.getItem('token')
                 }
+                authedUsersStorage.setUserInfo(response.data)
                 return user.value
             }
             message.error('获取用户信息失败')

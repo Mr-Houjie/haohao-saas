@@ -76,6 +76,10 @@ export const statusConst = {
             label: "暂缓客",
             value: 4
         },
+        {
+            label: "小区业主",
+            value: 5
+        }
     ],
     get: (val) => _get.call(statusConst, val)
 }
@@ -383,6 +387,10 @@ export const channelConst = {
         {
             label: "线上直播",
             value: "线上直播"
+        },
+        {
+            label: "视频号",
+            value: "视频号"
         },
         {
             label: "同事介绍",
@@ -766,6 +774,25 @@ export const clientTagConst = {
         }
     ],
     get: (val) => _get.call(fileConst, val)
+}
+
+export const publishStatusConst = {
+    key: "publish_status",
+    options: [
+        {
+            label: "未上架",
+            value: 0
+        },
+        {
+            label: "待审核",
+            value: 1
+        },
+        {
+            label: "已上架",
+            value: 2
+        }
+    ],
+    get: (val) => _get.call(publishStatusConst, val)
 }
 
 export const key4all = '_all_'

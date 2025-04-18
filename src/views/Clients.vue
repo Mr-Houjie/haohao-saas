@@ -23,7 +23,7 @@
         </a-auto-complete>
         <a-popover trigger="click" placement="topRight">
           <template #content>
-            <div class="w-[580px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+            <div class="w-[600px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
               <div class="flex justify-between items-center leading-none">
                 <span class="font-medium text-[16px]">筛选条件</span>
                 <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
@@ -48,8 +48,12 @@
                     <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
                   </div>
                   <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">归属人</div>
-                    <UserPicker style="width: 400px;" placeholder="请选择归属人" v-model="filterState.owner_id" />
+                    <div class="font-medium min-w-[45px]">相关人</div>
+                    <div class="flex gap-x-[8px]">
+                      <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
+                      <UserPicker style="width: 160px;" placeholder="归属人" v-model="filterState.owner_id" />
+                      <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
+                    </div>
                   </div>
                   <!-- <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">来源人</div>
@@ -58,6 +62,27 @@
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">跟进</div>
                     <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="clientTags.length">
+                  <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">标签</div>
+                    <a-checkbox-group v-model:value="filterState.tags" :options="clientTags" />
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
+                  <div class="flex gap-[24px] items-center">
+                    <div class="font-medium min-w-[45px] whitespace-nowrap">住所</div>
+                    <div class="flex gap-x-[8px]">
+                      <XiaoquPicker style="width: 170px;" placeholder="小区名字/拼音/首字母" v-model="filterState.current_xiaoqu_id" />
+                      <div class="flex gap-x-[4px]">
+                        <a-input-number style="width:100px;" :controls="false" v-model:value="filterState.current_building" placeholder="楼栋" addonAfter="栋" />
+                        <a-input-number style="width:110px;" :controls="false" v-model:value="filterState.current_unit" placeholder="单元" addonAfter="单元" />
+                        <a-input style="width:110px;" v-model:value="filterState.current_room" placeholder="门牌号" addonAfter="号" />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -144,14 +169,19 @@
         </a>
       </h5>
       <div class="mt-[12px]">
-        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading" :pagination="{
-          total: totalCount,
-          current: currentPage,
-          pageSize: 30,
-          showTotal: (total) => `共 ${total} 条`,
-          onChange: handlePageChange
-        }" :rowSelection="userStore.user?.isAdmin ? rowSelection : null" :rowKey="(record) => record.id" :scroll="{ x: 1350 }">
-          <template #bodyCell="{ column, text, record }">
+        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading"
+          :pagination="{
+            total: totalCount,
+            current: currentPage,
+            pageSize: 30,
+            showTotal: (total) => `共 ${total} 条`,
+            onChange: handlePageChange
+          }"
+          :rowSelection="userStore.user?.isAdmin ? rowSelection : null"
+          :rowKey="(record) => record.id" :scroll="{ x: 1550 }"
+          :row-class-name="(record) => record.id === activeRowId ? 'active-table-row' : ''"
+        >
+          <template #bodyCell="{ column, text, record, index }">
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
                 <div
@@ -161,7 +191,7 @@
                     class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
                 </div>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
-                <span>{{ record.no }}</span>
+                <span>{{ index + 1 }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'status'">
@@ -192,6 +222,11 @@
             <template v-if="column.dataIndex === 'requirements'">
               <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements)
                 }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'tags_info'">
+              <div class="flex flex-col items-start overflow-hidden leading-none gap-y-[3px]">
+                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border whitespace-nowrap rounded-xs overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.tags_info" :key="index">{{ item.label }}</span>
+              </div>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
               <a-popover v-if="record.latest_tracking">
@@ -242,6 +277,8 @@
 import { reactive, onMounted, ref, watch } from 'vue';
 import { useClientFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
+import { useTagsStore } from '@/stores/tags';
+import XiaoquPicker from '@/components/XiaoquPicker.vue'
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import {
@@ -260,10 +297,13 @@ import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
 
 const userStore = useUserStore()
+const tagsStore = useTagsStore()
+
 const hasNext = ref(false)
 const currentPage = ref(1)
 const clientList = ref([])
 const totalCount = ref(null)
+const clientTags = ref([])
 const profileState = reactive({
   show: false,
   id: null
@@ -277,9 +317,12 @@ const favoriteList = ref([])
 const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
 const isActiveFilter = ref(false)
+const activeRowId = ref(null)
 
 const defaultFilterValues = {
   owner_id: null,
+  source_id: null,
+  creator_id: null,
   status: [],
   prices: [],
   areas: [],
@@ -310,6 +353,18 @@ const rowSelection = reactive({
     disabled: !!record.owner || record.is_open
   }),
 })
+
+tagsStore.$subscribe((_, state) => {
+  if (state.tags && state.tags['client']) {
+    clientTags.value = state.tags['client'].map(item => ({
+      value: item.id,
+      label: item.label
+    }))
+  } else {
+    clientTags.value = []
+  }
+})
+
 const showAssignModal = () => {
   assignState.show = true
 }
@@ -363,6 +418,7 @@ const onSeachResultSelected = (id) => {
 }
 
 onMounted(() => {
+  tagsStore.getTags()
   fetchFavoriteList()
   fetchList()
 })
@@ -393,15 +449,16 @@ const fetchFavoriteList = async () => {
 const formStore = useClientFormStore()
 const columns = [
   {
-    title: '编号',
+    title: '序号',
     dataIndex: 'no',
     fixed: true,
-    width: 110
+    width: 70
   },
   {
     title: '姓名',
     dataIndex: 'name',
-    fixed: true
+    fixed: true,
+    width: 120
   },
   {
     title: '状态',
@@ -425,9 +482,23 @@ const columns = [
     },
   },
   {
+    title: '标签',
+    dataIndex: 'tags_info',
+    width: 120,
+  },
+  {
     title: '最新跟进',
     dataIndex: 'latest_tracking',
     width: 150
+  },
+  {
+    title: '来源渠道',
+    dataIndex: 'source_channel',
+    width: 110
+  },
+  {
+    title: '来源人',
+    dataIndex: 'source'
   },
   {
     title: '录入时间',
@@ -452,16 +523,13 @@ const columns = [
     ellipsis: {
       showTitle: true
     }
-  },
-  {
-    title: '来源人',
-    dataIndex: 'source'
   }
 ];
 
 const showProfile = (record) => {
   profileState.show = true
   profileState.id = record.id
+  activeRowId.value = record.id
 }
 
 const onUpdate = (type) => {
@@ -493,13 +561,22 @@ const fetchClientsByFilter = async () => {
 }
 
 const hasActiveFilters = () => {
-  if (filterState.value.owner_id) return true
+  if (
+    filterState.value.owner_id || 
+    filterState.value.source_id ||
+    filterState.value.creator_id
+  ) return true
 
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools']
+    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools', 'tags',
+    'current_xiaoqu_id', 'current_unit', 'current_building', 'current_room'
+  ]
 
-  return arrayFilters.some(key => filterState.value[key]?.length > 0)
+  return arrayFilters.some(key => {
+    const value = filterState.value[key]
+    return Array.isArray(value) ? value.length > 0 : !!value
+  })
 }
 
 const resetFilter = () => {
@@ -515,6 +592,9 @@ const handlePageChange = (page) => {
   } else {
     fetchList()
   }
+  document.getElementById('mainScroll')?.scrollTo({
+    top: 0
+  })
 }
 
 const handleRefresh = async () => {

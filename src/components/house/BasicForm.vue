@@ -1,7 +1,7 @@
 <template>
   <a-modal v-model:open="formStore.isOpen" :title="mode === 'create' ? '添加房源' : '编辑房源'" :width="860"
     :mask-closable="false" ok-text="保存" cancel-text="取消" @ok="onSubmit" @close="formStore.close" :zIndex="1001"
-    :class="{'house-basic-form-modal': !editGroups.length }">
+    :class="{'long-form-modal': !editGroups.length }">
     <a-form :model="formState" layout="vertical" autocomplete="off" ref="formRef" v-if="formState">
       <template v-if="!editGroups.length ||editGroups.includes('basic')">
         <div class="mt-[16px] mb-[8px] ml-[-12px]">
@@ -135,16 +135,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="房源标签" name="tags">
+            <a-form-item label="房源特色" name="tags">
               <a-select v-model:value="formState.tags" mode="tags" :maxTagCount="1" :options="houseTagConst.options"
-                placeholder="请选择或输入标签" allowClear></a-select>
+                placeholder="请选择或输入房源特色标签" allowClear></a-select>
             </a-form-item>
           </a-col>
-          <!-- <a-col :span="6">
-          <a-form-item label="vr链接" name="vr">
-            <a-input v-model:value="formState.vr" placeholder="请输入vr链接" allowClear />
-          </a-form-item>
-        </a-col> -->
+        </a-row>
+        <a-row :gutter="16">
+          <a-col :span="12">
+            <a-form-item label="房源标签" name="marks">
+              <a-select v-model:value="formState.marks" mode="tags" :maxTagCount="1" :options="houseTags"
+                placeholder="请选择房源标签" allowClear></a-select>
+            </a-form-item>
+          </a-col>
         </a-row>
         <a-row :gutter="16">
           <a-col :span="12">
@@ -288,11 +291,12 @@
   </a-modal>
 </template>
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { message } from 'ant-design-vue';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import { useHouseFormStore } from '@/stores/form';
+import { useTagsStore } from '@/stores/tags';
 import UserPicker from '@/components/UserPicker.vue';
 import XiaoquPicker from '@/components/XiaoquPicker.vue';
 import Loading from '@/components/loading';
@@ -305,10 +309,23 @@ import {
 
 const formStore = useHouseFormStore()
 const userStore = useUserStore()
+const tagsStore = useTagsStore()
+const houseTags = ref([])
 
 const formState = ref(null);
 const mode = ref('create')
 const editGroups = ref([])
+
+tagsStore.$subscribe((_, state) => {
+  if (state.tags && state.tags['house']) {
+    houseTags.value = state.tags['house'].map(item => ({
+      value: item.id,
+      label: item.label
+    }))
+  } else {
+    houseTags.value = []
+  }
+})
 
 formStore.$subscribe(async (_, state) => {
   const { isOpen, payload } = state
@@ -399,6 +416,14 @@ const onSubmit = async () => {
       delete payload.contact_phone
       delete payload.contact_weixin
     }
+    if (payload.marks) {
+      payload.marks = payload.marks.map(item => {
+        if (typeof item === 'object' && item.value) {
+          return item.value
+        }
+        return item
+      })
+    }
     const loading = Loading.show({
       text: '正在提交中...'
     })
@@ -416,6 +441,10 @@ const onSubmit = async () => {
     loading.close()
   }).catch(() => { })
 };
+
+onMounted(() => {
+  tagsStore.getTags()
+})
 </script>
 
 <style scoped>

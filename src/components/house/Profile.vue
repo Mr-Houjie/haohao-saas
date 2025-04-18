@@ -14,6 +14,17 @@
                         <div class="flex items-center">
                             <div class="text-[16px] font-medium flex items-center">
                                 <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
+                                <div class="inline-flex items-center gap-x-[2px] ml-[6px]" :class="'house-publish-status-' + house.publish_status">
+                                    <MobileOutlined />
+                                    <span>
+                                        {{  publishStatusConst.get(house.publish_status || 0)?.label }}
+                                    </span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-x-[6px] text-[12px] font-normal text-gray-500 [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
+                                    <span class="bg-white px-[6px] py-[3px] rounded border text-black font-medium" v-for="(item, index) in house.marks_info"
+                                    :key="index">{{ item.label }}</span>
+                                </div>
                                 <div
                                     class="flex items-center gap-x-[6px] text-[12px] font-normal text-white [&:empty]:hidden [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
                                     <span class="px-[6px] py-[4px] rounded bg-[#f85db0]"
@@ -352,17 +363,42 @@
                                         class="border-t border-gray-100 pt-[8px] mt-[12px] mb-[8px] flex justify-between items-center">
                                         <span class="text-gray-600 text-[15px] font-medium ">
                                             <span>小程序</span>
-                                            <span class="text-gray-400 text-[12px] font-normal">
-                                                ({{ house.is_online ? '已发布' : '未发布' }})
-                                            </span>
                                         </span>
                                     </div>
 
                                     <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]" v-if="editable">
                                         <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
-                                            @click="onlineToggle">
+                                            @click="publishToggle(1)"
+                                            v-if="house.publish_status === 0"
+                                        >
                                             <MobileOutlined />
-                                            <span>{{ house.is_online ? '从小程序下架该房源' : '发布房源到小程序' }}</span>
+                                            <span>申请上架房源到小程序</span>
+                                        </div>
+                                        <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
+                                            v-if="house.publish_status === 1"
+                                        >
+                                            <span>房源上架等待审核中......</span>
+                                        </div>
+                                        <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 py-[4px] px-[12px] rounded"
+                                            v-if="house.publish_status === 2"
+                                            @click="showPreviewQrcode"
+                                        >   
+                                            <QrcodeOutlined />
+                                            <span>房源已上架｜点击预览</span>
+                                        </div>
+                                        <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
+                                            @click="publishToggle(0)"
+                                            v-if="house.publish_status === 2 && userStore.user.isAdmin"
+                                        >
+                                            <MobileOutlined />
+                                            <span>从小程序下架该房源</span>
+                                        </div>
+                                        <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
+                                            @click="publishToggle(2)"
+                                            v-if="house.publish_status === 1 && userStore.user.isAdmin"
+                                        >
+                                            <MobileOutlined />
+                                            <span>通过房源上架申请</span>
                                         </div>
                                     </div>
                                 </template>
@@ -451,7 +487,7 @@
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
                 <div class="hao-btn flex items-center gap-[6px] text-blue-500"
-                    :class="{ '!text-blue-300 !bg-blue-50': !house.is_online }" title="小程序预览" @click="showPreviewQrcode"
+                    :class="{ '!text-blue-300 !bg-blue-50': house.publish_status !== 2 }" title="小程序预览" @click="showPreviewQrcode"
                     v-if="house">
                     <QrcodeOutlined />
                     <!-- <span>预览</span> -->
@@ -515,7 +551,8 @@ import {
     photoConst, fileConst, boolConst,
     occupancyConst,
     viewingTimeConst,
-    propertyYearConst
+    propertyYearConst,
+    publishStatusConst
 } from '@/constants/form'
 
 const props = defineProps({
@@ -580,6 +617,7 @@ const delContact = () => {
             const res = await housesApi.contacts.delete(contact.id)
             if (res && res.code === 0) {
                 message.success('删除成功')
+                activeContactIndex.value = 0
                 onUpdate(false)
             }
         }
@@ -603,8 +641,8 @@ const showPriceForm = () => {
 }
 
 const showPreviewQrcode = async () => {
-    if (!house.value.is_online) {
-        showContent('小程序预览', '该房源还未发布到小程序，暂时无法提供小程序预览，请联系管理员发布该房源。')
+    if (house.value.publish_status !== 2) {
+        showContent('小程序预览', '请先提交房源上架申请，通过后可进行预览')
         return
     }
     housesApi.attachments.uploadSign(props.id)
@@ -635,19 +673,30 @@ const showContent = (title, content) => {
     });
 }
 
-const onlineToggle = () => {
-    const content = house.value.is_online ? '确定将该房源从小程序里下架吗？' : '确定将该房源发布到小程序吗？'
+const publishToggle = (status) => {
+    let content = ''
+    if (status === 0) {
+        content = '确定将该房源从小程序里下架吗？'
+    } else if (status === 1) {
+        content = '确定提交房源上架申请吗？'
+    } else if (status === 2) {
+        content = '确定通过该房源的上架申请吗？'
+    }
+    if (!content) {
+        return
+    }
     Modal.confirm({
         title: '提示',
         content,
         okText: '确定',
         cancelText: '取消',
         onOk: async () => {
-            const api = house.value.is_online ? housesApi.unpublish : housesApi.publish
-            const res = await api(house.value.id)
+            const res = await housesApi.pubAction(house.value.id, {
+                status
+            })
             if (res && res.code === 0) {
                 message.success('操作成功')
-                house.value.is_online = !house.value.is_online
+                onUpdate()
             }
         }
     })
@@ -790,6 +839,12 @@ const fetchHouseInfo = async () => {
 
             house.value.status = res.data.status || 0
             house.value.statusLabel = houseStatusConst.get(res.data.status || 0).label
+            house.value.marks_info = (res.data.marks_info || []).map(item => {
+                return {
+                    value: item.id,
+                    label: item.label
+                }
+            })
 
             const userInfo = userStore.user
             editable.value = userInfo.isAdmin || userInfo.id === related_users.creator?.id || userInfo.id === related_users.owner?.id

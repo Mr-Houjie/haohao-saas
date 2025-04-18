@@ -18,8 +18,12 @@
       </div>
     </nav>
     <div class="bg-white rounded p-[20px] border-1 border-gray-100">
-      <div class="max-w-[800px] m-auto">
-        <ul role="list" class="divide-y divide-gray-100">
+      <div class="max-w-[800px] m-auto min-h-[600px] flex justify-center">
+        <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center">
+          <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>
+          <div class="text-3xl">正在建设中...</div>
+        </h1>
+        <!-- <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5">
             <div class="flex min-w-0 gap-x-4">
               <img class="size-12 flex-none rounded-full bg-gray-50"
@@ -116,7 +120,7 @@
               </div>
             </div>
           </li>
-        </ul>
+        </ul> -->
       </div>
     </div>
   </section>

@@ -53,16 +53,16 @@ dd {
     color: var(--color-primary)!important;
 }
 
-.house-basic-form-modal {
+.long-form-modal {
     top: 20px!important;
 }
-.house-basic-form-modal .ant-form-item {
+.long-form-modal .ant-form-item {
     margin-bottom: 16px!important;
 }
-.house-basic-form-modal .ant-form-item-label {
+.long-form-modal .ant-form-item-label {
     padding-bottom: 6px!important;
 }
-.house-basic-form-modal .ant-form-item-label > label {
+.long-form-modal .ant-form-item-label > label {
     font-size: 14px!important;
     color: #333!important;
 }
@@ -123,8 +123,21 @@ dd {
 .client-status-4, .house-status-2 {
     @apply leading-none rounded whitespace-nowrap bg-gray-100 border border-dashed text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
 }
+.client-status-5 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-100 border text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
+}
 .house-status-0 {
     @apply leading-none rounded whitespace-nowrap bg-[#fef4df] text-[#FF9800] font-medium text-[13px] px-[8px] py-[4px];
+}
+
+.house-publish-status-0 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-100 text-gray-400 border border-dashed font-medium text-[12px] px-[4px] py-[3px];
+}
+.house-publish-status-1 {
+    @apply leading-none rounded whitespace-nowrap bg-orange-400/70 text-white font-medium text-[12px] px-[4px] py-[4px];
+}
+.house-publish-status-2 {
+    @apply leading-none rounded whitespace-nowrap bg-purple-400/70 text-white font-medium text-[12px] px-[4px] py-[4px];
 }
 
 
@@ -140,4 +153,8 @@ dd {
 .padding-safe-bottom {
     padding-bottom: constant(safe-area-inset-bottom);
     padding-bottom: env(safe-area-inset-bottom);
+}
+
+.active-table-row .ant-table-cell {
+    background: rgb(240, 255, 242)!important;
 }

@@ -1,19 +1,19 @@
 import request from '@/utils/request';
 import { API_BASE_URL } from '@/config';
+import { authStorage, authedUsersStorage } from '@/utils/storage';
 
 export const accountApi = {
-    login: async (payload) => {
+    login: async (payload, type = 'normal') => {
         const response = await request.post('/login/', payload, { withToken: false }).catch(() => {}); 
-        if (response && response.code === 0) {
-            const { access, refresh } = response.data;
-            localStorage.setItem('token', access);
-            localStorage.setItem('refreshToken', refresh);
+        if (response && response.code === 0 && type === 'normal') {
+            const { access, refresh, user } = response.data;
+            authStorage.save(access, refresh, user.id);
         }
         return response;
     },
     logout: () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
+        authedUsersStorage.remove(authStorage.getUserId());
+        authStorage.clear();
     },
     signup: async (payload) => {
         return request.post('/signup/', payload).catch(() => {});
@@ -98,11 +98,8 @@ export const housesApi = {
     update: async (id, payload) => {
         return request.put(`/houses/${id}/`, payload).catch(() => {});
     },
-    publish: async (id) => {
-        return request.post(`/houses/${id}/publish/`).catch(() => {});
-    },
-    unpublish: async (id) => {
-        return request.post(`/houses/${id}/unpublish/`).catch(() => {});
+    pubAction: async (id, payload) => {
+        return request.post(`/houses/${id}/pub_action/`, payload).catch(() => {});
     },
     filter:  async (page, payload) => {
         return request.post(`/houses/filter/?page=${page}`, payload).catch(() => {});
@@ -161,5 +158,17 @@ export const proxyApi = {
     },
     housePreview: async (payload) => {
         return request.post(`/proxy/house/preview`, payload).catch(() => {});
+    }
+}
+
+export const tagsApi = {
+    list: async (payload) => {
+        return request.get(`/tags/`, { params: payload }).catch(() => {});
+    },
+    create: async (payload) => {
+        return request.post(`/tags/`, payload).catch(() => {});
+    },
+    update: async (id, payload) => {
+        return request.patch(`/tags/${id}/`, payload).catch(() => {});
     }
 }

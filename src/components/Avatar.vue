@@ -1,5 +1,5 @@
 <template>
-    <img v-bind="$attrs" :src="props.src || DEFAULT_AVATAR_URL" />
+    <img class="object-cover" v-bind="$attrs" :src="props.src || DEFAULT_AVATAR_URL" />
 </template>
 
 <script setup>
@@ -11,4 +11,6 @@ const props = defineProps({
         default: ''
     }
 })
+
+
 </script>
