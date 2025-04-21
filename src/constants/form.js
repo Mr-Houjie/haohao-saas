@@ -652,6 +652,29 @@ export const clientLevelConst = {
 }
 
 
+export const houseLevelConst = {
+    key: "houseLevels",
+    options: [
+        {
+            label: "A(急迫)",
+            value: 'A'
+        },
+        {
+            label: "B(较强)",
+            value: 'B'
+        },
+        {
+            label: "C(一般)",
+            value: 'C'
+        },
+        {
+            label: "D(较弱)",
+            value: 'D'
+        }
+    ],
+    get: (val) => _get.call(houseLevelConst, val)
+}
+
 export const photoConst = {
     key: "photos",
     options: [

@@ -142,6 +142,17 @@
           </a-col>
         </a-row>
         <a-row :gutter="16">
+          <a-col :span="6" v-if="mode === 'create'">
+            <a-form-item label="状态" name="status">
+                <a-select v-model:value="formState.status" :options="houseStatusConst.options" placeholder="请选择状态" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="等级" name="level">
+              <a-select v-model:value="formState.level" :options="houseLevelConst.options" placeholder="请选择等级"
+                allowClear></a-select>
+            </a-form-item>
+          </a-col>
           <a-col :span="12">
             <a-form-item label="房源标签" name="marks">
               <a-select v-model:value="formState.marks" mode="tags" :maxTagCount="1" :options="houseTags"
@@ -304,7 +315,7 @@ import { housesApi } from '@/services';
 import {
   genderConst, numberConst, directionConst, decorationConst,
   propertyYearConst, viewingTimeConst, boolConst,
-  occupancyConst, houseTagConst
+  occupancyConst, houseTagConst, houseStatusConst, houseLevelConst
 } from '@/constants/form';
 
 const formStore = useHouseFormStore()
@@ -355,6 +366,7 @@ formStore.$subscribe(async (_, state) => {
       editGroups.value = payload.editGroups || []
     } else {
       formState.value = {
+        status: 1,
         contacts: [{
           name: '',
           phone: '',

@@ -14,22 +14,24 @@
                         <div class="flex items-center">
                             <div class="text-[16px] font-medium flex items-center">
                                 <span :class="'house-status-' + house.status">{{ house.statusLabel }}</span>
-                                <div class="inline-flex items-center gap-x-[2px] ml-[6px]" :class="'house-publish-status-' + house.publish_status">
+                                <div class="inline-flex items-center gap-x-[2px] ml-[6px]"
+                                    :class="'house-publish-status-' + house.publish_status">
                                     <MobileOutlined />
                                     <span>
-                                        {{  publishStatusConst.get(house.publish_status || 0)?.label }}
+                                        {{ publishStatusConst.get(house.publish_status || 0)?.label }}
                                     </span>
                                 </div>
                                 <div
                                     class="flex items-center gap-x-[6px] text-[12px] font-normal text-gray-500 [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
-                                    <span class="bg-white px-[6px] py-[3px] rounded border text-black font-medium" v-for="(item, index) in house.marks_info"
-                                    :key="index">{{ item.label }}</span>
+                                    <span class="bg-white px-[6px] py-[3px] rounded border text-black font-medium"
+                                        v-for="(item, index) in house.marks_info" :key="index">{{ item.label }}</span>
                                 </div>
                                 <div
                                     class="flex items-center gap-x-[6px] text-[12px] font-normal text-white [&:empty]:hidden [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
                                     <span class="px-[6px] py-[4px] rounded bg-[#f85db0]"
                                         v-if="house.videos.length">视频</span>
-                                    <span class="px-[6px] py-[4px] rounded bg-purple-400" v-if="house.vrs.length">VR</span>
+                                    <span class="px-[6px] py-[4px] rounded bg-purple-400"
+                                        v-if="house.vrs.length">VR</span>
                                     <span class="px-[6px] py-[4px] rounded bg-[#b98a61]"
                                         v-if="house.layout_imgs.length">户型图</span>
                                     <span class="px-[6px] py-[4px] rounded bg-blue-400" v-if="house.totalImgCount">图片({{
@@ -40,8 +42,8 @@
                                     <span class="bg-gray-100 px-[6px] py-[4px] rounded"
                                         v-if="house.selectedLabel.holding_years">{{ house.selectedLabel.holding_years
                                         }}</span>
-                                    <span class="bg-gray-100 px-[6px] py-[4px] rounded" v-for="(item, index) in house.tags"
-                                        :key="index">{{ item }}</span>
+                                    <span class="bg-gray-100 px-[6px] py-[4px] rounded"
+                                        v-for="(item, index) in house.tags" :key="index">{{ item }}</span>
                                 </div>
                             </div>
                         </div>
@@ -124,14 +126,16 @@
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px] w-[33%]">
                                                         <span class="text-gray-400 min-w-[55px]">朝向:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.direction">{{
-                                                            house.selectedLabel.direction }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.direction">{{
+                                                                house.selectedLabel.direction }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px] w-[33%]">
                                                         <span class="text-gray-400 min-w-[55px]">装修:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.decoration">{{
-                                                            house.selectedLabel.decoration }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.decoration">{{
+                                                                house.selectedLabel.decoration }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                 </div>
@@ -145,22 +149,25 @@
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px]">
                                                         <span class="text-gray-400 min-w-[55px]">是否唯一:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.is_unique">{{
-                                                            house.selectedLabel.is_unique }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.is_unique">{{
+                                                                house.selectedLabel.is_unique }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px]">
                                                         <span class="text-gray-400 min-w-[55px]">入住情况:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.occupancy">{{
-                                                            house.selectedLabel.occupancy }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.occupancy">{{
+                                                                house.selectedLabel.occupancy }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                 </div>
                                                 <div class="flex">
                                                     <div class="flex flex-1 gap-x-[6px]">
                                                         <span class="text-gray-400 min-w-[55px]">看房时间:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.viewing_time">{{
-                                                            house.selectedLabel.viewing_time }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.viewing_time">{{
+                                                                house.selectedLabel.viewing_time }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px]">
@@ -171,13 +178,21 @@
                                                     </div>
                                                     <div class="flex flex-1 gap-x-[6px]">
                                                         <span class="text-gray-400 min-w-[55px]">是否抵押:</span>
-                                                        <span class="font-medium" v-if="house.selectedLabel.is_mortgage">{{
-                                                            house.selectedLabel.is_mortgage }}</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.is_mortgage">{{
+                                                                house.selectedLabel.is_mortgage }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
                                                 </div>
                                                 <div class="flex">
-                                                    <div class="flex flex-1 gap-x-[6px] overflow-hidden">
+                                                    <div class="flex flex-1 gap-x-[6px]">
+                                                        <span class="text-gray-400 min-w-[55px]">等级:</span>
+                                                        <span class="font-medium"
+                                                            v-if="house.selectedLabel.level">{{
+                                                                house.selectedLabel.level }}</span>
+                                                        <span class="text-gray-400" v-else>-</span>
+                                                    </div>
+                                                    <div class="flex flex-2 gap-x-[6px] overflow-hidden">
                                                         <span
                                                             class="text-gray-400 min-w-[55px] whitespace-nowrap">出售原因:</span>
                                                         <span
@@ -197,7 +212,8 @@
                                             <div class="text-[12px] text-gray-500 leading-[14px] text-ellipsis line-clamp-5 cursor-pointer"
                                                 @click="showContent('房源备注', house.remark)" v-if="house.remark">{{
                                                     house.remark }}</div>
-                                            <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃 暂无内容
+                                            <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃
+                                                暂无内容
                                             </div>
                                         </div>
                                         <div
@@ -206,9 +222,11 @@
                                                 class="text-gray-600 mb-[4px] text-[12px] font-medium absolute top-0 left-0 bg-gray-100 py-[3px] px-[5px]">
                                                 房源推荐语</div>
                                             <div class="text-[12px] text-gray-500 leading-[14px] text-ellipsis line-clamp-5 cursor-pointer"
-                                                @click="showContent('房源推荐语', house.evaluation)" v-if="house.evaluation">{{
+                                                @click="showContent('房源推荐语', house.evaluation)" v-if="house.evaluation">
+                                                {{
                                                     house.evaluation }}</div>
-                                            <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃 暂无内容
+                                            <div class="text-gray-300 text-[12px] text-center leading-[70px]" v-else>🍃
+                                                暂无内容
                                             </div>
                                         </div>
                                     </div>
@@ -218,18 +236,30 @@
                     </div>
                     <div class="flex gap-x-[12px] items-start mt-[12px]">
                         <div class="sticky top-0 left-0">
-                            <div class="px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] border border-gray-100">
-                                <div class="leading-none flex items-center justify-between border-b border-gray-100 pt-[4px] pb-[8px] mb-[8px]">
+                            <div
+                                class="px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] border border-gray-100">
+                                <div
+                                    class="leading-none flex items-center justify-between border-b border-gray-100 pt-[4px] pb-[8px] mb-[8px]">
                                     <div class="text-[15px] font-medium">
                                         <span>联系人({{ house.contacts.length }})</span>
-                                        <span class="cursor-pointer ml-[4px] px-[4px] py-[2px] text-[14px] font-medium text-blue-500 hover:text-blue-600" @click="addContact" v-if="editable">
+                                        <span
+                                            class="cursor-pointer ml-[4px] px-[4px] py-[2px] text-[14px] font-medium text-blue-500 hover:text-blue-600"
+                                            @click="addContact" v-if="editable">
                                             <PlusCircleOutlined />
                                         </span>
                                     </div>
                                     <div class="flex items-center">
                                         <div class="text-[12px]" v-if="house.contacts.length > 1">
-                                            <span class="text-gray-300" :class="{'cursor-pointer !text-black': activeContactIndex > 0 }" @click="prevContact"><LeftOutlined /></span>
-                                            <span class="ml-[2px] text-gray-300" :class="{'cursor-pointer !text-black': activeContactIndex < house.contacts.length - 1 }" @click="nextContact"><RightOutlined /></span>
+                                            <span class="text-gray-300"
+                                                :class="{ 'cursor-pointer !text-black': activeContactIndex > 0 }"
+                                                @click="prevContact">
+                                                <LeftOutlined />
+                                            </span>
+                                            <span class="ml-[2px] text-gray-300"
+                                                :class="{ 'cursor-pointer !text-black': activeContactIndex < house.contacts.length - 1 }"
+                                                @click="nextContact">
+                                                <RightOutlined />
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -258,18 +288,21 @@
                                                 <span>{{ house.contacts[activeContactIndex].name }}</span>
                                                 <span class="text-gray-400 text-[12px] ml-[4px]"
                                                     v-if="[0, 1].includes(house.contacts[activeContactIndex].gender)">
-                                                    ({{ genderConst.get(house.contacts[activeContactIndex].gender).label }})
+                                                    ({{ genderConst.get(house.contacts[activeContactIndex].gender).label
+                                                    }})
                                                 </span>
                                             </div>
                                         </div>
                                         <div class="flex">
                                             <div class="min-w-[65px] text-gray-400">电话</div>
-                                            <div :class="{ 'text-gray-400': !house.contacts[activeContactIndex].phone }">
+                                            <div
+                                                :class="{ 'text-gray-400': !house.contacts[activeContactIndex].phone }">
                                                 {{ house.contacts[activeContactIndex].phone || '-' }}</div>
                                         </div>
                                         <div class="flex">
                                             <div class="min-w-[65px] text-gray-400">微信号</div>
-                                            <div :class="{ 'text-gray-400 font-normal': !house.contacts[activeContactIndex].weixin }">
+                                            <div
+                                                :class="{ 'text-gray-400 font-normal': !house.contacts[activeContactIndex].weixin }">
                                                 {{ house.contacts[activeContactIndex].weixin || '-' }}
                                             </div>
                                         </div>
@@ -284,7 +317,8 @@
                                     </div>
                                 </div>
                                 <div class="relative">
-                                    <div class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px] mt-[16px]">
+                                    <div
+                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px] mt-[16px]">
                                         相关方</div>
                                     <div class="cursor-pointer absolute leading-none right-0 top-0 p-[2px] text-gray-500 hover:text-gray-700"
                                         @click="showBasicFormModal(['related_user'])" v-if="editable">
@@ -358,50 +392,45 @@
                                             <span>操作记录</span>
                                         </div> -->
                                 </div>
-                                <template v-if="userStore.user.isAdmin">
-                                    <div
-                                        class="border-t border-gray-100 pt-[8px] mt-[12px] mb-[8px] flex justify-between items-center">
-                                        <span class="text-gray-600 text-[15px] font-medium ">
-                                            <span>小程序</span>
-                                        </span>
-                                    </div>
+                                <div
+                                    class="border-t border-gray-100 pt-[8px] mt-[12px] mb-[8px] flex justify-between items-center">
+                                    <span class="text-gray-600 text-[15px] font-medium ">
+                                        <span>小程序</span>
+                                    </span>
+                                </div>
 
-                                    <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]" v-if="editable">
-                                        <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
-                                            @click="publishToggle(1)"
-                                            v-if="house.publish_status === 0"
-                                        >
-                                            <MobileOutlined />
-                                            <span>申请上架房源到小程序</span>
-                                        </div>
-                                        <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
-                                            v-if="house.publish_status === 1"
-                                        >
-                                            <span>房源上架等待审核中......</span>
-                                        </div>
-                                        <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 py-[4px] px-[12px] rounded"
-                                            v-if="house.publish_status === 2"
-                                            @click="showPreviewQrcode"
-                                        >   
-                                            <QrcodeOutlined />
-                                            <span>房源已上架｜点击预览</span>
-                                        </div>
-                                        <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
-                                            @click="publishToggle(0)"
-                                            v-if="house.publish_status === 2 && userStore.user.isAdmin"
-                                        >
-                                            <MobileOutlined />
-                                            <span>从小程序下架该房源</span>
-                                        </div>
-                                        <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
-                                            @click="publishToggle(2)"
-                                            v-if="house.publish_status === 1 && userStore.user.isAdmin"
-                                        >
-                                            <MobileOutlined />
-                                            <span>通过房源上架申请</span>
-                                        </div>
+                                <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
+                                    <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
+                                        v-if="house.publish_status === 0">
+                                        <span>该房源还未上架小程序</span>
                                     </div>
-                                </template>
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
+                                        @click="publishToggle(1)" v-if="house.publish_status === 0 && editable">
+                                        <MobileOutlined />
+                                        <span>申请上架房源到小程序</span>
+                                    </div>
+                                    <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
+                                        v-if="house.publish_status === 1">
+                                        <span>房源上架小程序正在审核中......</span>
+                                    </div>
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 py-[4px] px-[12px] rounded"
+                                        v-if="house.publish_status === 2" @click="showPreviewQrcode">
+                                        <QrcodeOutlined />
+                                        <span>房源已上架｜点击预览</span>
+                                    </div>
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
+                                        @click="publishToggle(0)"
+                                        v-if="house.publish_status === 2 && editable">
+                                        <MobileOutlined />
+                                        <span>从小程序下架该房源</span>
+                                    </div>
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
+                                        @click="publishToggle(2)"
+                                        v-if="house.publish_status === 1 && userStore.user.isAdmin">
+                                        <MobileOutlined />
+                                        <span>通过房源上架申请</span>
+                                    </div>
+                                </div>
                             </div>
                             <!-- <div class="border border-gray-100 mt-[12px] bg-white rounded p-[18px]">
                                 <div class="font-medium">房源维护完善度</div>
@@ -417,7 +446,8 @@
                             <div class="border border-gray-100 p-[18px] rounded bg-white">
                                 <div class="flex items-center justify-between">
                                     <div class="text-[16px] font-medium">跟进记录({{ totalTrackingCount }})</div>
-                                    <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
+                                    <div
+                                        class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
                                     </div>
                                 </div>
                                 <div class="text-[14px] text-gray-600 mt-[12px]">
@@ -455,7 +485,8 @@
                                     </div>
                                     <div class="mt-[12px] text-right" v-if="tracking.length > 0">
                                         <a-pagination size="small" v-model:current="currentTrackingPage" :pageSize="3"
-                                            :total="totalTrackingCount" show-less-items @change="onTrackingPageChange" />
+                                            :total="totalTrackingCount" show-less-items
+                                            @change="onTrackingPageChange" />
                                     </div>
                                 </div>
                             </div>
@@ -487,8 +518,8 @@
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
                 <div class="hao-btn flex items-center gap-[6px] text-blue-500"
-                    :class="{ '!text-blue-300 !bg-blue-50': house.publish_status !== 2 }" title="小程序预览" @click="showPreviewQrcode"
-                    v-if="house">
+                    :class="{ '!text-blue-300 !bg-blue-50': house.publish_status !== 2 }" title="小程序预览"
+                    @click="showPreviewQrcode" v-if="house">
                     <QrcodeOutlined />
                     <!-- <span>预览</span> -->
                 </div>
@@ -525,7 +556,7 @@
 <script setup>
 import { housesApi, accountApi, proxyApi } from "@/services";
 import { ref, watch, computed, onMounted, h } from 'vue';
-import { genderConst, key4all } from '@/constants/form';
+import { genderConst, houseLevelConst, key4all } from '@/constants/form';
 import { message, Modal } from 'ant-design-vue';
 import {
     StarOutlined, StarFilled,
@@ -585,13 +616,13 @@ const activeContactIndex = ref(0)
 
 const prevContact = () => {
     if (activeContactIndex.value > 0) {
-        activeContactIndex.value --
+        activeContactIndex.value--
     }
 }
 
 const nextContact = () => {
     if (activeContactIndex.value < house.value.contacts.length - 1) {
-        activeContactIndex.value ++
+        activeContactIndex.value++
     }
 }
 
@@ -678,6 +709,11 @@ const publishToggle = (status) => {
     if (status === 0) {
         content = '确定将该房源从小程序里下架吗？'
     } else if (status === 1) {
+        const images = house.value.groupPreviewImages
+        if (!images || images.length === 0) {
+            showContent('提示', '缺少房源图片，请补充相关资料后再提交申请')
+            return
+        }
         content = '确定提交房源上架申请吗？'
     } else if (status === 2) {
         content = '确定通过该房源的上架申请吗？'
@@ -760,6 +796,7 @@ const fetchHouseInfo = async () => {
                 occupancy: occupancyConst.get(occupancy)?.label,
                 viewing_time: viewingTimeConst.get(viewing_time)?.label,
                 holding_years: propertyYearConst.get(holding_years)?.label,
+                level: houseLevelConst.get(house.value.level)?.label,
             }
             const groupAllPhotos = []
             photoConst.options.forEach(option => {

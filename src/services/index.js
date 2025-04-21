@@ -65,6 +65,9 @@ export const clientsApi = {
     search: async (payload) => {
         return request.get(`/clients/search/`, { params: payload }).catch(() => {});
     },
+    counter: async () => {
+        return request.get(`/clients/counter/`).catch(() => {});
+    },
     // 转公客
     release: async (payload) => {
         return request.post(`/clients/release/`, payload).catch(() => {});
@@ -103,6 +106,9 @@ export const housesApi = {
     },
     filter:  async (page, payload) => {
         return request.post(`/houses/filter/?page=${page}`, payload).catch(() => {});
+    },
+    counter: async () => {
+        return request.get(`/houses/counter/`).catch(() => {});
     },
     contacts: {
         create: async (payload) => {

@@ -35,6 +35,10 @@
                     <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
                   </div>
                   <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">等级</div>
+                    <a-checkbox-group v-model:value="filterState.level" :options="houseLevelConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">发布</div>
                     <a-checkbox-group v-model:value="filterState.publish_status" :options="publishStatusConst.options" />
                   </div>
@@ -149,11 +153,50 @@
       </div>
     </div>
     <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
-      <h5 class="relative flex items-center gap-x-[12px] text-[16px]">
-        <div>房源列表<span v-if="totalCount">({{ totalCount }})</span></div>
-        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
-          @click="handleRefresh" title="刷新">
-          <ReloadOutlined />
+      <h5 class="relative flex justify-between text-[16px]">
+        <div class="flex items-center gap-x-[12px]">
+          <div>房源列表<span v-if="totalCount">({{ totalCount }})</span></div>
+          <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
+            @click="handleRefresh" title="刷新">
+            <ReloadOutlined />
+          </div>
+        </div>
+        <div class="flex gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
+          <div
+            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 0 }"
+            @click="activeGroupToggle('publish_status', 0)"
+          >
+            <span>未上架</span>
+            <span
+              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 0 }"
+            >
+              {{ counters.unpublished }}</span>
+          </div>
+          <div
+            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 1 }"
+            @click="activeGroupToggle('publish_status', 1)"
+          >
+            <span>待审核</span>
+            <span
+              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 1 }"
+            >
+              {{ counters.pending }}</span>
+          </div>
+          <div
+            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 2 }"
+            @click="activeGroupToggle('publish_status', 2)"
+          >
+            <span>已上架</span>
+            <span
+              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 2 }"
+            >{{ counters.published }}</span>
+          </div>
         </div>
       </h5>
       <div class="mt-[12px]">
@@ -161,9 +204,10 @@
           total: totalCount,
           current: currentPage,
           pageSize: 30,
+          showSizeChanger: false,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1460 }">
+        }" :scroll="{ x: 1650 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
@@ -280,8 +324,14 @@
                 <span class="text-gray-600 text-[13px]">{{ record.related_users.keyholder.name }}</span>
               </div>
             </template>
+            <template v-if="column.dataIndex === 'creator'">
+              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.creator">
+                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.creator.avatar" />
+                <span class="text-gray-600 text-[13px]">{{ record.related_users.creator.name }}</span>
+              </div>
+            </template>
             <template v-if="column.dataIndex === 'created_at'">
-              <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
+              <span class="text-gray-500 text-[13px]">{{ formatDate(text) }}</span>
             </template>
           </template>
         </a-table>
@@ -300,10 +350,10 @@ import Profile from '@/components/house/Profile.vue'
 import { ClearOutlined, CheckCircleOutlined, ReloadOutlined, MobileOutlined } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
-  roomConst, directionConst,
+  roomConst, directionConst, houseLevelConst,
   decorationConst, floorFilterConst, publishStatusConst
 } from '@/constants/form'
-import { formatTimeAgo } from '@/utils/helper'
+import { formatTimeAgo, formatDate } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import XiaoquPicker from '@/components/XiaoquPicker.vue'
 
@@ -324,6 +374,7 @@ const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
 const isActiveFilter = ref(false)
 const isRefreshing = ref(false)
+const activeGroup = ref({})
 
 const defaultFilterValues = {
   owner_id: null,
@@ -376,10 +427,23 @@ tagsStore.$subscribe((_, state) => {
   }
 })
 
+const activeGroupToggle = (type, value) => {
+  if (value !== activeGroup.value[type]) {
+    activeGroup.value = {
+      [type]: value
+    }
+    filterState.value['publish_status'] = [value]
+  } else {
+    activeGroup.value = {}
+    filterState.value['publish_status'] = []
+  }
+}
+
 onMounted(() => {
   tagsStore.getTags()
   fetchFavoriteList()
   fetchList()
+  fetchCounters()
 })
 
 const fetchList = async () => {
@@ -414,6 +478,13 @@ const fetchFavoriteList = async () => {
     favoriteTotalCount.value = count
   }
 }
+const counters = ref(null)
+const fetchCounters = async () => {
+  const res = await housesApi.counter()
+  if (res && res.code === 0) {
+    counters.value = res.data
+  }
+}
 
 const formStore = useHouseFormStore()
 const columns = [
@@ -421,7 +492,7 @@ const columns = [
     title: '名称',
     dataIndex: 'name',
     fixed: true,
-    width: 260
+    width: 265
   },
   {
     title: '状态',
@@ -431,7 +502,7 @@ const columns = [
   {
     title: '价格',
     dataIndex: 'price',
-    width: 110
+    width: 115
   },
   {
     title: '面积',
@@ -447,6 +518,14 @@ const columns = [
     title: '标签',
     dataIndex: 'marks_info',
     width: 120,
+  },
+  {
+    title: '等级',
+    dataIndex: 'level',
+    width: 80,
+    customRender: ({ text }) => {
+      return text ? houseLevelConst.get(text)?.label : '-'
+    },
   },
   {
     title: '朝向',
@@ -480,11 +559,13 @@ const columns = [
     width: 100
   },
   {
+    title: '首录方',
+    dataIndex: 'creator',
+    width: 100
+  },
+  {
     title: '录入时间',
     dataIndex: 'created_at',
-    customRender: ({ text }) => {
-      return text ? formatTimeAgo(text) : '-'
-    },
     width: 120
   }
 ];
@@ -498,8 +579,13 @@ const onUpdate = (type) => {
   if (type === 'favorite') {
     fetchFavoriteList()
   } else {
-    fetchList()
+    if (isActiveFilter.value) {
+      fetchHousesByFilter()
+    } else {
+      fetchList()
+    }
   }
+  fetchCounters()
 }
 
 const fetchHousesByFilter = async () => {
@@ -528,7 +614,7 @@ const hasActiveFilters = () => {
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = [
     'status', 'xiaoqu_id', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations', 'marks', 'publish_status'
+    'directions', 'decorations', 'marks', 'publish_status', 'level'
   ]
 
   return arrayFilters.some(key => filterState.value[key]?.length > 0)
@@ -538,6 +624,7 @@ const resetFilter = () => {
   filterState.value = {
     ...defaultFilterValues
   }
+  isActiveFilter.value = false
 }
 
 const handlePageChange = (page) => {
@@ -547,6 +634,7 @@ const handlePageChange = (page) => {
   } else {
     fetchList()
   }
+  fetchCounters()
   document.getElementById('mainScroll')?.scrollTo({
     top: 0
   })
@@ -555,8 +643,12 @@ const handlePageChange = (page) => {
 const handleRefresh = async () => {
   if (isRefreshing.value) return
   isRefreshing.value = true
-  isActiveFilter.value = false
-  await fetchList()
+  if (isActiveFilter.value) {
+    await fetchHousesByFilter()
+  } else {
+    await fetchList()
+  }
+  fetchCounters()
   setTimeout(() => {
     isRefreshing.value = false
   }, 1000)
@@ -565,7 +657,12 @@ const handleRefresh = async () => {
 watch(filterState, () => {
   currentPage.value = 1
   isActiveFilter.value = hasActiveFilters()
-  fetchHousesByFilter()
+  if (isActiveFilter.value) {
+    fetchHousesByFilter()
+  } else {
+    fetchList()
+  }
+  fetchCounters()
 }, { deep: true })
 
 </script>

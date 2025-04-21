@@ -34,47 +34,55 @@
               </div>
               <div class="mt-[12px]">
                 <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">客池</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">客池</div>
                     <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
                       style="display: flex; column-gap: 22px;" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">状态</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">状态</div>
                     <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">等级</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">等级</div>
                     <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
                   </div>
-                  <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">相关人</div>
+                  <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px]">相关人</div>
                     <div class="flex gap-x-[8px]">
                       <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
                       <UserPicker style="width: 160px;" placeholder="归属人" v-model="filterState.owner_id" />
                       <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
                     </div>
                   </div>
-                  <!-- <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">来源人</div>
+                  <!-- <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px]">来源人</div>
                     <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
                   </div> -->
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">跟进</div>
+                  <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px]">跟进</div>
                     <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
+                  </div>
+                  <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px]">录入时间</div>
+                    <a-range-picker
+                      style="width:330px;"
+                      v-model:value="filterState.created_at_range"
+                      :disabled-date="(current) => current && current > dayjs().endOf('day')"
+                    />
                   </div>
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="clientTags.length">
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">标签</div>
+                  <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px]">标签</div>
                     <a-checkbox-group v-model:value="filterState.tags" :options="clientTags" />
                   </div>
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
-                  <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px] whitespace-nowrap">住所</div>
+                  <div class="flex gap-[24px] gap-x-[16px] items-center">
+                    <div class="font-medium min-w-[56px] whitespace-nowrap">住所</div>
                     <div class="flex gap-x-[8px]">
                       <XiaoquPicker style="width: 170px;" placeholder="小区名字/拼音/首字母" v-model="filterState.current_xiaoqu_id" />
                       <div class="flex gap-x-[4px]">
@@ -87,36 +95,36 @@
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">需求</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">需求</div>
                     <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">总价</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">总价</div>
                     <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">面积</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">面积</div>
                     <a-checkbox-group v-model:value="filterState.areas" :options="areaConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">房型</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">房型</div>
                     <a-checkbox-group v-model:value="filterState.rooms" :options="roomConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">楼层</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">楼层</div>
                     <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">朝向</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">朝向</div>
                     <a-checkbox-group v-model:value="filterState.directions" :options="directionConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">装修</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">装修</div>
                     <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
                   </div>
-                  <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">房龄</div>
+                  <div class="flex gap-[24px] gap-x-[16px]">
+                    <div class="font-medium min-w-[56px]">房龄</div>
                     <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
                   </div>
                 </div>
@@ -154,19 +162,47 @@
       </div>
     </div>
     <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
-      <h5 class="relative flex items-center gap-x-[12px] text-[16px]">
-        <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
-        <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
-          @click="handleRefresh" title="刷新">
-          <ReloadOutlined />
+      <h5 class="relative text-[16px] flex justify-between">
+        <div class="flex items-center gap-x-[12px]">
+          <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
+          <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
+            @click="handleRefresh" title="刷新">
+            <ReloadOutlined />
+          </div>
+          <a class="absolute hao-btn left-[150px] !bg-blue-600 !py-[6px] !px-[24px] !text-[13px] !rounded"
+            @click="showAssignModal" v-if="selectedRows.length">
+            <span class="text-white font-bold">分配</span>
+            <span
+              class="absolute top-[-4px] right-[-6px] bg-red-400 text-white rounded-full px-[4px] py-[2px] min-w-[18px] text-center font-medium">{{
+            selectedRows.length }}</span>
+          </a>
         </div>
-        <a class="absolute hao-btn left-[150px] !bg-blue-600 !py-[6px] !px-[24px] !text-[13px] !rounded"
-          @click="showAssignModal" v-if="selectedRows.length">
-          <span class="text-white font-bold">分配</span>
-          <span
-            class="absolute top-[-4px] right-[-6px] bg-red-400 text-white rounded-full px-[4px] py-[2px] min-w-[18px] text-center font-medium">{{
-          selectedRows.length }}</span>
-        </a>
+        <div class="flex gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
+          <div
+            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 0 }"
+            @click="activeGroupToggle('pools', 0)"
+          >
+            <span>公客</span>
+            <span
+              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 0 }"
+            >{{ counters.open_count }}</span>
+          </div>
+          <div
+            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 3 }"
+            @click="activeGroupToggle('pools', 3)"
+            v-if="userStore.user?.isAdmin"
+          >
+            <span>待分配</span>
+            <span
+              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 3 }"
+            >
+              {{ counters.unassigned_count }}</span>
+          </div>
+        </div>
       </h5>
       <div class="mt-[12px]">
         <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading"
@@ -174,6 +210,7 @@
             total: totalCount,
             current: currentPage,
             pageSize: 30,
+            showSizeChanger: false,
             showTotal: (total) => `共 ${total} 条`,
             onChange: handlePageChange
           }"
@@ -214,7 +251,7 @@
           text }}</a>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
-              <span class="text-gray-500 text-[13px]">{{ formatTimeAgo(text) }}</span>
+              <span class="text-gray-500 text-[13px]">{{ formatDate(text) }}</span>
             </template>
             <template v-if="column.dataIndex === 'remark'">
               <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
@@ -275,6 +312,7 @@
 
 <script setup>
 import { reactive, onMounted, ref, watch } from 'vue';
+import dayjs from 'dayjs'
 import { useClientFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
 import { useTagsStore } from '@/stores/tags';
@@ -292,7 +330,7 @@ import {
   getBriefLabels,
   clientLevelConst
 } from '@/constants/form'
-import { formatTimeAgo } from '@/utils/helper'
+import { formatDate, formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
 
@@ -318,6 +356,8 @@ const favoriteTotalCount = ref(0)
 const tableLoading = ref(true)
 const isActiveFilter = ref(false)
 const activeRowId = ref(null)
+const counters = ref(null)
+const activeGroup = ref({})
 
 const defaultFilterValues = {
   owner_id: null,
@@ -421,6 +461,7 @@ onMounted(() => {
   tagsStore.getTags()
   fetchFavoriteList()
   fetchList()
+  fetchCounters()
 })
 
 const fetchList = async () => {
@@ -433,6 +474,13 @@ const fetchList = async () => {
     totalCount.value = count
   }
   tableLoading.value = false
+}
+
+const fetchCounters = async () => {
+  const res = await clientsApi.counter()
+  if (res && res.code === 0) {
+    counters.value = res.data
+  }
 }
 
 const fetchFavoriteList = async () => {
@@ -503,9 +551,6 @@ const columns = [
   {
     title: '录入时间',
     dataIndex: 'created_at',
-    customRender: ({ text }) => {
-      return text ? formatTimeAgo(text) : '-'
-    },
     width: 120
   },
   {
@@ -536,14 +581,23 @@ const onUpdate = (type) => {
   if (type === 'favorite') {
     fetchFavoriteList()
   } else {
-    fetchList()
+    if (isActiveFilter.value) {
+      fetchClientsByFilter()
+    } else {
+      fetchList()
+    }
   }
+  fetchCounters()
 }
 
 const fetchClientsByFilter = async () => {
   tableLoading.value = true
   const payload = {
     ...filterState.value
+  }
+
+  if (payload.created_at_range && payload.created_at_range.length > 1) {
+    payload.created_at_range = [payload.created_at_range[0].startOf('day').valueOf(), payload.created_at_range[1].endOf('day').valueOf()]
   }
 
   const trackings = filterState.value.trackings
@@ -569,8 +623,8 @@ const hasActiveFilters = () => {
 
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = ['status', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools', 'tags',
-    'current_xiaoqu_id', 'current_unit', 'current_building', 'current_room'
+    'directions', 'decorations', 'ages', 'demands', 'trackings', 'pools', 'tags', 'level',
+    'current_xiaoqu_id', 'current_unit', 'current_building', 'current_room', 'created_at_range'
   ]
 
   return arrayFilters.some(key => {
@@ -583,6 +637,8 @@ const resetFilter = () => {
   filterState.value = {
     ...defaultFilterValues
   }
+  isActiveFilter.value = false
+  activeGroup.value = {}
 }
 
 const handlePageChange = (page) => {
@@ -600,18 +656,43 @@ const handlePageChange = (page) => {
 const handleRefresh = async () => {
   if (isRefreshing.value) return
   isRefreshing.value = true
-  await fetchList()
+  if (isActiveFilter.value) {
+    await fetchClientsByFilter()
+  } else {
+    await fetchList()
+  }
+  fetchCounters()
   setTimeout(() => {
     isRefreshing.value = false
   }, 1000)
+  selectedRows.value = []
+  rowSelection.selectedRowKeys = []
+  activeRowId.value = null
+}
+
+const activeGroupToggle = (type, value) => {
+  if (value !== activeGroup.value[type]) {
+    activeGroup.value = {
+      [type]: value
+    }
+    filterState.value['pools'] = [value]
+  } else {
+    activeGroup.value = {}
+    filterState.value['pools'] = []
+  }
 }
 
 watch(filterState, () => {
   currentPage.value = 1
   isActiveFilter.value = hasActiveFilters()
-  fetchClientsByFilter()
+  if (isActiveFilter.value) {
+    fetchClientsByFilter()
+  } else {
+    fetchList()
+  }
   selectedRows.value = []
   rowSelection.selectedRowKeys = []
+  activeRowId.value = null
 }, { deep: true })
 
 </script>
