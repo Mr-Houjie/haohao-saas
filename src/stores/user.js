@@ -7,9 +7,10 @@ import { authedUsersStorage } from '@/utils/storage'
 
 export const useUserStore = defineStore('user', () => {
     const user = ref(null)
+
     let fetchPromise = null
 
-    const getUserInfo = async () => {
+    const _getUserInfo = async () => {
         if (user.value) return user.value
         
         if (fetchPromise) {
@@ -49,12 +50,28 @@ export const useUserStore = defineStore('user', () => {
         }
     }
 
-    getUserInfo().catch(err => console.error('初始化用户信息失败:', err))
+    const getUser = async () => {
+        if (!user.value) {
+            await _getUserInfo()
+        }
+        return user.value
+    }
+
+    const hasPermission = async (permission) => {
+        if (!user.value) {
+            await _getUserInfo()
+        }
+        if (user.value?.isAdmin) return true
+        return user.value?.permissions?.includes(permission)
+    }
+
+    _getUserInfo().catch(err => console.error('初始化用户信息失败:', err))
 
     return {
         user,
-        getUserInfo,
+        getUser,
         setUserInfo,
-        clearUser
+        clearUser,
+        hasPermission
     }
 })

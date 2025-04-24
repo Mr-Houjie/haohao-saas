@@ -117,7 +117,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
+    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
       <h5 class="text-[16px]">收藏房源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-x-[12px] gap-y-[8px] text-[14px] mt-[12px] flex-wrap">
         <div
@@ -153,7 +153,7 @@
       </div>
     </div>
     <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
-      <h5 class="relative flex justify-between text-[16px]">
+      <div class="relative flex justify-between text-[16px]">
         <div class="flex items-center gap-x-[12px]">
           <div>房源列表<span v-if="totalCount">({{ totalCount }})</span></div>
           <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
@@ -161,7 +161,7 @@
             <ReloadOutlined />
           </div>
         </div>
-        <div class="flex gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
+        <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
             class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
             :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 0 }"
@@ -169,7 +169,7 @@
           >
             <span>未上架</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 0 }"
             >
               {{ counters.unpublished }}</span>
@@ -181,7 +181,7 @@
           >
             <span>待审核</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 1 }"
             >
               {{ counters.pending }}</span>
@@ -193,12 +193,40 @@
           >
             <span>已上架</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 2 }"
             >{{ counters.published }}</span>
           </div>
+          <div class="w-[1px] bg-gray-200 h-[70%]"></div>
+          <div>
+            <a-dropdown :trigger="['click']" placement="bottomRight">
+              <a
+                class="border rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
+                :class="{ '!text-blue-600 !bg-blue-50': activeSorter }"
+                :style="{ width: activeSorter ? '140px' : '80px'}"
+                @click.prevent
+              >
+                <span v-if="activeSorter">{{ activeSorter.label }}</span>
+                <span v-else>排序</span>
+                <DownCircleFilled class="text-[13px]" />
+              </a>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item :key="index" v-for="(item, index) in houseSortConst.options" @click="sortItemClicked(item)">
+                    <div
+                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] font-medium text-gray-700"
+                      :class="{ '!text-blue-500': activeSorter && activeSorter.value === item.value }"
+                    >
+                      <span>{{ item.label }}</span>
+                      <CheckOutlined class="text-[12px]" v-if="activeSorter && activeSorter.value === item.value" />
+                    </div>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+          </div>
         </div>
-      </h5>
+      </div>
       <div class="mt-[12px]">
         <a-table bordered :columns="columns" :data-source="houseList" :loading="tableLoading" :pagination="{
           total: totalCount,
@@ -314,20 +342,17 @@
             </template>
             <template v-if="column.dataIndex === 'owner'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.owner">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.owner.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.related_users.owner.name }}</span>
+                <User :user="record.related_users.owner" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'keyholder'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.keyholder">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.keyholder.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.related_users.keyholder.name }}</span>
+                <User :user="record.related_users.keyholder" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'creator'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.related_users.creator">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.related_users.creator.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.related_users.creator.name }}</span>
+                <User :user="record.related_users.creator" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
@@ -347,10 +372,14 @@ import { useHouseFormStore } from '@/stores/form';
 import { useTagsStore } from '@/stores/tags';
 import { housesApi, accountApi } from '@/services'
 import Profile from '@/components/house/Profile.vue'
-import { ClearOutlined, CheckCircleOutlined, ReloadOutlined, MobileOutlined } from '@ant-design/icons-vue'
+import {
+  ClearOutlined, CheckCircleOutlined,
+  ReloadOutlined, MobileOutlined, DownCircleFilled,
+  CheckOutlined
+} from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
-  roomConst, directionConst, houseLevelConst,
+  roomConst, directionConst, houseLevelConst, houseSortConst,
   decorationConst, floorFilterConst, publishStatusConst
 } from '@/constants/form'
 import { formatTimeAgo, formatDate } from '@/utils/helper'
@@ -375,6 +404,8 @@ const tableLoading = ref(true)
 const isActiveFilter = ref(false)
 const isRefreshing = ref(false)
 const activeGroup = ref({})
+const favoriteContainer = ref(null)
+const activeSorter = ref(null)
 
 const defaultFilterValues = {
   owner_id: null,
@@ -427,6 +458,19 @@ tagsStore.$subscribe((_, state) => {
   }
 })
 
+const sortItemClicked = (item) => {
+  if (activeSorter.value && activeSorter.value.value === item.value) {
+    activeSorter.value = null
+  } else {
+    activeSorter.value = item
+  }
+  currentPage.value = 1
+  if (isActiveFilter.value) {
+    fetchHousesByFilter()
+  } else {
+    fetchList()
+  }
+}
 const activeGroupToggle = (type, value) => {
   if (value !== activeGroup.value[type]) {
     activeGroup.value = {
@@ -448,7 +492,13 @@ onMounted(() => {
 
 const fetchList = async () => {
   tableLoading.value = true
-  const res = await housesApi.list({ page: currentPage.value })
+  const payload = {
+    page: currentPage.value
+  }
+  if (activeSorter.value) {
+    payload.sort = activeSorter.value.value
+  }
+  const res = await housesApi.list(payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
@@ -593,6 +643,9 @@ const fetchHousesByFilter = async () => {
   const payload = {
     ...filterState.value
   }
+  if (activeSorter.value) {
+    payload.sort = activeSorter.value.value
+  }
 
   const res = await housesApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {
@@ -635,8 +688,13 @@ const handlePageChange = (page) => {
     fetchList()
   }
   fetchCounters()
+
+  let top = 0
+  if (favoriteContainer.value) {
+    top = favoriteContainer.value.clientHeight
+  }
   document.getElementById('mainScroll')?.scrollTo({
-    top: 0
+    top
   })
 }
 

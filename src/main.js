@@ -10,6 +10,7 @@ import setLayouts from './layouts'
 import IconBase from './components/IconBase.vue'
 import LoadMore from './directives/loadmore'
 import Avatar from './components/Avatar.vue'
+import User from './components/User.vue'
 
 const app = createApp(App)
 
@@ -21,4 +22,5 @@ app.use(Antd)
 app.use(LoadMore)
 app.component('IconBase', IconBase)
 app.component('Avatar', Avatar)
+app.component('User', User)
 app.mount('#app')

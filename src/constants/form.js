@@ -1,3 +1,5 @@
+import { PERMISSIONS } from '@/config'
+
 function isBlank(value) {
     return value === null || value === undefined || value === '';
 }
@@ -75,10 +77,6 @@ export const statusConst = {
         {
             label: "暂缓客",
             value: 4
-        },
-        {
-            label: "小区业主",
-            value: 5
         }
     ],
     get: (val) => _get.call(statusConst, val)
@@ -155,12 +153,16 @@ export const priceConst = {
             value: '[300,500]'
         },
         {
-            label: "500万以上",
-            value: '[500,]'
+            label: "500-1000万",
+            value: '[500,1000]'
         },
         {
             label: "1000万以上",
             value: '[1000,]'
+        },
+        {
+            label: "2000万以上",
+            value: '[2000,]'
         }
     ],
     get: (val) => _get.call(priceConst, val, true)
@@ -816,6 +818,109 @@ export const publishStatusConst = {
         }
     ],
     get: (val) => _get.call(publishStatusConst, val)
+}
+
+// 权限
+export const permissionConst = {
+    key: "permissions",
+    options: [
+        {
+            label: "客源分配",
+            value: PERMISSIONS.CLIENT_ASSIGN
+        },
+        {
+            label: "房源审核",
+            value: PERMISSIONS.HOUSE_AUDIT
+        }
+    ],
+    get: (val) => _get.call(permissionConst, val)
+}
+
+// 钥匙类型
+export const keyTypeConst = {
+    key: "keytypes",
+    options: [
+        {
+            label: "机械锁",
+            value: 1
+        },
+        {
+            label: "密码锁",
+            value: 2
+        }
+    ],
+    get: (val) => _get.call(keyTypeConst, val)
+}
+
+// 房源排序
+export const houseSortConst = {
+    key: "housesorts",
+    options: [
+        {
+            label: "总价由高到低",
+            value: 'price,desc'
+        },
+        {
+            label: "总价由低到高",
+            value: 'price,asc'
+        },
+        {
+            label: "面积从大到小",
+            value: 'area,desc'
+        },
+        {
+            label: "面积从小到大",
+            value: 'area,asc'
+        },
+        {
+            label: "单价由高到低",
+            value: 'unit_price,desc'
+        },
+        {
+            label: "单价由低到高",
+            value: 'unit_price,asc'
+        },
+        {
+            label: "跟进从新到旧",
+            value: 'tracking,desc'
+        },
+        {
+            label: "跟进从旧到新",
+            value: 'tracking,asc'
+        },
+        {
+            label: "录入从新到旧",
+            value: 'created_at,desc'
+        },
+        {
+            label: "录入从旧到新",
+            value: 'created_at,asc'
+        }
+    ],
+    get: (val) => _get.call(houseSortConst, val)
+}
+
+export const clientSortConst = {
+    key: "clientsorts",
+    options: [
+        {
+            label: "跟进从新到旧",
+            value: 'tracking,desc'
+        },
+        {
+            label: "跟进从旧到新",
+            value: 'tracking,asc'
+        },
+        {
+            label: "录入从新到旧",
+            value: 'created_at,desc'
+        },
+        {
+            label: "录入从旧到新",
+            value: 'created_at,asc'
+        }
+    ],
+    get: (val) => _get.call(clientSortConst, val)
 }
 
 export const key4all = '_all_'

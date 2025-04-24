@@ -91,28 +91,23 @@
                             <div class="flex flex-col gap-y-[12px]">
                                 <div class="flex flex-1">
                                     <div class="min-w-[65px] text-gray-400">归属人</div>
-                                    <div class="font-medium flex items-center gap-x-[6px]"
-                                        :class="{ 'text-gray-400 font-normal': !client.owner }">
-                                        <Avatar :src="client.owner.avatar" class="rounded-full block w-[18px] h-[18px]"
-                                            v-if="client.owner" />
-                                        <span>{{ client.owner?.name || '-' }}</span>
+                                    <div class="font-medium flex items-center gap-x-[6px]">
+                                        <User :user="client.owner" v-if="client.owner" />
+                                        <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
                                 <div class="flex flex-1">
                                     <div class="min-w-[65px] text-gray-400">来源人</div>
-                                    <div class="font-medium flex items-center gap-x-[6px]"
-                                        :class="{ 'text-gray-400 font-normal': !client.source }">
-                                        <Avatar :src="client.source.avatar" class="rounded-full block w-[18px] h-[18px]"
-                                            v-if="client.source" />
-                                        <span>{{ client.source?.name || '-' }}</span>
+                                    <div class="font-medium flex items-center gap-x-[6px]">
+                                        <User :user="client.source" v-if="client.source" />
+                                        <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">首录人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <Avatar :src="client.creator.avatar"
-                                            class="rounded-full block w-[18px] h-[18px]" v-if="client.creator" />
-                                        <span>{{ client.creator?.name || '-' }}</span>
+                                        <User :user="client.creator" v-if="client.creator" />
+                                        <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
                             </div>
@@ -261,9 +256,7 @@
                                     </div>
                                     <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                         <div class="flex items-center gap-x-[8px]">
-                                            <Avatar :src="item.creator.avatar"
-                                                class="rounded-full block w-[18px] h-[18px]" />
-                                            <span>{{ item.creator.name }}</span>
+                                            <User :user="item.creator" />
                                         </div>
                                         <div class="ml-[12px]">
                                             <span class="mr-[12px]">{{ formatTimeAgo(item.created_at) }}</span>

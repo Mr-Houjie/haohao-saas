@@ -121,6 +121,17 @@ export const housesApi = {
             return request.delete(`/house/contacts/${id}/`).catch(() => {});
         }
     },
+    key: {
+        get: async (id) => {
+            return request.get(`/house/key/${id}`).catch(() => {});
+        },
+        create: async (payload) => {
+            return request.post(`/house/key/`, payload).catch(() => {});
+        },
+        update: async (id, payload) => {
+            return request.patch(`/house/key/${id}/`, payload).catch(() => {});
+        }
+    },
     tracking: {
         list: async (payload) => {
             return request.get(`/house/trackings/`, { params: payload }).catch(() => {});
@@ -131,27 +142,27 @@ export const housesApi = {
     },
     attachments: {
         append: async (id, payload) => {
-            return request.patch(`/house_attachments/${id}/`, payload).catch(() => {});
+            return request.patch(`/house/attachments/${id}/`, payload).catch(() => {});
         },
         delete: async (id, payload) => {
-            return request.delete(`/house_attachments/${id}/`, {
+            return request.delete(`/house/attachments/${id}/`, {
                 data: payload
             }).catch(() => {});
         },
         transfer: async (id, payload) => {
-            return request.post(`/house_attachments/${id}/transfer/`, payload).catch(() => {});
+            return request.post(`/house/attachments/${id}/transfer/`, payload).catch(() => {});
         },
         cover: async (id, payload) => {
-            return request.post(`/house_attachments/${id}/cover/`, payload).catch(() => {});
+            return request.post(`/house/attachments/${id}/cover/`, payload).catch(() => {});
         },
         uploadSign: async (id) => {
-            return request.post(`/house_attachments/${id}/upload_sign/`).catch(() => {});
+            return request.post(`/house/attachments/${id}/upload_sign/`).catch(() => {});
         },
         addBySignature: async (payload) => {
-            return request.post('/house_attachments/add_by_signature/', payload).catch(() => {});
+            return request.post('/house/attachments/add_by_signature/', payload).catch(() => {});
         },
         verifySignature: async (payload) => {
-            return request.post('/house_attachments/verify_signature/', payload).catch(() => {});
+            return request.post('/house/attachments/verify_signature/', payload).catch(() => {});
         },
     }
 }
@@ -176,5 +187,11 @@ export const tagsApi = {
     },
     update: async (id, payload) => {
         return request.patch(`/tags/${id}/`, payload).catch(() => {});
+    }
+}
+
+export const dashboardApi = {
+    index: async () => {
+        return request.get(`/dashboard/index/`).catch(() => {});
     }
 }

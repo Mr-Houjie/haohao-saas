@@ -33,22 +33,29 @@
                   <span class="ml-[12px] text-[12px] bg-red-400 px-[6px] text-white rounded-[2px]"
                     v-if="!item.is_active">已停用</span>
                 </p>
-                <p class="mt-1 truncate text-[13px] text-gray-500">[{{ ROLE_NAMES[item.role] }}] @{{ item.username }}</p>
+                <div class="mt-1 truncate text-[13px] text-gray-500">
+                  [{{ ROLE_NAMES[item.role] }}<span v-if="item.permissionTexts">：{{ item.permissionTexts }}</span>] 
+                  <span>@{{ item.username }}</span>
+                </div>
               </div>
             </div>
             <div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end" v-if="userStore.user && userStore.user.role !== 'user'">
-              <a-popover title="更多操作" :open="activeMoreMenu === index" @openChange="onMoreMenuPopoverChange"
+              <a-popover title="" :open="activeMoreMenu === index" @openChange="onMoreMenuPopoverChange"
                 trigger="click">
                 <template #content>
-                  <div class="leading-none text-[12px] flex flex-col gap-y-[8px]">
+                  <div class="leading-none text-[13px] flex flex-col gap-y-[7px] min-w-[160px]">
                     <div
+                      class="px-[12px] py-[8px] border bg-gray-800 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
+                      v-if="item.role === 'user' || userStore.user.role === 'super'" @click="editPermissions(index, item)">
+                      编辑权限</div>
+                    <!-- <div
                       class="px-[12px] py-[8px] border text-gray-600 font-medium rounded text-center cursor-pointer hover:opacity-90"
                       v-if="item.role !== 'user'" @click="onChangeRole(index, 'user')">
                       设为普通角色</div>
                     <div
                       class="px-[12px] py-[8px] border text-gray-600 font-medium rounded text-center cursor-pointer hover:opacity-90"
                       v-if="item.role !== 'admin' && item.is_active" @click="onChangeRole(index, 'admin')">
-                      设为管理员</div>
+                      设为管理员</div> -->
                     <div
                       class="px-[12px] py-[8px] bg-blue-500 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
                       v-if="userStore.user.role === 'super' && item.is_active" @click="onChangeRole(index, 'super')">
@@ -82,6 +89,24 @@
             <div class="mb-2 font-medium text-sm">角色</div>
             <a-radio-group v-model:value="formState.is_admin" :options="rolesByCreate" />
           </a-form-item>
+          <div class="bg-gray-100 p-[12px] rounded mt-[-12px]" v-if="!formState.is_admin">
+            <div class="mb-2 font-medium text-[13px] text-gray-500">配置权限</div>
+            <a-checkbox-group v-model:value="formState.permissions" :options="permissionConst.options" />
+          </div>
+        </a-form>
+      </div>
+    </a-modal>
+    <a-modal v-model:open="permissionModalVisible" title="编辑权限" ok-text="确认" cancel-text="取消" @ok="handlePermisson">
+      <div class="my-[20px]">
+        <a-form :model="permissionFormState">
+          <a-form-item label="">
+            <div class="mb-2 font-medium text-sm">角色</div>
+            <a-radio-group v-model:value="permissionFormState.is_admin" :options="rolesByCreate" />
+          </a-form-item>
+          <div class="bg-gray-100 p-[12px] rounded mt-[-12px]" v-if="!permissionFormState.is_admin">
+            <div class="mb-2 font-medium text-[13px] text-gray-500">配置权限</div>
+            <a-checkbox-group v-model:value="permissionFormState.permissions" :options="permissionConst.options" />
+          </div>
         </a-form>
       </div>
     </a-modal>
@@ -126,6 +151,7 @@ import { useUserStore } from '@/stores/user'
 import { ROLE_NAMES } from '@/config'
 import Loading from '@/components/loading'
 import { message, Modal } from 'ant-design-vue'
+import { permissionConst } from "@/constants/form";
 
 const hasNext = ref(false)
 const page = ref(1)
@@ -135,7 +161,10 @@ const userStore = useUserStore()
 const formState = reactive({
   name: '',
   is_admin: false,
+  permissions: [],
 })
+const permissionFormState = reactive({})
+const permissionModalVisible = ref(false)
 const activeMoreMenu = ref(null);
 const isModalOpen = ref(false);
 const isUserInfoModalOpen = ref(false)
@@ -166,6 +195,25 @@ const onMoreMenuPopoverChange = (val) => {
   if (!val) {
     closeMoreMenu()
   }
+}
+
+const editPermissions = (index, item) => {
+  closeMoreMenu()
+  permissionModalVisible.value = true
+  permissionFormState.index = index
+  permissionFormState.is_admin = item.role === 'admin'
+  permissionFormState.permissions = item.permissions
+}
+
+const handlePermisson = async () => {
+  const { is_admin, permissions, index } = permissionFormState
+  await updateAccount(index, {
+    is_admin,
+    permissions: is_admin ? [] : permissions,
+    role: is_admin? 'admin' : 'user',
+  })
+  permissionModalVisible.value = false
+  fetchList()
 }
 
 const onChangeRole = (index, role) => {
@@ -254,7 +302,12 @@ const fetchList = async (page = 1) => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    userList.value = results
+    userList.value = results.map(item => {
+      item.permissionTexts = item.permissions.map(permission => {
+        return permissionConst.get(permission)?.label
+      }).join(' & ')
+      return item
+    })
     totalUserCount.value = count
   }
   loading.close()
@@ -273,14 +326,15 @@ const showModal = () => {
   isModalOpen.value = true;
 }
 const handleCreateUser = async () => {
-  const { name, is_admin } = formState
+  const { name, is_admin, permissions } = formState
   if (!name || !name.trim().length) {
     message.error('请输入姓名')
     return
   }
   const res = await accountApi.create({ 
     name,
-    is_admin: !!is_admin
+    is_admin: !!is_admin,
+    permissions: is_admin ? [] : permissions
   })
   if (res && res.code === 0) {
     message.success('创建成功')

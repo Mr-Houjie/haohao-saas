@@ -171,7 +171,7 @@ formStore.$subscribe(async (_, state) => {
         current_xiaoqu,
       }
     } else {
-      const userInfo = await userStore.getUserInfo()
+      const userInfo = await userStore.getUser()
       formState.value = {
         status: 0,
         name: '',

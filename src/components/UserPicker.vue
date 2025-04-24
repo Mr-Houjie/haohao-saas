@@ -83,6 +83,18 @@ watch(() => props.modelValue, (val) => {
   selectedUser.value = val
 })
 
+watch(() => props.defaultUser, (user) => {
+  if (!user) return
+  const findIndex = options.value.findIndex(item => item.value === user.id)
+  if (findIndex === -1) {
+    options.value.unshift({
+      label: user.name,
+      value: user.id,
+      avatar: user.avatar
+    })
+  }
+})
+
 const handleChange = (value, option) => {
   emit('update:modelValue', value)
   emit('change', value, option)

@@ -340,7 +340,7 @@ tagsStore.$subscribe((_, state) => {
 
 formStore.$subscribe(async (_, state) => {
   const { isOpen, payload } = state
-  const userInfo = await userStore.getUserInfo()
+  const userInfo = await userStore.getUser()
   if (isOpen) {
     if (payload) {
       const { related_users } = payload

@@ -16,7 +16,7 @@ const passwordFormData = ref({})
 
 const showEditProfileModal = async (trigger) => {
   isModalOpen.value = true
-  const userinfo = await userStore.getUserInfo()
+  const userinfo = await userStore.getUser()
   editFormData.value = {
     setup: trigger === 'setup',
     fileList: userinfo.avatar ? [{ url: userinfo.avatar }] : [],

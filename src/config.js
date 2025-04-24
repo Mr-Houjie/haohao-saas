@@ -13,3 +13,7 @@ export const ROLE_NAMES = {
     'user': '普通账号'
 }
 
+export const PERMISSIONS = {
+  CLIENT_ASSIGN: 'client_assign',
+  HOUSE_AUDIT: 'house_audit'
+}

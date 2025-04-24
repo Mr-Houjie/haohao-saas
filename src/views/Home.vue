@@ -1,5 +1,5 @@
 <template>
-  <section class="pr-[20px] leading-none">
+  <section class="pr-[20px] leading-none" v-if="dashboard">
     <nav
       class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
@@ -7,66 +7,74 @@
       </div>
     </nav>
     <div class="flex gap-[24px]">
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95">
+      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100 bg-linear-to-br from-[#ebecffc7] to-70% to-[transparent]">
+        <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="userAdd" />
           </div>
-          <div class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block">
+          <div class="mt-[4px] text-[16px] font-medium tracking-wider">
             客源
           </div>
         </div>
         <div class="flex flex-1">
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
-            <div class="text-[16px] font-medium text-gray-400">今日客源</div>
+            <div class="text-[16px] font-medium text-gray-500">今日客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
-              <!-- <span class="ml-[6px] text-red-500 text-[16px]">+5.2%</span> -->
+              <span class="text-[32px] text-black">{{ dashboard.clients.today_count }}</span>
+              <span class="ml-[6px] text-green-500 text-[15px]" :class="{'!text-red-500': dashboard.clients.today_change < 0}" v-if="dashboard.clients.today_change !== null">
+                {{ dashboard.clients.today_change > 0 ? '+' : '' }}{{ dashboard.clients.today_change }}%
+              </span>
             </div>
           </div>
           <div class="flex-1">
-            <div class="text-[16px] font-medium text-gray-400">本周客源</div>
+            <div class="text-[16px] font-medium text-gray-500">本周客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
-              <!-- <span class="ml-[6px] text-green-500 text-[16px]">-2%</span> -->
+              <span class="text-[32px] text-black">{{ dashboard.clients.week_count }}</span>
+              <span class="ml-[6px] text-green-500 text-[15px]" :class="{'!text-red-500': dashboard.clients.week_change < 0}" v-if="dashboard.clients.week_change !== null">
+                {{ dashboard.clients.week_change > 0 ? '+' : '' }}{{ dashboard.clients.week_change }}%
+              </span>
             </div>
           </div>
           <div class="flex-1">
-            <div class="text-[16px] font-medium text-gray-400">总客源</div>
+            <div class="text-[16px] font-medium text-gray-500">总客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
+              <span class="text-[32px] text-black">{{ dashboard.clients.total_count }}</span>
             </div>
           </div>
         </div>
       </div>
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded text-white bg-(--color-primary)/95">
+      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100 bg-linear-to-br from-[#ebecffc7] to-70% to-[transparent]">
+        <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="houseAdd" />
           </div>
-          <div class="mt-[4px] text-[16px] font-medium hidden tracking-wider xl:block">
+          <div class="mt-[4px] text-[16px] font-medium tracking-wider">
             房源
           </div>
         </div>
         <div class="flex flex-1">
           <div class="flex-1 pl-[20px] lg:pl-[40px]">
-            <div class="text-[16px] font-medium text-gray-400">今日房源</div>
+            <div class="text-[16px] font-medium text-gray-500">今日房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
-              <!-- <span class="ml-[6px] text-red-500 text-[16px]">+15%</span> -->
+              <span class="text-[32px] text-black">{{ dashboard.houses.today_count }}</span>
+              <span class="ml-[6px] text-green-500 text-[15px]" :class="{'!text-red-500': dashboard.houses.today_change < 0}" v-if="dashboard.houses.today_change !== null">
+                {{ dashboard.houses.today_change > 0 ? '+' : '' }}{{ dashboard.houses.today_change }}%
+              </span>
             </div>
           </div>
           <div class="flex-1">
-            <div class="text-[16px] font-medium text-gray-400">本周房源</div>
+            <div class="text-[16px] font-medium text-gray-500">本周房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
-              <!-- <span class="ml-[6px] text-green-500 text-[16px]">-3.1%</span> -->
+              <span class="text-[32px] text-black">{{ dashboard.houses.week_count }}</span>
+              <span class="ml-[6px] text-green-500 text-[15px]" :class="{'!text-red-500': dashboard.houses.week_change < 0}" v-if="dashboard.houses.week_change !== null">
+                {{ dashboard.houses.week_change > 0 ? '+' : '' }}{{ dashboard.houses.week_change }}%
+              </span>
             </div>
           </div>
           <div class="flex-1">
-            <div class="text-[16px] font-medium text-gray-400">总房源</div>
+            <div class="text-[16px] font-medium text-gray-500">总房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
-              <span class="text-[32px] text-black">♾️</span>
+              <span class="text-[32px] text-black">{{ dashboard.houses.total_count }}</span>
             </div>
           </div>
         </div>
@@ -267,9 +275,19 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
+import { dashboardApi } from '@/services'
+
+const dashboard = ref(null)
+
+const fetchData = async () => {
+  const res = await dashboardApi.index()
+  if (res && res.code === 0) {
+    dashboard.value = res.data
+  }
+}
 
 onMounted(async () => {
-  
+  fetchData()
 })
 </script>

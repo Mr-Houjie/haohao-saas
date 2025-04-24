@@ -327,43 +327,40 @@
                                     <div class="flex flex-col gap-y-[12px]">
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
-                                            <div class="flex items-center gap-x-[6px]"
-                                                :class="{ 'text-gray-400 font-normal': !house.related_users.owner }">
-                                                <Avatar :src="house.related_users.owner.avatar"
-                                                    class="rounded-full block w-[18px] h-[18px]"
-                                                    v-if="house.related_users.owner" />
-                                                <span>{{ house.related_users.owner?.name || '-' }}</span>
+                                            <div class="flex items-center gap-x-[6px]">
+                                                <User :user="house.related_users.owner" v-if="house.related_users.owner" />
+                                                <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">实堪方</div>
-                                            <div class="flex items-center gap-x-[6px]"
-                                                :class="{ 'text-gray-400 font-normal': !house.related_users.inspector }">
-                                                <Avatar :src="house.related_users.inspector.avatar"
-                                                    class="rounded-full block w-[18px] h-[18px]"
-                                                    v-if="house.related_users.inspector" />
-                                                <span>{{ house.related_users.inspector?.name || '-' }}</span>
+                                            <div class="flex items-center gap-x-[6px]">
+                                                <User :user="house.related_users.inspector" v-if="house.related_users.inspector" />
+                                                <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
-                                        <div class="flex flex-1">
+                                        <div class="flex flex-1 items-center">
                                             <div class="min-w-[65px] text-gray-400">钥匙方</div>
-                                            <div class="flex items-center gap-x-[6px]"
-                                                :class="{ 'text-gray-400 font-normal': !house.related_users.keyholder }">
-                                                <Avatar :src="house.related_users.keyholder.avatar"
-                                                    class="rounded-full block w-[18px] h-[18px]"
-                                                    v-if="house.related_users.keyholder" />
-                                                <span>{{ house.related_users.keyholder?.name || '-' }}</span>
+                                            <div class="flex items-center gap-x-[6px]">
+                                                <User :user="house.related_users.keyholder" v-if="house.related_users.keyholder" />
+                                                <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex">
                                             <div class="min-w-[65px] text-gray-400">首录方</div>
                                             <div class="flex items-center gap-x-[6px]">
-                                                <Avatar :src="house.related_users.creator.avatar"
-                                                    class="rounded-full block w-[18px] h-[18px]"
-                                                    v-if="house.related_users.creator" />
-                                                <span>{{ house.related_users.creator?.name || '-' }}</span>
+                                                <User :user="house.related_users.creator" v-if="house.related_users.creator" />
+                                                <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center pt-[12px] mt-[12px] border-t border-gray-100">
+                                    <div class=" text-gray-600 text-[15px] font-medium">钥匙</div>
+                                    <div class="text-blue-400 font-medium text-[13px] flex gap-x-[12px] ml-[35px]">
+                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('create')" v-if="!house.key_id">+添加钥匙</span>
+                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('edit')" v-if="house.key_id">编辑钥匙</span>
+                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('view')" v-if="house.key_id">查看钥匙</span>
                                     </div>
                                 </div>
                                 <div
@@ -393,14 +390,14 @@
                                         </div> -->
                                 </div>
                                 <div
-                                    class="border-t border-gray-100 pt-[8px] mt-[12px] mb-[8px] flex justify-between items-center">
+                                    class="border-t border-gray-100 pt-[8px] mt-[12px] flex justify-between items-center">
                                     <span class="text-gray-600 text-[15px] font-medium ">
                                         <span>小程序</span>
                                     </span>
                                 </div>
 
-                                <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
-                                    <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
+                                <div class="flex gap-[6px] whitespace-nowrap flex-wrap text-[13px] pt-[8px]">
+                                    <div class="flex flex-1 gap-x-[4px] text-gray-400"
                                         v-if="house.publish_status === 0">
                                         <span>该房源还未上架小程序</span>
                                     </div>
@@ -409,11 +406,11 @@
                                         <MobileOutlined />
                                         <span>申请上架房源到小程序</span>
                                     </div>
-                                    <div class="flex flex-1 gap-x-[4px] text-gray-400 py-[4px]"
+                                    <div class="flex flex-1 gap-x-[4px] text-gray-400"
                                         v-if="house.publish_status === 1">
                                         <span>房源上架小程序正在审核中......</span>
                                     </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 py-[4px] px-[12px] rounded"
+                                    <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 !py-[7px] px-[12px] rounded"
                                         v-if="house.publish_status === 2" @click="showPreviewQrcode">
                                         <QrcodeOutlined />
                                         <span>房源已上架｜点击预览</span>
@@ -426,7 +423,7 @@
                                     </div>
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
                                         @click="publishToggle(2)"
-                                        v-if="house.publish_status === 1 && userStore.user.isAdmin">
+                                        v-if="house.publish_status === 1 && hasHouseAuditPermisson">
                                         <MobileOutlined />
                                         <span>通过房源上架申请</span>
                                     </div>
@@ -469,9 +466,7 @@
                                         </div>
                                         <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                             <div class="flex items-center gap-x-[8px]">
-                                                <Avatar :src="item.creator.avatar"
-                                                    class="rounded-full block w-[18px] h-[18px]" />
-                                                <span>{{ item.creator.name }}</span>
+                                                <User :user="item.creator" />
                                             </div>
                                             <div class="ml-[12px]">
                                                 <span class="mr-[12px]">{{ formatTimeAgo(item.created_at) }}</span>
@@ -550,7 +545,8 @@
         v-if="house" />
     <ContactForm v-model:open="isContactModalOpen" @update="onUpdate" :id="props.id" :payload="contactFormPayload"
         v-if="house" />
-    <PreviewModal v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
+    <PreviewModal  v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
+    <keyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="props.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
 </template>
 
 <script setup>
@@ -569,6 +565,7 @@ import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import ContactForm from './ContactForm.vue'
+import keyForm from "./keyForm.vue";
 import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
@@ -585,6 +582,7 @@ import {
     propertyYearConst,
     publishStatusConst
 } from '@/constants/form'
+import { PERMISSIONS } from "@/config";
 
 const props = defineProps({
     open: Boolean,
@@ -599,6 +597,8 @@ const isPriceModalOpen = ref(false)
 const priceFormPayload = ref({})
 const isContactModalOpen = ref(false)
 const contactFormPayload = ref({})
+const isKeyFormModalOpen = ref(false)
+const keyFormMode = ref('')
 
 const loading = ref(false)
 const house = ref(null)
@@ -613,6 +613,7 @@ const isPreviewQrcodeOpen = ref(false)
 const previewQrcodeUrl = ref('')
 const editable = ref(false)
 const activeContactIndex = ref(0)
+const hasHouseAuditPermisson = ref(false)
 
 const prevContact = () => {
     if (activeContactIndex.value > 0) {
@@ -669,6 +670,11 @@ const showPriceForm = () => {
         price: house.value.price
     }
     isPriceModalOpen.value = true
+}
+
+const showKeyForm = (mode) => {
+    keyFormMode.value = mode
+    isKeyFormModalOpen.value = true
 }
 
 const showPreviewQrcode = async () => {
@@ -885,6 +891,7 @@ const fetchHouseInfo = async () => {
 
             const userInfo = userStore.user
             editable.value = userInfo.isAdmin || userInfo.id === related_users.creator?.id || userInfo.id === related_users.owner?.id
+            hasHouseAuditPermisson.value = await userStore.hasPermission(PERMISSIONS.HOUSE_AUDIT)
         }
     } finally {
         loading.value = false

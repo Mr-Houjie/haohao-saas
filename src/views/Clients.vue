@@ -148,7 +148,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" v-if="favoriteList.length">
+    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
       <h5 class="text-[16px]">收藏客源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-[12px] text-[14px] mt-[12px] flex-wrap">
         <div
@@ -162,22 +162,23 @@
       </div>
     </div>
     <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
-      <h5 class="relative text-[16px] flex justify-between">
+      <div class="relative text-[16px] flex justify-between">
         <div class="flex items-center gap-x-[12px]">
           <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
           <div class="cursor-pointer text-[14px] mt-[1px]" :class="{ 'animate-spin': isRefreshing }"
             @click="handleRefresh" title="刷新">
             <ReloadOutlined />
           </div>
-          <a class="absolute hao-btn left-[150px] !bg-blue-600 !py-[6px] !px-[24px] !text-[13px] !rounded"
+          <a class="relative hao-btn flex items-center !bg-blue-600 !py-[6px] !px-[16px] !text-[14px] !rounded mt-[-4px] ml-[12px]"
             @click="showAssignModal" v-if="selectedRows.length">
-            <span class="text-white font-bold">分配</span>
+            <DeploymentUnitOutlined class="text-[16px]" />
+            <span class="text-white font-bold ml-[6px]">开始分配</span>
             <span
               class="absolute top-[-4px] right-[-6px] bg-red-400 text-white rounded-full px-[4px] py-[2px] min-w-[18px] text-center font-medium">{{
             selectedRows.length }}</span>
           </a>
         </div>
-        <div class="flex gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
+        <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
             class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
             :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 0 }"
@@ -185,7 +186,7 @@
           >
             <span>公客</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 0 }"
             >{{ counters.open_count }}</span>
           </div>
@@ -193,17 +194,45 @@
             class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
             :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 3 }"
             @click="activeGroupToggle('pools', 3)"
-            v-if="userStore.user?.isAdmin"
+            v-if="hasAssignPermission"
           >
             <span>待分配</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-bold leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 3 }"
             >
               {{ counters.unassigned_count }}</span>
           </div>
+          <div class="w-[1px] bg-gray-200 h-[70%]"></div>
+          <div>
+            <a-dropdown :trigger="['click']" placement="bottomRight">
+              <a
+                class="border rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
+                :class="{ '!text-blue-600 !bg-blue-50': activeSorter }"
+                :style="{ width: activeSorter ? '140px' : '80px'}"
+                @click.prevent
+              >
+                <span v-if="activeSorter">{{ activeSorter.label }}</span>
+                <span v-else>排序</span>
+                <DownCircleFilled class="text-[13px]" />
+              </a>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item :key="index" v-for="(item, index) in clientSortConst.options" @click="sortItemClicked(item)">
+                    <div
+                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] font-medium text-gray-700"
+                      :class="{ '!text-blue-500': activeSorter && activeSorter.value === item.value }"
+                    >
+                      <span>{{ item.label }}</span>
+                      <CheckOutlined class="text-[12px]" v-if="activeSorter && activeSorter.value === item.value" />
+                    </div>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+          </div>
         </div>
-      </h5>
+      </div>
       <div class="mt-[12px]">
         <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading"
           :pagination="{
@@ -214,8 +243,8 @@
             showTotal: (total) => `共 ${total} 条`,
             onChange: handlePageChange
           }"
-          :rowSelection="userStore.user?.isAdmin ? rowSelection : null"
-          :rowKey="(record) => record.id" :scroll="{ x: 1550 }"
+          :rowSelection="hasAssignPermission ? rowSelection : null"
+          :rowKey="(record) => record.id" :scroll="{ x: 1580 }"
           :row-class-name="(record) => record.id === activeRowId ? 'active-table-row' : ''"
         >
           <template #bodyCell="{ column, text, record, index }">
@@ -236,14 +265,12 @@
             </template>
             <template v-if="column.dataIndex === 'owner'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.owner.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.owner.name }}</span>
+                <User :user="record.owner" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'source'">
               <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.source">
-                <Avatar class="rounded-full block w-[18px] h-[18px]" :src="record.source.avatar" />
-                <span class="text-gray-600 text-[13px]">{{ record.source.name }}</span>
+                <User :user="record.source" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'name'">
@@ -321,18 +348,19 @@ import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
-  FileSearchOutlined, ReloadOutlined
+  FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
+  DownCircleFilled, CheckOutlined
 } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
   roomConst, floorConst, directionConst, poolConst,
   decorationConst, ageConst, hasTrackingConst,
-  getBriefLabels,
-  clientLevelConst
+  getBriefLabels, clientLevelConst, clientSortConst
 } from '@/constants/form'
 import { formatDate, formatTimeAgo } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
+import { PERMISSIONS } from '@/config';
 
 const userStore = useUserStore()
 const tagsStore = useTagsStore()
@@ -350,6 +378,8 @@ const assignState = reactive({
   show: false,
   ownerId: null
 })
+// 是否有分配权限
+const hasAssignPermission = ref(false)
 
 const favoriteList = ref([])
 const favoriteTotalCount = ref(0)
@@ -358,6 +388,7 @@ const isActiveFilter = ref(false)
 const activeRowId = ref(null)
 const counters = ref(null)
 const activeGroup = ref({})
+const favoriteContainer = ref(null)
 
 const defaultFilterValues = {
   owner_id: null,
@@ -393,6 +424,7 @@ const rowSelection = reactive({
     disabled: !!record.owner || record.is_open
   }),
 })
+const activeSorter = ref(null)
 
 tagsStore.$subscribe((_, state) => {
   if (state.tags && state.tags['client']) {
@@ -404,6 +436,20 @@ tagsStore.$subscribe((_, state) => {
     clientTags.value = []
   }
 })
+
+const sortItemClicked = (item) => {
+  if (activeSorter.value && activeSorter.value.value === item.value) {
+    activeSorter.value = null
+  } else {
+    activeSorter.value = item
+  }
+  currentPage.value = 1
+  if (isActiveFilter.value) {
+    fetchClientsByFilter()
+  } else {
+    fetchList()
+  }
+}
 
 const showAssignModal = () => {
   assignState.show = true
@@ -431,6 +477,7 @@ const handleAssign = async () => {
     } else {
       fetchList()
     }
+    fetchCounters()
   }
   closeAssignModal()
 }
@@ -457,16 +504,23 @@ const onSeachResultSelected = (id) => {
   showProfile({ id })
 }
 
-onMounted(() => {
+onMounted(async () => {
   tagsStore.getTags()
   fetchFavoriteList()
   fetchList()
   fetchCounters()
+  hasAssignPermission.value = await userStore.hasPermission(PERMISSIONS.CLIENT_ASSIGN)
 })
 
 const fetchList = async () => {
   tableLoading.value = true
-  const res = await clientsApi.list({ page: currentPage.value })
+  const payload = {
+    page: currentPage.value
+  }
+  if (activeSorter.value) {
+    payload.sort = activeSorter.value.value
+  }
+  const res = await clientsApi.list(payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
@@ -595,6 +649,9 @@ const fetchClientsByFilter = async () => {
   const payload = {
     ...filterState.value
   }
+  if (activeSorter.value) {
+    payload.sort = activeSorter.value.value
+  }
 
   if (payload.created_at_range && payload.created_at_range.length > 1) {
     payload.created_at_range = [payload.created_at_range[0].startOf('day').valueOf(), payload.created_at_range[1].endOf('day').valueOf()]
@@ -648,8 +705,13 @@ const handlePageChange = (page) => {
   } else {
     fetchList()
   }
+
+  let top = 0
+  if (favoriteContainer.value) {
+    top = favoriteContainer.value.clientHeight
+  }
   document.getElementById('mainScroll')?.scrollTo({
-    top: 0
+    top
   })
 }
 
