@@ -274,7 +274,7 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'name'">
-              <a class="!text-(--color-primary) font-medium inline-block leading-[16px]" @click="showProfile(record)">{{
+              <a class="!text-(--color-primary) font-medium inline-block leading-[16px] break-all" @click="showProfile(record)">{{
           text }}</a>
             </template>
             <template v-if="column.dataIndex === 'created_at'">

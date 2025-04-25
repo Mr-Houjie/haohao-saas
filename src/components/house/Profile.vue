@@ -565,7 +565,7 @@ import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import ContactForm from './ContactForm.vue'
-import keyForm from "./keyForm.vue";
+import keyForm from './keyForm.vue';
 import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
@@ -718,10 +718,6 @@ const publishToggle = (status) => {
         const images = house.value.groupPreviewImages
         if (!images || images.length === 0) {
             showContent('提示', '缺少房源图片，请补充相关资料后再提交申请')
-            return
-        }
-        if (!house.value.certificate_files || house.value.certificate_files.length === 0) {
-            showContent('提示', '缺少房产证，请补充相关资料后再提交申请')
             return
         }
         content = '确定提交房源上架申请吗？'

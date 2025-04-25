@@ -53,11 +53,6 @@
               allowClear></a-select>
           </a-form-item>
         </a-col>
-        <a-col :span="8">
-          <a-form-item label="录入时间" name="created_at">
-            <a-date-picker style="width:100%;" v-model:value="formState.created_at" placeholder="请选择录入时间" />
-          </a-form-item>
-        </a-col>
       </a-row>
       <a-row :gutter="16">
         <a-col :span="24">
@@ -76,13 +71,13 @@
         <a-col :span="6">
           <a-form-item label="来源人" name="source_id">
             <UserPicker placeholder="请选择来源人" v-model="formState.source_id" :defaultUser="formState.source"
-              :disabled="!!formStore.payload" />
+            :disabled="!formState.canChangeOwner" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="咨询师" name="consultant_id">
             <UserPicker placeholder="请选择咨询师" v-model="formState.consultant_id" :defaultUser="formState.consultant"
-              :disabled="!!formStore.payload" />
+            :disabled="!formState.canChangeOwner" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
@@ -250,11 +245,6 @@ const onSubmit = async () => {
     }
     if (values.current_xiaoqu_id) {
       values.current_xiaoqu_name = formState.value.current_xiaoqu_name
-    }
-    if (values['created_at']) {
-      values['created_at'] = values['created_at'].startOf('day').format('YYYY-MM-DD HH:mm:ss.SSSSSS')
-    } else {
-      delete values.created_at
     }
     if (formState.value.id) {
       res = await clientsApi.update(formState.value.id, values)

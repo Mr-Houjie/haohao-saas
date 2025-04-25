@@ -219,7 +219,7 @@
                                     <div>
                                         <div class="flex flex-1 gap-x-[12px] leading-[18px]">
                                             <div class="min-w-[40px] text-gray-400">备注</div>
-                                            <div class="font-medium"
+                                            <div class="font-medium whitespace-pre-wrap break-all"
                                                 :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.remark }">
                                                 {{ client.formatedRequirements.remark || '-' }}
                                             </div>
@@ -413,12 +413,6 @@ const fetchClientInfo = async () => {
             }
             client.value.statusLabel = statusConst.get(res.data.status || 0).label
             client.value.levelLabel = res.data.level ? clientLevelConst.get(res.data.level)?.label : null
-            client.value.tags = (res.data.tags || []).map(tag => {
-                return {
-                    value: tag.id,
-                    label: tag.label
-                }
-            })
         }
     } finally {
         loading.value = false
