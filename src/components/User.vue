@@ -14,8 +14,8 @@
             </div>
         </template>
         <div class="flex items-center whitespace-nowrap gap-x-[6px]" :style="rootStyle">
-            <img class="object-cover rounded-full block w-[18px] h-[18px] max-w-none" :src="user.avatar || DEFAULT_AVATAR_URL" :style="avatarStyle" />
-            <span class="cursor-default">{{ user.name }}</span>
+            <img class="object-cover rounded-full block w-[20px] h-[20px] max-w-none" :src="user.avatar || DEFAULT_AVATAR_URL" :style="avatarStyle" />
+            <span class="cursor-default" v-if="showName">{{ user.name }}</span>
         </div>
     </a-popover>
 </template>
@@ -34,6 +34,10 @@ defineProps({
     avatarStyle: {
         type: Object,
         default: () => ({})
+    },
+    showName: {
+        type: Boolean,
+        default: true
     }
 })
 </script>

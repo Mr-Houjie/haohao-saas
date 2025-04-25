@@ -92,7 +92,9 @@
                                 <div class="flex flex-1">
                                     <div class="min-w-[65px] text-gray-400">归属人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <User :user="client.owner" v-if="client.owner" />
+                                        <div class="flex flex-wrap gap-x-[8px]" v-if="client.owners.length">
+                                            <User :user="item" :show-name="client.owners.length <= 2" v-for="(item, index) in client.owners" :key="index" />
+                                        </div>
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>

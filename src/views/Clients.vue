@@ -220,7 +220,7 @@
                 <a-menu>
                   <a-menu-item :key="index" v-for="(item, index) in clientSortConst.options" @click="sortItemClicked(item)">
                     <div
-                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] font-medium text-gray-700"
+                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] text-gray-700"
                       :class="{ '!text-blue-500': activeSorter && activeSorter.value === item.value }"
                     >
                       <span>{{ item.label }}</span>
@@ -254,7 +254,7 @@
                   class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]"
                   v-if="record.is_open">
                   <span
-                    class="absolute top-[-2px] left-[-3px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
+                    class="absolute top-[-2px] left-[-2px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
                 </div>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
                 <span>{{ index + 1 }}</span>
@@ -263,9 +263,9 @@
             <template v-if="column.dataIndex === 'status'">
               <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
             </template>
-            <template v-if="column.dataIndex === 'owner'">
-              <div class="flex items-center whitespace-nowrap gap-x-[4px]" v-if="record.owner">
-                <User :user="record.owner" />
+            <template v-if="column.dataIndex === 'owners'">
+              <div class="flex items-center flex-wrap gap-[4px]" v-if="record.owners.length">
+                <User :user="item" :show-name="record.owners.length < 2" v-for="(item, index) in record.owners" :key="index" />
               </div>
             </template>
             <template v-if="column.dataIndex === 'source'">
@@ -574,7 +574,8 @@ const columns = [
   },
   {
     title: '归属人',
-    dataIndex: 'owner'
+    dataIndex: 'owners',
+    width: 105,
   },
   {
     title: '等级',

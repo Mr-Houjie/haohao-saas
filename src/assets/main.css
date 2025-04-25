@@ -115,9 +115,12 @@ dd {
 }
 
 .client-status-2,
-.client-status-3,
 .house-status-3 {
     @apply leading-none rounded whitespace-nowrap bg-gray-200 text-gray-400 font-medium text-[13px] px-[8px] py-[4px];
+}
+
+.client-status-3 {
+    @apply leading-none rounded whitespace-nowrap bg-blue-500 text-white font-medium text-[13px] px-[8px] py-[4px];
 }
 
 .client-status-4, .house-status-2 {
@@ -127,7 +130,10 @@ dd {
     @apply leading-none rounded whitespace-nowrap bg-gray-100 border text-gray-400 font-medium text-[13px] px-[8px] py-[3px];
 }
 .house-status-0 {
-    @apply leading-none rounded whitespace-nowrap bg-[#fef4df] text-[#FF9800] font-medium text-[13px] px-[8px] py-[4px];
+    @apply leading-none rounded whitespace-nowrap bg-blue-500 text-white font-medium text-[13px] px-[8px] py-[4px];
+}
+.house-status-4 {
+    @apply leading-none rounded whitespace-nowrap bg-gray-200 text-gray-400 font-medium text-[13px] px-[8px] py-[4px];
 }
 
 .house-publish-status-0 {

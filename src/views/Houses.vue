@@ -214,7 +214,7 @@
                 <a-menu>
                   <a-menu-item :key="index" v-for="(item, index) in houseSortConst.options" @click="sortItemClicked(item)">
                     <div
-                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] font-medium text-gray-700"
+                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] text-gray-700"
                       :class="{ '!text-blue-500': activeSorter && activeSorter.value === item.value }"
                     >
                       <span>{{ item.label }}</span>

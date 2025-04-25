@@ -104,7 +104,7 @@ onMounted(async () => {
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">头像</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
-                <div class="w-18 h-18 rounded-full overflow-hidden" v-if="userStore.user">
+                <div class="w-[72px] h-[72px] rounded-full overflow-hidden" v-if="userStore.user">
                   <img class="w-full h-full object-cover" :src="userStore.user.avatar || DEFAULT_AVATAR_URL" alt="avatar" />
                 </div>
               </dd>

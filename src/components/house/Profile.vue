@@ -720,6 +720,10 @@ const publishToggle = (status) => {
             showContent('提示', '缺少房源图片，请补充相关资料后再提交申请')
             return
         }
+        if (!house.value.certificate_files || house.value.certificate_files.length === 0) {
+            showContent('提示', '缺少房产证，请补充相关资料后再提交申请')
+            return
+        }
         content = '确定提交房源上架申请吗？'
     } else if (status === 2) {
         content = '确定通过该房源的上架申请吗？'

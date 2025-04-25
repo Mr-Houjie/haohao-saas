@@ -67,31 +67,39 @@ export const statusConst = {
             value: 1
         },
         {
-            label: "无效客",
-            value: 2
+            label: "我司成交",
+            value: 3
         },
         {
-            label: "成交客",
-            value: 3
+            label: "他司成交",
+            value: 5
         },
         {
             label: "暂缓客",
             value: 4
-        }
+        },
+        {
+            label: "无效客",
+            value: 2
+        },
     ],
     get: (val) => _get.call(statusConst, val)
 }
 
 export const houseStatusConst = {
-    key: "status",
+    key: "housestatus",
     options: [
-        {
-            label: "已售",
-            value: 0
-        },
         {
             label: "在售",
             value: 1
+        },
+        {
+            label: "我司售出",
+            value: 0
+        },
+        {
+            label: "他司售出",
+            value: 4
         },
         {
             label: "暂缓",
@@ -409,6 +417,10 @@ export const channelConst = {
         {
             label: "小区业主",
             value: "小区业主"
+        },
+        {
+            label: "合伙人",
+            value: "合伙人"
         }
     ]
 }

@@ -1,5 +1,5 @@
 <template>
-  <a-modal v-model:open="formStore.isOpen" :title="!formStore.payload ? '添加客源' : '编辑客源'" :width="720"
+  <a-modal v-model:open="formStore.isOpen" :title="!formStore.payload ? '添加客源' : '编辑客源'" :width="780"
     :mask-closable="false" ok-text="保存" cancel-text="取消" @ok="onSubmit" @close="formStore.close" :zIndex="1001"
     :class="{ 'long-form-modal': true }">
     <a-form :model="formState" :rules="rules" layout="vertical" autocomplete="off" ref="formRef">
@@ -34,9 +34,9 @@
           </a-form-item>
         </a-col>
         <a-col :span="8">
-          <a-form-item label="来源人" name="source_id">
-            <UserPicker placeholder="请选择来源人" v-model="formState.source_id" :defaultUser="formState.source"
-              :disabled="!!formStore.payload" />
+          <a-form-item label="标签" name="tags">
+            <a-select v-model:value="formState.tags" mode="multiple" :maxTagCount="1" :options="clientTags"
+              placeholder="请选择标签" allowClear></a-select>
           </a-form-item>
         </a-col>
       </a-row>
@@ -54,9 +54,8 @@
           </a-form-item>
         </a-col>
         <a-col :span="8">
-          <a-form-item label="标签" name="tags">
-            <a-select v-model:value="formState.tags" mode="multiple" :maxTagCount="1" :options="clientTags"
-              placeholder="请选择标签" allowClear></a-select>
+          <a-form-item label="录入时间" name="created_at">
+            <a-date-picker style="width:100%;" v-model:value="formState.created_at" placeholder="请选择录入时间" />
           </a-form-item>
         </a-col>
       </a-row>
@@ -69,14 +68,26 @@
       </a-row>
       <div class="font-medium text-[15px] mb-[8px] text-gray-400">相关人员</div>
       <a-row :gutter="16">
-        <a-col :span="8">
+        <a-col :span="6">
           <a-form-item label="首录人">
             <a-input :value="formState.creator?.name" disabled />
           </a-form-item>
         </a-col>
-        <a-col :span="8">
-          <a-form-item label="归属人" name="owner_id">
-            <UserPicker placeholder="请选择归属人" v-model="formState.owner_id" :default-user="formState.owner"
+        <a-col :span="6">
+          <a-form-item label="来源人" name="source_id">
+            <UserPicker placeholder="请选择来源人" v-model="formState.source_id" :defaultUser="formState.source"
+              :disabled="!!formStore.payload" />
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="咨询师" name="consultant_id">
+            <UserPicker placeholder="请选择咨询师" v-model="formState.consultant_id" :defaultUser="formState.consultant"
+              :disabled="!!formStore.payload" />
+          </a-form-item>
+        </a-col>
+        <a-col :span="6">
+          <a-form-item label="归属人" name="owner_ids">
+            <UserPicker placeholder="请选择归属人" multiple :max-tag-count="1" v-model="formState.owner_ids" :default-user="formState.owners"
               :disabled="!formState.canChangeOwner" />
           </a-form-item>
         </a-col>
@@ -145,12 +156,12 @@ const formState = ref({
   status: 0,
   name: '',
   phone: '',
-  gender: '',
+  gender: null,
   source_id: null,
-  owner_id: null,
+  owner_ids: null,
   remark: '',
   weixin: '',
-  source_channel: '',
+  source_channel: null,
   canChangeOwner: true
 });
 
@@ -162,13 +173,15 @@ formStore.$subscribe(async (_, state) => {
         id: payload.current_xiaoqu_id,
         name: payload.current_xiaoqu_name
       } : null
-
+      const owner_ids = payload.owners?.map(item => item.id) || []
       formState.value = {
         ...payload,
-        owner_id: payload.owner?.id,
+        owner_ids: owner_ids,
         source_id: payload.source?.id,
-        canChangeOwner: userStore.user.isAdmin || payload.owner?.id === userStore.user.id,
+        consultant_id: payload.consultant?.id,
+        canChangeOwner: userStore.user.isAdmin || owner_ids.includes(userStore.user.id) || payload.creator?.id === userStore.user.id,
         current_xiaoqu,
+        created_at: null
       }
     } else {
       const userInfo = await userStore.getUser()
@@ -179,9 +192,10 @@ formStore.$subscribe(async (_, state) => {
         gender: null,
         source_id: null,
         owner_id: null,
+        consultant_id: null,
         remark: '',
         weixin: '',
-        source_channel: '',
+        source_channel: null,
         creator: {
           id: userInfo.id,
           name: userInfo.name
@@ -236,6 +250,11 @@ const onSubmit = async () => {
     }
     if (values.current_xiaoqu_id) {
       values.current_xiaoqu_name = formState.value.current_xiaoqu_name
+    }
+    if (values['created_at']) {
+      values['created_at'] = values['created_at'].startOf('day').format('YYYY-MM-DD HH:mm:ss.SSSSSS')
+    } else {
+      delete values.created_at
     }
     if (formState.value.id) {
       res = await clientsApi.update(formState.value.id, values)
