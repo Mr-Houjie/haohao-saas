@@ -83,3 +83,43 @@ export const authedUsersStorage = {
         return localStorage.removeItem(authedUsersStorage._key)
     }
 }
+
+export const commonUsersStorage = {
+    _key: 'common_selected_users',
+    getAll: () => {
+        const values = localStorage.getItem(commonUsersStorage._key)
+        if (!values) {
+            return []
+        }
+        let users = []
+        try {
+            users = JSON.parse(values) || []
+        } catch(e) {
+            console.error(e)
+        }
+        return users
+    },
+    set: (item) => {
+        const maxLength = 10
+        const values = localStorage.getItem(commonUsersStorage._key)
+        let users = []
+        try {
+            users = JSON.parse(values) || []
+        } catch (e) {
+            console.error(e)
+        }
+        const index = users.findIndex(elem => elem.value === item.value)
+        if (index !== -1) {
+            users.splice(index, 1)
+        }
+        users.unshift(item)
+        if (users.length > maxLength) {
+            users = users.slice(0, maxLength)
+        }
+        localStorage.setItem(commonUsersStorage._key, JSON.stringify(users))
+        return users
+    },
+    clear: () => {
+        return localStorage.removeItem(commonUsersStorage._key)
+    }
+}

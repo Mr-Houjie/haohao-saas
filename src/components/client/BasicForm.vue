@@ -71,19 +71,19 @@
         <a-col :span="6">
           <a-form-item label="来源人" name="source_id">
             <UserPicker placeholder="请选择来源人" v-model="formState.source_id" :defaultUser="formState.source"
-            :disabled="!formState.canChangeOwner" />
+            :disabled="!formState.canChangeOwner" placement="topLeft" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="咨询师" name="consultant_id">
             <UserPicker placeholder="请选择咨询师" v-model="formState.consultant_id" :defaultUser="formState.consultant"
-            :disabled="!formState.canChangeOwner" />
+            :disabled="!formState.canChangeOwner" placement="topLeft" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="归属人" name="owner_ids">
             <UserPicker placeholder="请选择归属人" multiple :max-tag-count="1" v-model="formState.owner_ids" :default-user="formState.owners"
-              :disabled="!formState.canChangeOwner" />
+              :disabled="!formState.canChangeOwner" placement="topLeft" />
           </a-form-item>
         </a-col>
       </a-row>

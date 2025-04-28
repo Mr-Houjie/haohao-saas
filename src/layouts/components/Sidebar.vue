@@ -7,7 +7,7 @@
           <img class="block h-[32px] mr-[12px]" src="https://cdn.amillion.cn/saas/assets/logo-text.png" />
         </div>
       </h1>
-      <div class="flex w-full flex-col gap-y-[3px] mt-[16px] font-bold text-gray-600">
+      <div class="flex w-full flex-col gap-y-[3px] mt-[12px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in mainMenus" :key="index">
           <div class="flex items-center rounded py-[8px] px-[16px]"
             :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
@@ -19,7 +19,7 @@
           </div>
         </router-link>
       </div>
-      <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">账户</div>
+      <div class="font-bold mt-[12px] mb-[8px] text-[18px] text-gray-400">账户</div>
       <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
           <div class="flex items-center py-[8px] px-[16px]"
@@ -35,7 +35,7 @@
           </div>
         </router-link>
       </div>
-      <div class="font-bold mt-[24px] mb-[12px] text-[18px] text-gray-400">快捷操作</div>
+      <div class="font-bold mt-[12px] mb-[8px] text-[18px] text-gray-400">快捷操作</div>
       <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <a class="group rounded-full cursor-pointer hover:bg-white hover:text-black hover:inset-ring-2"
           v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
@@ -184,9 +184,14 @@ const accountMenus = [
     icon: 'userGroup'
   },
   {
+    name: '工作统计',
+    path: '/performance',
+    icon: 'performance'
+  },
+  {
     name: '企业配置',
     path: '/organization',
-    icon: 'userGroup'
+    icon: 'organization'
   }
 ]
 

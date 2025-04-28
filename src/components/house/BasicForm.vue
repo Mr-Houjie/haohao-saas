@@ -155,7 +155,7 @@
           </a-col>
           <a-col :span="12">
             <a-form-item label="房源标签" name="marks">
-              <a-select v-model:value="formState.marks" mode="tags" :maxTagCount="1" :options="houseTags"
+              <a-select v-model:value="formState.marks" mode="multiple" :maxTagCount="1" :options="houseTags"
                 placeholder="请选择房源标签" allowClear></a-select>
             </a-form-item>
           </a-col>

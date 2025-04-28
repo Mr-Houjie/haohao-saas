@@ -105,8 +105,8 @@
                                                 <div class="text-gray-400 text-[12px]">楼层</div>
                                             </div>
                                             <div class="flex-2">
-                                                <div class="text-[15px] font-medium" v-if="house.inner_area">
-                                                    <span>80</span>
+                                                <div class="text-[15px] font-medium" v-if="house.defangRation">
+                                                    <span>{{  house.defangRation }}</span>
                                                     <span class="text-[12px] font-normal">%</span>
                                                 </div>
                                                 <div class="text-gray-400" v-else>-</div>
@@ -546,7 +546,7 @@
     <ContactForm v-model:open="isContactModalOpen" @update="onUpdate" :id="props.id" :payload="contactFormPayload"
         v-if="house" />
     <PreviewModal  v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
-    <keyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="props.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
+    <KeyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="props.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
 </template>
 
 <script setup>
@@ -565,7 +565,7 @@ import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import ContactForm from './ContactForm.vue'
-import keyForm from './keyForm.vue';
+import KeyForm from './KeyForm.vue';
 import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
@@ -803,6 +803,9 @@ const fetchHouseInfo = async () => {
                 viewing_time: viewingTimeConst.get(viewing_time)?.label,
                 holding_years: propertyYearConst.get(holding_years)?.label,
                 level: houseLevelConst.get(house.value.level)?.label,
+            }
+            if (res.data.inner_area) {
+                house.value.defangRation = (res.data.inner_area / res.data.area * 100).toFixed(1)
             }
             const groupAllPhotos = []
             photoConst.options.forEach(option => {

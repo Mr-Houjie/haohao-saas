@@ -1,0 +1,302 @@
+<template>
+  <section class="pr-[20px] h-full overflow-y-auto"
+      v-loadmore="loadMore"
+      :loadMore-disabled="!hasNext"
+      :loadmore-distance="100"
+      @scroll="onScroll"
+    >
+    <nav
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
+      <div class="text-[20px] font-bold flex items-center leading-[30px]">
+        <span>工作统计</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-x-[12px]">
+          <div>
+            <UserPicker style="width:250px;" placeholder="请选择要查看的人员" multiple :max-tag-count="1" v-model="formState.user_ids" placement="topLeft" />
+          </div>
+          <div class="flex border text-[13px] border-[#d9d9d9] bg-white text-gray-500 rounded cursor-pointer font-medium overflow-hidden">
+            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-1)" :class="{'!text-white bg-blue-500': activeRangeTab === -1}">昨天</span>
+            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-7)" :class="{'!text-white bg-blue-500': activeRangeTab === -7}">过去7天</span>
+            <span class="py-[9px] px-[12px]" @click="setDateRange(-30)" :class="{'!text-white bg-blue-500': activeRangeTab === -30}">过去30天</span>
+          </div>
+          <a-range-picker
+            style="width:250px;"
+            v-model:value="formState.dateRange"
+            :disabled-date="(current) => current && current > dayjs().endOf('day')"
+            @change="onPickerChange"
+          />
+        </div>
+      </div>
+    </nav>
+    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border-1 border-gray-100">
+      <div class="flex items-center max-w-[600px] m-auto">
+        <ul class="divide-y divide-gray-50">
+          <li class="p-[12px] leading-none" v-for="(item, index) in userList" :key="index">
+            <div class="flex items-center justify-between gap-x-[24px]">
+              <div class="flex flex-col items-center min-w-[60px]">
+                <div class="w-[42px] h-[42px] flex-none rounded-full bg-gray-100">
+                  <Avatar class="w-full h-full rounded-full object-cover" :src="item.avatar" />
+                </div>
+                <div class="text-[14px] text-gray-600 mt-[6px] font-medium">
+                  <span>{{ item.name }}</span>
+                </div>
+              </div>
+              <div class="flex-1">
+                <div class="flex gap-x-[24px]">
+                  <div class="flex items-center gap-x-[24px]">
+                    <div
+                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0}"
+                      @click="itemDetailClicked(item.id, 'client_create')"
+                    >
+                      <div class="text-[15px]">客户录入</div>
+                      <div class="flex items-baseline justify-between mt-[8px]">
+                        <div>
+                          <span class="text-[20px] font-bold text-black">{{ item.clients.created }}</span>
+                          <span class="ml-[3px] text-gray-400 text-[12px]">个</span>
+                        </div>
+                        <div class="ml-[8px] text-[12px]" v-if="item.clients.created > 0">
+                          <RightCircleOutlined />
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.tracking > 0}"
+                      @click="itemDetailClicked(item.id, 'client_tracking')"
+                    >
+                      <div class="text-[15px]">客户跟进</div>
+                      <div class="flex items-baseline justify-between mt-[8px]">
+                        <div>
+                          <span class="text-[20px] font-bold text-black">{{ item.clients.tracking }}</span>
+                          <span class="ml-[3px] text-gray-400 text-[12px]">条</span>
+                        </div>
+                        <div class="ml-[8px] text-[12px]" v-if="item.clients.tracking > 0">
+                          <RightCircleOutlined />
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.created > 0}"
+                      @click="itemDetailClicked(item.id, 'house_create')"
+                    >
+                      <div class="text-[15px]">房源录入</div>
+                      <div class="flex items-baseline justify-between mt-[8px]">
+                        <div>
+                          <span class="text-[20px] font-bold text-black">{{ item.houses.created }}</span>
+                          <span class="ml-[3px] text-gray-400 text-[12px]">套</span>
+                        </div>
+                        <div class="ml-[8px] text-[12px]" v-if="item.houses.created > 0">
+                          <RightCircleOutlined />
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.tracking > 0}"
+                      @click="itemDetailClicked(item.id, 'house_tracking')"
+                    >
+                      <div class="text-[15px]">房源跟进</div>
+                      <div class="flex items-baseline justify-between mt-[8px]">
+                        <div>
+                          <span class="text-[20px] font-bold text-black">{{ item.houses.tracking }}</span>
+                          <span class="ml-[3px] text-gray-400 text-[12px]">条</span>
+                        </div>
+                        <div class="ml-[8px] text-[12px]" v-if="item.houses.tracking > 0">
+                          <RightCircleOutlined />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <a-drawer
+    v-model:open="isOpen" :title="detailInfo.title" placement="right" width="50vw"
+    :header-style="{ border: 'none', background: 'var(--color-bg)' }"
+    :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
+    :closable="false">
+    <div>
+      <template v-if="['client_create', 'house_create'].includes(detailInfo.type)">
+        <div class="py-[6px] border-b border-gray-100" v-for="(item, index) in detailInfo.results" :key="index">
+          <div>{{ item.created_at }}</div>
+          <div class="text-black font-medium">
+            <span class="text-blue-500 mr-[8px]">{{ detailInfo.type === 'client_create' ? '录入了客户' : '录入了房源' }}</span> {{ item.detail.name }}</div>
+        </div>
+      </template>
+      <template v-if="['house_tracking', 'client_tracking'].includes(detailInfo.type)">
+        <div class="py-[8px]" v-for="(item, index) in detailInfo.results" :key="index">
+          <div>{{ item.created_at }}</div>
+          <div class="text-black font-medium">
+            <span class="text-blue-500">{{ detailInfo.type === 'house_tracking' ? '跟进了房源' : '跟进了客户' }}</span>
+            <span class="border-b mx-[6px]">{{ item.name }}</span>
+            <span class="text-blue-500">【{{ item.detail.label }}】</span>
+          </div>
+          <div class="bg-gray-100 rounded px-[12px] py-[6px] mt-[6px]">
+            <div class="text-gray-700 leading-[18px] text-[13px]">
+              {{ item.detail.content }}
+            </div>
+            <div class="flex gap-[12px] mt-[6px]" v-if="item.detail.attachments.length">
+                <a-image-preview-group>
+                    <a-image :width="80" :height="80" :src="image"
+                        :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                        v-for="(image, index) in item.detail.attachments" :key="index" />
+                </a-image-preview-group>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+    <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-105 active:scale-98"
+      @click="close">
+      <IconBase width="24" height="24" name="close" />
+    </div>
+  </a-drawer>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, watch } from "vue"
+import dayjs from 'dayjs'
+import { dashboardApi } from '@/services'
+import Loading from '@/components/loading'
+// import { message, Modal } from 'ant-design-vue'
+import UserPicker from '@/components/UserPicker.vue'
+import { RightCircleOutlined } from '@ant-design/icons-vue'
+
+const typeConfigs = {
+  client_create: {
+    title: '客户录入',
+  },
+  client_tracking: {
+    title: '客户跟进',
+  },
+  house_create: {
+    title: '房源录入',
+  },
+  house_tracking: {
+    title: '房源跟进',
+  }
+}
+
+const hasNext = ref(false)
+const page = ref(1)
+const userList = ref([])
+const formState = reactive({
+  user_ids: [],
+  dateRange: [dayjs().startOf('day'), dayjs().endOf('day')]
+})
+const activeRangeTab = ref(null)
+
+const isOpen = ref(false)
+const detailInfo = ref({})
+
+const close = () => {
+  isOpen.value = false
+}
+
+const fetchList = async (page = 1) => {
+  let loading
+  if (page === 1) {
+    loading = Loading.show({
+      text: '加载中...',
+      mask: false
+    })
+  }
+  const payload = {
+    page
+  }
+  if (formState.user_ids.length > 0) {
+    payload.user_ids = formState.user_ids.join(',')
+  }
+  if (formState.dateRange && formState.dateRange.length > 0) {
+    const [start, end] = formState.dateRange
+    payload.date_range = [start.startOf('day').valueOf(), end.endOf('day').valueOf()].join(',')
+  }
+  const res = await dashboardApi.performance(payload)
+  if (res && res.code === 0) {
+    const { results, has_next } = res.data
+    hasNext.value = has_next
+    if (page === 1) {
+      userList.value = results
+    } else {
+      userList.value = [...userList.value, ...results]
+    }
+  }
+  loading && loading.close()
+}
+
+const fetchDetail = async (userId, type = 'client_create', page) => {
+  let loading
+  if (page === 1) {
+    loading = Loading.show({
+      text: '加载中...',
+      mask: false
+    })
+  }
+  const payload = {
+    page,
+    user_id: userId,
+    type
+  }
+  if (formState.dateRange && formState.dateRange.length > 0) {
+    const [start, end] = formState.dateRange
+    payload.date_range = [start.startOf('day').valueOf(), end.endOf('day').valueOf()].join(',')
+  }
+  const res = await dashboardApi.performanceDetail(payload)
+  if (res && res.code === 0) {
+    const { results } = res.data
+    detailInfo.value = {
+      title: `${typeConfigs[type].title}(${results.length})`,
+      type,
+      results
+    }
+    isOpen.value = true
+  }
+  loading && loading.close()
+}
+
+const itemDetailClicked = (userId, type) => {
+  fetchDetail(userId, type, 1)
+}
+
+const loadMore = () => {
+  page.value += 1
+  fetchList(page.value)
+}
+
+onMounted(async () => {
+  fetchList()
+})
+
+watch(() => formState, async () => {
+  page.value = 1
+  fetchList()
+}, { deep: true })
+
+const setDateRange = (days) => {
+  const end = dayjs().subtract(1, 'day').endOf('day')
+  let start
+  
+  if (days === -1) {
+    start = end.startOf('day')
+  } else if (days === -7) {
+    start = end.subtract(6, 'day').startOf('day')
+  } else if (days === -30) {
+    start = end.subtract(29, 'day').startOf('day')
+  }
+
+  activeRangeTab.value = days
+  
+  formState.dateRange = [start, end]
+}
+const onPickerChange = () => {
+  activeRangeTab.value = null
+}
+</script>

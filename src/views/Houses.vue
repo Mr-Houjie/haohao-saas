@@ -257,7 +257,7 @@
                     <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vrs.length">VR</span>
                     <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-90" v-if="record.layout_imgs.length">户型图</span>
                     <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-90" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
-                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-90" v-if="record.publish_status === 2 && !record.certificate_files.length">无房产证</span>
+                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-90" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
                   </div>
                 </div>
               </div>

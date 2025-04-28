@@ -77,6 +77,14 @@ const router = createRouter({
       },
     },
     {
+      path: '/performance',
+      name: 'performance',
+      component: () => import('../views/Performance.vue'),
+      meta: {
+        layout: 'app',
+      },
+    },
+    {
       path: '/:pathMatch(.*)',
       redirect: '/',
     }

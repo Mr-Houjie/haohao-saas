@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { API_BASE_URL } from '@/config';
-import { authStorage, authedUsersStorage } from '@/utils/storage';
+import { authStorage, authedUsersStorage, commonUsersStorage } from '@/utils/storage';
 
 export const accountApi = {
     login: async (payload, type = 'normal') => {
@@ -14,6 +14,7 @@ export const accountApi = {
     logout: () => {
         authedUsersStorage.remove(authStorage.getUserId());
         authStorage.clear();
+        commonUsersStorage.clear();
     },
     signup: async (payload) => {
         return request.post('/signup/', payload).catch(() => {});
@@ -193,5 +194,11 @@ export const tagsApi = {
 export const dashboardApi = {
     index: async () => {
         return request.get(`/dashboard/index/`).catch(() => {});
-    }
+    },
+    performance: async (payload) => {
+        return request.get(`/dashboard/performance/`, { params: payload }).catch(() => {});
+    },
+    performanceDetail: async (payload) => {
+        return request.get(`/dashboard/performance_detail/`, { params: payload }).catch(() => {});
+    },
 }

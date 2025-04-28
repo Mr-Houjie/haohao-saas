@@ -14,7 +14,7 @@
                                 <span class="text-gray-400 text-[12px] ml-[4px]" v-if="[0,1].includes(client.gender)">({{ genderConst.get(client.gender).label }})</span>
                             </div>
                             <div class="cursor-pointer text-[12px] rounded-full hover:text-black"
-                                @click="showBasicFormModal">
+                                @click="showBasicFormModal" v-if="editable">
                                 <IconBase width="12" height="12" name="setting" />
                             </div>
                         </div>
@@ -105,6 +105,13 @@
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
+                                <div class="flex flex-1">
+                                    <div class="min-w-[65px] text-gray-400">咨询师</div>
+                                    <div class="font-medium flex items-center gap-x-[6px]">
+                                        <User :user="client.consultant" v-if="client.consultant" />
+                                        <span class="text-gray-400 font-normal" v-else>-</span>
+                                    </div>
+                                </div>
                                 <div class="flex">
                                     <div class="min-w-[65px] text-gray-400">首录人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
@@ -125,11 +132,11 @@
                                     <StarOutlined v-else  />
                                     <span>{{ client.is_favorite ? '取消收藏' : '收藏' }}</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50" @click="transToPublic">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50" @click="transToPublic" v-if="editable">
                                     <LogoutOutlined />
                                     <span>转公客</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" v-if="client.status !== 2"
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" v-if="editable && client.status !== 2"
                                     @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
@@ -147,7 +154,7 @@
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">需求信息</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
-                                    @click="showRequirementForm">
+                                    @click="showRequirementForm" v-if="editable">
                                     <IconBase width="12" height="12" name="setting" />
                                     <span class="ml-[4px] font-medium">{{ client.requirements ? '编辑' : '添加' }}</span>
                                 </div>
@@ -283,7 +290,7 @@
                     <IconBase width="14" height="14" name="setting" />
                     <span>编辑资料</span>
                 </div> -->
-                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showStatusForm">
+                <div class="hao-btn flex items-center gap-[6px] !bg-red-400" @click="showStatusForm" v-if="editable">
                     <SwapOutlined />
                     <span>改状态</span>
                 </div>
@@ -320,6 +327,7 @@ import RequirementForm from './RequirementForm.vue'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import { useClientFormStore } from '@/stores/form'
+import { useUserStore } from '@/stores/user';
 
 import {
     priceConst, demandConst, areaConst,
@@ -333,6 +341,8 @@ const props = defineProps({
     id: String
 })
 
+const userStore = useUserStore()
+
 const isRequirementOpen = ref(false)
 const isStatusOpen = ref(false)
 const isTrackingOpen = ref(false)
@@ -340,6 +350,7 @@ const loading = ref(false)
 const client = ref(null)
 const tracking = ref([])
 const statusFormPayload = ref({})
+const editable = ref(false)
 
 const showRequirementForm = () => {
     isRequirementOpen.value = true
@@ -413,6 +424,14 @@ const fetchClientInfo = async () => {
             }
             client.value.statusLabel = statusConst.get(res.data.status || 0).label
             client.value.levelLabel = res.data.level ? clientLevelConst.get(res.data.level)?.label : null
+
+            const { creator, owners } = res.data
+            const userInfo = userStore.user
+            let canEdit = userInfo.isAdmin || userInfo.id === creator?.id
+            if (!canEdit) {
+                canEdit = owners.some(item => item.id === userInfo.id)
+            }
+            editable.value = canEdit
         }
     } finally {
         loading.value = false

@@ -302,12 +302,17 @@ const fetchList = async (page = 1) => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    userList.value = results.map(item => {
+    const resultUsers = results.map(item => {
       item.permissionTexts = item.permissions.map(permission => {
         return permissionConst.get(permission)?.label
       }).join(' & ')
       return item
     })
+    if (page === 1) {
+      userList.value = resultUsers
+    } else {
+      userList.value = [...userList.value, ...resultUsers]
+    }
     totalUserCount.value = count
   }
   loading.close()

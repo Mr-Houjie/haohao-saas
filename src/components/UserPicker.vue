@@ -5,22 +5,23 @@
     show-search
     :placeholder="placeholder"
     :filter-option="false"
-    :options="options"
     @search="handleSearch"
     @change="handleChange"
+    @focus="handleFocus"
     :disabled="disabled"
     allowClear
     :mode="multiple ? 'multiple' : ''"
     :max-tag-count="1"
+    :placement="placement"
   >
-    <template #option="{ label, avatar }">
+    <a-select-option :value="item.value" v-for="(item, index) in options" :key="index" @click="optionClicked(item)">
       <div class="flex items-center gap-2">
-        <div class="w-6 h-6 rounded-full overflow-hidden">
-          <img :src="avatar || DEFAULT_AVATAR_URL" class="w-full h-full object-cover" />
+        <div class="w-[20px] h-[20px] rounded-full overflow-hidden">
+          <img :src="item.avatar || DEFAULT_AVATAR_URL" class="w-full h-full object-cover" />
         </div>
-        <span>{{ label }}</span>
+        <span>{{ item.label }}</span>
       </div>
-    </template>
+    </a-select-option>
   </a-select>
 </template>
 
@@ -29,6 +30,7 @@ import { ref, watch, onMounted } from 'vue'
 import { DEFAULT_AVATAR_URL } from '@/config'
 import { debounce } from '@/utils/helper'
 import { useUserListStore } from '@/stores/userList'
+import { commonUsersStorage } from '@/utils/storage'
 
 const props = defineProps({
   modelValue: {
@@ -54,6 +56,10 @@ const props = defineProps({
   maxTagCount: {
     type: Number,
     default: null
+  },
+  placement: {
+    type: String,
+    default: 'bottomLeft'
   }
 })
 
@@ -63,25 +69,50 @@ const userListStore = useUserListStore()
 const loading = ref(false)
 const options = ref([])
 const selectedUser = ref(props.modelValue)
+const searchValue = ref('')
+
+// 把常用用户混入最前面
+const mixinCommonUsers = (list) => {
+  const commonUsers = commonUsersStorage.getAll()
+  if (commonUsers.length === 0) return list
+  const map = {}
+  const newList = [...commonUsers, ...list]
+  return newList.filter(item => {
+    if (!map[item.value]) {
+      map[item.value] = true
+      return true
+    }
+    return false
+  })
+}
 
 const handleSearch = debounce(async (value = '') => {
   loading.value = true
+  searchValue.value = value
   try {
-    const users = await userListStore.searchUsers(value)
-    options.value = users.map(user => ({
-      label: user.name,
-      value: user.id,
-      avatar: user.avatar
-    }))
+    const results = await userListStore.searchUsers(value)
+    const users = results.map(item => {
+      return {
+        label: item.name,
+        value: item.id,
+        avatar: item.avatar
+      }
+    })
+    if (!value) {
+      options.value = mixinCommonUsers(users)
+    } else {
+      options.value = users
+    }
   } finally {
     loading.value = false
   }
 }, 300)
 
-onMounted(async () => {
-  if (props.defaultUser) {
-    if (Array.isArray(props.defaultUser)) {
-      options.value = props.defaultUser.map(item => {
+const handleDefaultUser = (defaultUser) => {
+  let list = []
+  if (defaultUser) {
+    if (Array.isArray(defaultUser)) {
+      list = defaultUser.map(item => {
         return {
           label: item.name,
           value: item.id,
@@ -89,50 +120,37 @@ onMounted(async () => {
         }
       })
     } else {
-      options.value = [{
-        label: props.defaultUser.name,
-        value: props.defaultUser.id,
-        avatar: props.defaultUser.avatar
+      list = [{
+        label: defaultUser.name,
+        value: defaultUser.id,
+        avatar: defaultUser.avatar
       }]
     }
   }
+  options.value = mixinCommonUsers([...list, ...options.value])
+}
+onMounted(async () => {
+  handleDefaultUser(props.defaultUser)
   handleSearch()
 })
 
 watch(() => props.modelValue, (val) => {
-  console.log('model value', val)
   selectedUser.value = val
 })
 
 watch(() => props.defaultUser, (user) => {
   if (!user) return
-  if (Array.isArray(user)) {
-    const list = [...options.value]
-    user.forEach(item => {
-      const findIndex = list.findIndex(sub => sub.value === item.id)
-      if (findIndex === -1) {
-        list.push({
-          label: item.name,
-          value: item.id,
-          avatar: item.avatar
-        })
-      }
-    })
-    options.value = list
-    return
-  }
-  const findIndex = options.value.findIndex(item => item.value === user.id)
-  if (findIndex === -1) {
-    options.value.push({
-      label: user.name,
-      value: user.id,
-      avatar: user.avatar
-    })
-  }
+  handleDefaultUser(props.defaultUser)
 })
 
+const optionClicked = (option) => {
+  commonUsersStorage.set(option)
+}
 const handleChange = (value, option) => {
   emit('update:modelValue', value)
   emit('change', value, option)
+}
+const handleFocus = () => {
+  options.value = mixinCommonUsers(options.value)
 }
 </script>

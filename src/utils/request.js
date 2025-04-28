@@ -1,6 +1,7 @@
 import { message } from 'ant-design-vue';
 import axios from 'axios';
 import { API_BASE_URL } from '@/config';
+import { authStorage, commonUsersStorage } from '@/utils/storage';
 
 const service = axios.create({
     baseURL: API_BASE_URL,
@@ -43,7 +44,8 @@ service.interceptors.response.use(
                         config.headers['Authorization'] = `Bearer ${newToken}`;
                         return service(config);
                     } catch (refreshError) {
-                        localStorage.removeItem('token');
+                        authStorage.clear();
+                        commonUsersStorage.clear();
                         window.location.href = '/login';
                         return Promise.reject(refreshError);
                     } finally {
