@@ -119,11 +119,12 @@
     </div>
   </section>
   <a-drawer
-    v-model:open="isOpen" :title="detailInfo.title" placement="right" width="50vw"
+    v-model:open="isOpen" :title="detailInfo?.title" placement="right" width="50vw"
     :header-style="{ border: 'none', background: 'var(--color-bg)' }"
     :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
+    @close="close"
     :closable="false">
-    <div>
+    <div v-if="detailInfo">
       <template v-if="['client_create', 'house_create'].includes(detailInfo.type)">
         <div class="py-[6px] border-b border-gray-100" v-for="(item, index) in detailInfo.results" :key="index">
           <div>{{ item.created_at }}</div>
@@ -195,10 +196,11 @@ const formState = reactive({
 const activeRangeTab = ref(null)
 
 const isOpen = ref(false)
-const detailInfo = ref({})
+const detailInfo = ref(null)
 
 const close = () => {
   isOpen.value = false
+  detailInfo.value = null
 }
 
 const fetchList = async (page = 1) => {
