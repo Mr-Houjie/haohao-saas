@@ -234,7 +234,9 @@
         </div>
       </div>
       <div class="mt-[12px]">
-        <a-table bordered :columns="columns" :data-source="clientList" :loading="tableLoading"
+        <a-table bordered
+          :columns="columns"
+          :data-source="clientList" :loading="tableLoading"
           :pagination="{
             total: totalCount,
             current: currentPage,
@@ -244,7 +246,7 @@
             onChange: handlePageChange
           }"
           :rowSelection="hasAssignPermission ? rowSelection : null"
-          :rowKey="(record) => record.id" :scroll="{ x: 1580 }"
+          :rowKey="(record) => record.id" :scroll="{ x: 1700 }"
           :row-class-name="(record) => record.id === activeRowId ? 'active-table-row' : ''"
         >
           <template #bodyCell="{ column, text, record, index }">
@@ -262,6 +264,15 @@
             </template>
             <template v-if="column.dataIndex === 'status'">
               <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'public_at'">
+              <span
+                class="text-[13px] text-gray-600 flex items-center gap-x-[4px] leading-none"
+                :class="{ '!text-[#e11b25]': record.public_at_days < 2 }"
+                v-if="record.latest_tracking_at">
+                <ClockCircleOutlined />
+                <span>{{ record.public_at }}</span>
+              </span>
             </template>
             <template v-if="column.dataIndex === 'owners'">
               <div class="flex items-center flex-wrap gap-[4px]" v-if="record.owners.length">
@@ -349,7 +360,7 @@ import Profile from '@/components/client/Profile.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
   FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
-  DownCircleFilled, CheckOutlined
+  DownCircleFilled, CheckOutlined, ClockCircleOutlined
 } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
@@ -357,10 +368,10 @@ import {
   decorationConst, ageConst, hasTrackingConst,
   getBriefLabels, clientLevelConst, clientSortConst
 } from '@/constants/form'
-import { formatDate, formatTimeAgo } from '@/utils/helper'
+import { formatDate, formatTimeAgo, formatTimeRemaining } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import { message } from 'ant-design-vue'
-import { PERMISSIONS } from '@/config';
+import { PERMISSIONS } from '@/config'
 
 const userStore = useUserStore()
 const tagsStore = useTagsStore()
@@ -421,7 +432,7 @@ const rowSelection = reactive({
     selectedRows.value = keys;
   },
   getCheckboxProps: record => ({
-    disabled: !!record.owner || record.is_open
+    disabled: record.owners.length > 0 || record.is_open
   }),
 })
 const activeSorter = ref(null)
@@ -524,7 +535,14 @@ const fetchList = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    clientList.value = results
+    clientList.value = results.map(item => {
+      if (!item.is_open && item.latest_tracking_at) {
+        const remain = formatTimeRemaining(item.latest_tracking_at, 7, 'dd天hh小时')
+        item.public_at = remain.label
+        item.public_at_days = remain.days
+      }
+      return item
+    })
     totalCount.value = count
   }
   tableLoading.value = false
@@ -593,6 +611,11 @@ const columns = [
     title: '最新跟进',
     dataIndex: 'latest_tracking',
     width: 150
+  },
+  {
+    title: '转公倒计时',
+    dataIndex: 'public_at',
+    width: 120
   },
   {
     title: '来源渠道',
@@ -666,7 +689,14 @@ const fetchClientsByFilter = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    clientList.value = results
+    clientList.value = results.map(item => {
+      if (item.latest_tracking_at) {
+        const remain = formatTimeRemaining(item.latest_tracking_at, 7, 'dd天hh小时')
+        item.public_at = remain.label
+        item.public_at_days = remain.days
+      }
+      return item
+    })
     totalCount.value = count
   }
   tableLoading.value = false

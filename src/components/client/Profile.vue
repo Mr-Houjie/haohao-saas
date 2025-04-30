@@ -89,33 +89,33 @@
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 相关员工</div>
                             <div class="flex flex-col gap-y-[12px]">
-                                <div class="flex flex-1">
+                                <div class="flex flex-1 overflow-hidden">
                                     <div class="min-w-[65px] text-gray-400">归属人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
                                         <div class="flex flex-wrap gap-x-[8px]" v-if="client.owners.length">
-                                            <User :user="item" :show-name="client.owners.length <= 2" v-for="(item, index) in client.owners" :key="index" />
+                                            <User :user="item" :show-name="client.owners.length <= 2" show-alias v-for="(item, index) in client.owners" :key="index" />
                                         </div>
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
-                                <div class="flex flex-1">
+                                <div class="flex flex-1 overflow-hidden">
                                     <div class="min-w-[65px] text-gray-400">来源人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <User :user="client.source" v-if="client.source" />
+                                        <User :user="client.source" show-alias v-if="client.source" />
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
-                                <div class="flex flex-1">
+                                <div class="flex flex-1 overflow-hidden">
                                     <div class="min-w-[65px] text-gray-400">咨询师</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <User :user="client.consultant" v-if="client.consultant" />
+                                        <User :user="client.consultant" show-alias v-if="client.consultant" />
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
-                                <div class="flex">
+                                <div class="flex flex-1 overflow-hidden">
                                     <div class="min-w-[65px] text-gray-400">首录人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
-                                        <User :user="client.creator" v-if="client.creator" />
+                                        <User :user="client.creator" show-alias v-if="client.creator" />
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
@@ -265,7 +265,7 @@
                                     </div>
                                     <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                         <div class="flex items-center gap-x-[8px]">
-                                            <User :user="item.creator" />
+                                            <User :user="item.creator" show-alias />
                                         </div>
                                         <div class="ml-[12px]">
                                             <span class="mr-[12px]">{{ formatTimeAgo(item.created_at) }}</span>

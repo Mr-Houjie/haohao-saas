@@ -73,6 +73,10 @@
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
                   <div class="flex gap-[24px]">
+                    <div class="font-medium min-w-[45px]">价格</div>
+                    <a-checkbox-group v-model:value="filterState.price_change" :options="priceChangeConst.options" />
+                  </div>
+                  <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">总价</div>
                     <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
                   </div>
@@ -235,7 +239,7 @@
           showSizeChanger: false,
           showTotal: (total) => `共 ${total} 条`,
           onChange: handlePageChange
-        }" :scroll="{ x: 1650 }">
+        }" :scroll="{ x: 1700 }">
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
@@ -306,12 +310,18 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'price'">
-              <div>
-                <span class="font-medium outline-[#c00] outline-1 text-[#c00] rounded-xs px-[4px]">
+              <div class="flex items-center gap-x-[4px] leading-none">
+                <span class="font-medium outline-[#c00] outline-1 text-[#c00] rounded-xs px-[4px] py-[3px] whitespace-nowrap">
                   {{ record.price }}<span class="ml-[2px] font-normal text-[12px]">万</span>
                 </span>
+                <span class="leading-none inline-flex items-center gap-x-[2px] text-[12px] font-medium scale-92 rounded px-[4px] py-[4px] whitespace-nowrap text-green-500 bg-green-100/70" :class="{'text-red-400 bg-red-100/70': record.price_change > 0 }" v-if="record.price_change">
+                  <ArrowUpOutlined class="text-[10px]" :class="{'rotate-180': record.price_change < 0 }" />
+                  <span>
+                    {{ Math.abs(record.price_change) }}万
+                  </span>
+                </span>
               </div>
-              <div class="text-[13px]">
+              <div class="text-[13px] mt-[3px]">
                 <span class="font-medium">
                   {{ record.price ? (record.price * 10000 / record.area).toFixed(0) : '-' }}
                   <span class="font-normal text-[12px] text-gray-500">元/m²</span>
@@ -376,12 +386,13 @@ import Profile from '@/components/house/Profile.vue'
 import {
   ClearOutlined, CheckCircleOutlined,
   ReloadOutlined, MobileOutlined, DownCircleFilled,
-  CheckOutlined
+  CheckOutlined, ArrowUpOutlined
 } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
   roomConst, directionConst, houseLevelConst, houseSortConst,
-  decorationConst, floorFilterConst, publishStatusConst
+  decorationConst, floorFilterConst, publishStatusConst,
+  priceChangeConst
 } from '@/constants/form'
 import { formatTimeAgo, formatDate } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
@@ -422,7 +433,8 @@ const defaultFilterValues = {
   ages: [],
   trackings: [],
   demands: [],
-  pools: []
+  pools: [],
+  price_change: [],
 }
 const filterState = ref({
   ...defaultFilterValues
@@ -553,7 +565,7 @@ const columns = [
   {
     title: '价格',
     dataIndex: 'price',
-    width: 115
+    width: 125
   },
   {
     title: '面积',
@@ -668,7 +680,7 @@ const hasActiveFilters = () => {
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = [
     'status', 'xiaoqu_id', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
-    'directions', 'decorations', 'marks', 'publish_status', 'level'
+    'directions', 'decorations', 'marks', 'publish_status', 'level', 'price_change'
   ]
 
   return arrayFilters.some(key => filterState.value[key]?.length > 0)

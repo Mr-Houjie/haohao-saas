@@ -907,6 +907,14 @@ export const houseSortConst = {
         {
             label: "录入从旧到新",
             value: 'created_at,asc'
+        },
+        {
+            label: "涨价从多到少",
+            value: 'price_up,desc'
+        },
+        {
+            label: "降价从多到少", 
+            value: 'price_down,desc'
         }
     ],
     get: (val) => _get.call(houseSortConst, val)
@@ -930,9 +938,28 @@ export const clientSortConst = {
         {
             label: "录入从旧到新",
             value: 'created_at,asc'
+        },
+        {
+            label: "转公从急到缓",
+            value: 'public_at,asc'
         }
     ],
     get: (val) => _get.call(clientSortConst, val)
+}
+
+export const priceChangeConst = {
+    key: "priceChanges",
+    options: [
+        {
+            label: "涨价",
+            value: 'up'
+        },
+        {
+            label: "降价",
+            value: 'down'
+        }
+    ],
+    get: (val) => _get.call(priceChangeConst, val)
 }
 
 export const key4all = '_all_'

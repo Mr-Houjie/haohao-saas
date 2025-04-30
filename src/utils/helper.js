@@ -128,3 +128,55 @@ export function fileType(url) {
   }
   return url.split('.').pop()
 }
+
+
+/**
+ * 计算指定日期距离现在还有多长时间
+ * @param {Date|number|string} date - 目标日期
+ * @param {number|Date|string} target - 目标天数或具体时间
+ * @param {string} [format] - 格式化字符串，支持 dd(天)、hh(小时)、mm(分钟)，如：'dd天hh小时mm分钟'
+ * @returns {string} 格式化后的剩余时间
+ */
+export function formatTimeRemaining(date, target = 7, format = 'dd天hh小时mm分钟') {
+  // 处理起始日期，保持 UTC+8
+  const startDate = date instanceof Date ? date : new Date(date + '+08:00');
+  
+  let targetDate;
+  if (typeof target === 'number') {
+    targetDate = new Date(startDate);
+    targetDate.setDate(targetDate.getDate() + target);
+  } else {
+    // 处理目标日期，保持 UTC+8
+    targetDate = target instanceof Date ? target : new Date(target + '+08:00');
+  }
+  
+  const now = new Date();
+  // 调整当前时间到 UTC+8
+  now.setMinutes(now.getMinutes() + now.getTimezoneOffset() + 480);
+  
+  const diff = targetDate - now;
+  
+  if (diff < 0) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      label: '已到期'
+    };
+  }
+  
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  
+  const remainDays = Math.floor(diff / day);
+  const remainHours = Math.floor((diff % day) / hour);
+  const remainMinutes = Math.floor((diff % hour) / minute);
+  // 使用指定格式
+  return {
+    days: remainDays,
+    hours: remainHours,
+    minutes: remainMinutes,
+    label: format.replace('dd', remainDays).replace('hh', remainHours).replace('mm', remainMinutes)
+  }
+}

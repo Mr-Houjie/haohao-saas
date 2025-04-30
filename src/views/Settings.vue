@@ -19,6 +19,7 @@ const showEditProfileModal = async (trigger) => {
   const userinfo = await userStore.getUser()
   editFormData.value = {
     setup: trigger === 'setup',
+    alias: userinfo.alias,
     fileList: userinfo.avatar ? [{ url: userinfo.avatar }] : [],
     username: userinfo.username,
     phone: userinfo.phone
@@ -26,9 +27,9 @@ const showEditProfileModal = async (trigger) => {
 }
 
 const handleOk = async () => {
-  const { username, phone, fileList } = editFormData.value;
+  const { username, phone, fileList, alias } = editFormData.value;
   const avatar = fileList.length ? (fileList[0].url || fileList[0].response?.data.url || '') : null
-  const res = await accountApi.update({ username, phone, avatar });
+  const res = await accountApi.update({ username, phone, avatar, alias });
   if (res && res.code === 0) {
     message.success({ content: "保存成功!", duration: 2 });
     isModalOpen.value = false;
@@ -102,6 +103,12 @@ onMounted(async () => {
               </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+              <dt class="text-sm/6 font-medium text-gray-900">绰号</dt>
+              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
+                {{ userStore.user.alias || "-" }}
+              </dd>
+            </div>
+            <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
               <dt class="text-sm/6 font-medium text-gray-900">头像</dt>
               <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">
                 <div class="w-[72px] h-[72px] rounded-full overflow-hidden" v-if="userStore.user">
@@ -161,8 +168,14 @@ onMounted(async () => {
     >
       <div class="my-[20px]">
         <a-form layout="vertical">
-          <a-form-item label="账号" >
+          <a-form-item label="账号ID" >
             <a-input v-model:value="editFormData.username" placeholder="请输入账号（字母、数字和下划线）" />
+          </a-form-item>
+          <a-form-item label="真名" >
+            <a-input :value="userStore.user.name" disabled />
+          </a-form-item>
+          <a-form-item label="绰号" >
+            <a-input v-model:value="editFormData.alias" placeholder="请输入江湖绰号" />
           </a-form-item>
           <a-form-item label="电话号码">
             <a-input v-model:value="editFormData.phone" placeholder="请输入电话号码" />

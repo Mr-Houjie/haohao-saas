@@ -328,28 +328,28 @@
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
                                             <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.owner" v-if="house.related_users.owner" />
+                                                <User :user="house.related_users.owner" show-alias v-if="house.related_users.owner" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">实堪方</div>
                                             <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.inspector" v-if="house.related_users.inspector" />
+                                                <User :user="house.related_users.inspector" show-alias v-if="house.related_users.inspector" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex flex-1 items-center">
                                             <div class="min-w-[65px] text-gray-400">钥匙方</div>
                                             <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.keyholder" v-if="house.related_users.keyholder" />
+                                                <User :user="house.related_users.keyholder" show-alias v-if="house.related_users.keyholder" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
                                         <div class="flex">
                                             <div class="min-w-[65px] text-gray-400">首录方</div>
                                             <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.creator" v-if="house.related_users.creator" />
+                                                <User :user="house.related_users.creator" show-alias v-if="house.related_users.creator" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
@@ -466,7 +466,7 @@
                                         </div>
                                         <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                             <div class="flex items-center gap-x-[8px]">
-                                                <User :user="item.creator" />
+                                                <User :user="item.creator" show-alias />
                                             </div>
                                             <div class="ml-[12px]">
                                                 <span class="mr-[12px]">{{ formatTimeAgo(item.created_at) }}</span>

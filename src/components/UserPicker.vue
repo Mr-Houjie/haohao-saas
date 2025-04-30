@@ -19,7 +19,10 @@
         <div class="w-[20px] h-[20px] rounded-full overflow-hidden">
           <img :src="item.avatar || DEFAULT_AVATAR_URL" class="w-full h-full object-cover" />
         </div>
-        <span>{{ item.label }}</span>
+        <span>
+          <span>{{ item.label }}</span>
+          <span v-if="item.alias">({{item.alias}})</span>
+        </span>
       </div>
     </a-select-option>
   </a-select>
@@ -95,7 +98,8 @@ const handleSearch = debounce(async (value = '') => {
       return {
         label: item.name,
         value: item.id,
-        avatar: item.avatar
+        avatar: item.avatar,
+        alias: item.alias
       }
     })
     if (!value) {

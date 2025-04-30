@@ -29,7 +29,10 @@
               </div>
               <div class="min-w-0 flex-auto">
                 <p class="flex items-center text-[16px] font-semibold text-gray-900">
-                  <span :class="{ 'text-gray-500': !item.is_active }">{{ item.name }}</span>
+                  <span :class="{ 'text-gray-500': !item.is_active }">
+                    {{ item.name }}
+                    <span class="text-gray-400" v-if="item.alias">({{ item.alias }})</span>
+                  </span>
                   <span class="ml-[12px] text-[12px] bg-red-400 px-[6px] text-white rounded-[2px]"
                     v-if="!item.is_active">已停用</span>
                 </p>

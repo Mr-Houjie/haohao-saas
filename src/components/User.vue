@@ -6,7 +6,10 @@
                 <div class="relative">
                     <img class="object-cover rounded-full w-[100px] h-[100px] m-auto" :src="user.avatar || DEFAULT_AVATAR_URL" />
                     <div class="text-center mt-[18px]">
-                        <div class="font-bold text-[18px]">{{ user.name }}</div>
+                        <div class="font-bold text-[18px]">
+                            {{ user.name }}
+                            <span class="text-gray-500 font-normal" v-if="user.alias">({{ user.alias }})</span>
+                        </div>
                         <div class="text-[15px] mt-[12px] font-medium text-gray-600" v-if="user.phone">{{ user.phone }}</div>
                         <div class="text-[13px] mt-[12px] font-medium text-gray-400" v-else>无电话号码</div>
                     </div>
@@ -14,8 +17,11 @@
             </div>
         </template>
         <div class="flex items-center whitespace-nowrap gap-x-[6px]" :style="rootStyle">
-            <img class="object-cover rounded-full block w-[20px] h-[20px] max-w-none" :src="user.avatar || DEFAULT_AVATAR_URL" :style="avatarStyle" />
-            <span class="cursor-default" v-if="showName">{{ user.name }}</span>
+            <img class="object-cover shrink-0 rounded-full block w-[20px] h-[20px] max-w-none" :src="user.avatar || DEFAULT_AVATAR_URL" :style="avatarStyle" />
+            <span class="cursor-default whitespace-nowrap overflow-hidden text-ellipsis" v-if="showName">
+                {{ user.name }}
+                <span class="opacity-65 font-normal" v-if="showAlias && user.alias">({{ user.alias }})</span>
+            </span>
         </div>
     </a-popover>
 </template>
@@ -38,6 +44,10 @@ defineProps({
     showName: {
         type: Boolean,
         default: true
+    },
+    showAlias: {
+        type: Boolean,
+        default: false
     }
 })
 </script>
