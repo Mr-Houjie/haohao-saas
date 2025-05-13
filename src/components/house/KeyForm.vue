@@ -1,12 +1,13 @@
 <template>
-    <a-modal v-model:open="isOpen" :title="titleMaps[mode]" :width="560" :mask-closable="false" ok-text="确定" cancel-text="取消"
+    <a-modal v-model:open="isOpen" :title="titleMaps[mode]" :width="560" :mask-closable="false"
+        :ok-text="mode === 'audit' ? '审核通过' : '确定'" cancel-text="取消"
         @ok="onSubmit" @close="close">
         <template v-if="isLoading">
-            <div class="min-h-[436px] flex items-center justify-center">
+            <div class="min-h-[300px] flex items-center justify-center">
                 <span class="text-[16px] text-gray-300">加载中......</span>
             </div>
         </template>
-        <template v-if="mode === 'view' && isLoading === false">
+        <template v-if="(mode === 'view' || mode === 'audit') && isLoading === false">
             <div class="flex flex-col gap-y-[18px] text-[15px] my-[18px] py-[24px] pl-[32px] bg-gray-100 rounded">
                 <div class="flex gap-x-[24px]">
                     <div class="text-gray-500 min-w-[80px]">钥匙类型</div>
@@ -27,24 +28,24 @@
                 <div class="flex gap-x-[24px]">
                     <div class="text-gray-500 min-w-[80px]">钥匙方</div>
                     <div class="text-black flex items-center gap-x-[6px]">
-                       <User :user="formState.keyholder" :avatar-style="{width: '24px', height: '24px'}" />
+                       <User :user="formState.user" :avatar-style="{width: '24px', height: '24px'}" />
                     </div>
                 </div>
-                <div class="flex gap-x-[24px]">
+                <div class="flex gap-x-[24px]" v-if="formState.attachments.length">
                     <div class="text-gray-500 min-w-[80px]">附件</div>
                     <div class="flex flex-wrap gap-[6px]">
                         <div class="border w-[76px] h-[76px] border-gray-100 rounded overflow-hidden" v-for="(item, index) in formState.attachments" :key="index">
-                            <a-image :width="76" :height="76" :src="item.url" />
+                            <a-image :width="76" :height="76" class="object-cover" :src="item.url" />
                         </div>
                     </div>
                 </div>
-                <div class="flex gap-x-[24px]">
+                <div class="flex gap-x-[24px]" v-if="formState.remark">
                     <div class="text-gray-500 min-w-[80px]">备注</div>
                     <div class="text-black">{{ formState.remark }}</div>
                 </div>
             </div>
         </template>
-        <template v-if="mode !== 'view' && isLoading === false">
+        <template v-if="(mode === 'create' || mode === 'edit') && isLoading === false">
             <a-form :model="formState" autocomplete="off" :label-col="{ style: { minWidth: '80px', marginRight: '10px' } }" ref="formRef">
                 <a-row :gutter="16" class="mt-[24px]">
                     <a-col :span="16">
@@ -89,8 +90,8 @@
                 
                 <a-row :gutter="16">
                     <a-col :span="24">
-                        <a-form-item label="钥匙方" name="keyholder_id" :rules="{ required: true, message: '' }">
-                            <UserPicker placeholder="请选择钥匙方" v-model="formState.keyholder_id" :default-user="formState.keyholder" />
+                        <a-form-item label="钥匙方" name="user_id" :rules="{ required: true, message: '' }">
+                            <UserPicker placeholder="请选择钥匙方" v-model="formState.user_id" :default-user="formState.user" />
                         </a-form-item>
                     </a-col>
                 </a-row>
@@ -105,7 +106,7 @@
                     <a-col :span="24">
                         <a-form-item label="备注" name="remark">
                             <a-textarea v-model:value="formState.remark" :autoSize="{ minRows: 2, maxRows: 6 }"
-                                placeholder="请输入修改理由" />
+                                placeholder="请输入备注信息" />
                         </a-form-item>
                     </a-col>
                 </a-row>
@@ -132,7 +133,8 @@ const props = defineProps({
 const titleMaps = {
     create: '添加钥匙',
     edit: '编辑钥匙',
-    view: '钥匙信息'
+    view: '钥匙信息',
+    audit: '审核钥匙信息'
 }
 
 const formState = ref({
@@ -159,7 +161,7 @@ const fetchData = async () => {
                 status: 'done',
                 url: item
             })),
-            keyholder_id: res.data.keyholder?.id,
+            user_id: res.data.user?.id
         }
     }
     isLoading.value = false;
@@ -186,7 +188,20 @@ const close = () => {
 
 const formRef = ref(null);
 
+const onAudit = async () => {
+    const res = await housesApi.key.audit(props.keyId)
+    if (res && res.code === 0) {
+        message.success('审核成功')
+        emit('update')
+        close()
+    }
+}
+
 const onSubmit = async () => {
+    if (props.mode === 'audit') {
+        onAudit()
+        return
+    }
     formRef.value.validate().then(async (values) => {
         const payload = {
             ...values

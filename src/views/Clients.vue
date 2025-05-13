@@ -4,7 +4,7 @@
       <div class="text-[20px] font-bold leading-[30px]">
         <span>客源中心</span>
       </div>
-      <div class="flex gap-x-[20px] items-center whitespace-nowrap">
+      <div class="flex gap-x-[12px] items-center whitespace-nowrap">
         <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入客源名字/电话/备注信息"
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
@@ -21,130 +21,138 @@
             </div>
           </template>
         </a-auto-complete>
-        <a-popover trigger="click" placement="topRight">
-          <template #content>
-            <div class="w-[600px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
-              <div class="flex justify-between items-center leading-none">
-                <span class="font-medium text-[16px]">筛选条件</span>
-                <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
-                  @click="resetFilter">
-                  <ClearOutlined />
-                  <span>重置</span>
-                </span>
-              </div>
-              <div class="mt-[12px]">
-                <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">客池</div>
-                    <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
-                      style="display: flex; column-gap: 22px;" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">状态</div>
-                    <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">等级</div>
-                    <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px]">相关人</div>
-                    <div class="flex gap-x-[8px]">
-                      <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
-                      <UserPicker style="width: 160px;" placeholder="归属人" v-model="filterState.owner_id" />
-                      <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
+        <div class="ml-[12px]">
+          <a-popover trigger="click" placement="topRight">
+            <template #content>
+              <div class="w-[600px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+                <div class="flex justify-between items-center leading-none">
+                  <span class="font-medium text-[16px]">筛选条件</span>
+                  <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
+                    @click="resetFilter">
+                    <ClearOutlined />
+                    <span>重置</span>
+                  </span>
+                </div>
+                <div class="mt-[12px]">
+                  <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">客池</div>
+                      <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
+                        style="display: flex; column-gap: 22px;" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">状态</div>
+                      <a-checkbox-group v-model:value="filterState.status" :options="statusConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">等级</div>
+                      <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">相关人</div>
+                      <div class="flex gap-x-[8px]">
+                        <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
+                        <UserPicker style="width: 160px;" placeholder="归属人" v-model="filterState.owner_id" />
+                        <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
+                      </div>
+                    </div>
+                    <!-- <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">来源人</div>
+                      <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
+                    </div> -->
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">跟进</div>
+                      <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">录入时间</div>
+                      <a-range-picker
+                        style="width:330px;"
+                        v-model:value="filterState.created_at_range"
+                        :disabled-date="(current) => current && current > dayjs().endOf('day')"
+                      />
                     </div>
                   </div>
-                  <!-- <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px]">来源人</div>
-                    <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
-                  </div> -->
-                  <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px]">跟进</div>
-                    <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px]">录入时间</div>
-                    <a-range-picker
-                      style="width:330px;"
-                      v-model:value="filterState.created_at_range"
-                      :disabled-date="(current) => current && current > dayjs().endOf('day')"
-                    />
-                  </div>
-                </div>
 
-                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="clientTags.length">
-                  <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px]">标签</div>
-                    <a-checkbox-group v-model:value="filterState.tags" :options="clientTags" />
+                  <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="clientTags.length">
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">标签</div>
+                      <a-checkbox-group v-model:value="filterState.tags" :options="clientTags" />
+                    </div>
                   </div>
-                </div>
 
-                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
-                  <div class="flex gap-[24px] gap-x-[16px] items-center">
-                    <div class="font-medium min-w-[56px] whitespace-nowrap">住所</div>
-                    <div class="flex gap-x-[8px]">
-                      <XiaoquPicker style="width: 170px;" placeholder="小区名字/拼音/首字母" v-model="filterState.current_xiaoqu_id" />
-                      <div class="flex gap-x-[4px]">
-                        <a-input-number style="width:100px;" :controls="false" v-model:value="filterState.current_building" placeholder="楼栋" addonAfter="栋" />
-                        <a-input-number style="width:110px;" :controls="false" v-model:value="filterState.current_unit" placeholder="单元" addonAfter="单元" />
-                        <a-input style="width:110px;" v-model:value="filterState.current_room" placeholder="门牌号" addonAfter="号" />
+                  <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px] whitespace-nowrap">住所</div>
+                      <div class="flex gap-x-[8px]">
+                        <XiaoquPicker style="width: 170px;" placeholder="小区名字/拼音/首字母" v-model="filterState.current_xiaoqu_id" />
+                        <div class="flex gap-x-[4px]">
+                          <a-input-number style="width:100px;" :controls="false" v-model:value="filterState.current_building" placeholder="楼栋" addonAfter="栋" />
+                          <a-input-number style="width:110px;" :controls="false" v-model:value="filterState.current_unit" placeholder="单元" addonAfter="单元" />
+                          <a-input style="width:110px;" v-model:value="filterState.current_room" placeholder="门牌号" addonAfter="号" />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">需求</div>
-                    <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">总价</div>
-                    <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">面积</div>
-                    <a-checkbox-group v-model:value="filterState.areas" :options="areaConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">房型</div>
-                    <a-checkbox-group v-model:value="filterState.rooms" :options="roomConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">楼层</div>
-                    <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">朝向</div>
-                    <a-checkbox-group v-model:value="filterState.directions" :options="directionConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">装修</div>
-                    <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
-                  </div>
-                  <div class="flex gap-[24px] gap-x-[16px]">
-                    <div class="font-medium min-w-[56px]">房龄</div>
-                    <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
+                  <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">需求</div>
+                      <a-checkbox-group v-model:value="filterState.demands" :options="demandConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">总价</div>
+                      <a-checkbox-group v-model:value="filterState.prices" :options="priceConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">面积</div>
+                      <a-checkbox-group v-model:value="filterState.areas" :options="areaConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">房型</div>
+                      <a-checkbox-group v-model:value="filterState.rooms" :options="roomConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">楼层</div>
+                      <a-checkbox-group v-model:value="filterState.floors" :options="floorConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">朝向</div>
+                      <a-checkbox-group v-model:value="filterState.directions" :options="directionConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">装修</div>
+                      <a-checkbox-group v-model:value="filterState.decorations" :options="decorationConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px]">房龄</div>
+                      <a-checkbox-group v-model:value="filterState.ages" :options="ageConst.options" />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </template>
-          <div
-            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
-            <IconBase width="16" height="16" name="filter" />
-            <span>筛选客源</span>
+            </template>
             <div
-              class="absolute right-[-8px] top-[-8px] bg-red-500 text-white px-[4px] py-[2px] rounded-full text-[11px]"
-              v-if="isActiveFilter">选中</div>
-          </div>
-        </a-popover>
+              class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
+              <IconBase width="16" height="16" name="filter" />
+              <span>筛选客源</span>
+              <div
+                class="absolute right-[-8px] top-[-8px] bg-red-500 text-white px-[4px] py-[2px] rounded-full text-[11px]"
+                v-if="isActiveFilter">选中</div>
+            </div>
+          </a-popover>
+        </div>
         <div
           class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-103"
           @click="formStore.show()">
           <IconBase width="18" height="18" name="plus" />
           <span>添加客源</span>
+        </div>
+        <div
+          class=" flex items-center gap-[4px] rounded-full px-[8px] py-[7px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-600 bg-white text-[14px] transition-transform hover:scale-103"
+          @click="showBatchForm">
+          <AppstoreAddOutlined class="text-[18px]" />
+          <!-- <span>批量</span> -->
         </div>
       </div>
     </nav>
@@ -161,7 +169,7 @@
         </div>
       </div>
     </div>
-    <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
+    <div class="relative bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
       <div class="relative text-[16px] flex justify-between">
         <div class="flex items-center gap-x-[12px]">
           <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
@@ -169,14 +177,6 @@
             @click="handleRefresh" title="刷新">
             <ReloadOutlined />
           </div>
-          <a class="relative hao-btn flex items-center !bg-blue-600 !py-[6px] !px-[16px] !text-[14px] !rounded mt-[-4px] ml-[12px]"
-            @click="showAssignModal" v-if="selectedRows.length">
-            <DeploymentUnitOutlined class="text-[16px]" />
-            <span class="text-white font-bold ml-[6px]">开始分配</span>
-            <span
-              class="absolute top-[-4px] right-[-6px] bg-red-400 text-white rounded-full px-[4px] py-[2px] min-w-[18px] text-center font-medium">{{
-            selectedRows.length }}</span>
-          </a>
         </div>
         <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
@@ -336,9 +336,25 @@
           </template>
         </a-table>
       </div>
+      <Transition name="slide">
+        <div class="fixed bottom-[50px] z-10 left-1/2 transition r" v-if="selectedRows.length">
+          <div class="flex px-[16px] py-[8px] bg-gray-600/70 rounded-full shadow">
+            <span class="hao-btn flex items-center !bg-white !py-[8px] !px-[16px] !text-[15px] !text-gray-400" @click="cancelAssign">取消分配</span>
+            <a class="relative hao-btn flex items-center !bg-blue-600 !py-[8px] !px-[16px] !text-[15px] ml-[12px]"
+              @click="showAssignModal">
+              <DeploymentUnitOutlined class="text-[16px]" />
+              <span class="text-white font-bold ml-[6px]">开始分配</span>
+              <span
+                class="absolute top-[-4px] right-[-6px] bg-red-400 text-white text-[13px] leading-[12px] rounded-full px-[4px] py-[3px] min-w-[18px] text-center font-medium">{{
+              selectedRows.length }}</span>
+            </a>
+          </div>
+        </div>
+      </Transition>
     </div>
   </section>
   <Profile v-model:open="profileState.show" :id="profileState.id" @update="onUpdate" />
+  <BatchForm v-model:open="batchFormVisible" @update="onUpdate" />
   <a-modal v-model:open="assignState.show" title="分配客源" :width="500" :mask-closable="false" ok-text="确定"
     cancel-text="取消" @ok="handleAssign" @close="closeAssignModal">
     <div class="flex flex-col gap-[12px] py-[32px]">
@@ -357,10 +373,11 @@ import { useTagsStore } from '@/stores/tags';
 import XiaoquPicker from '@/components/XiaoquPicker.vue'
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
+import BatchForm from '@/components/client/BatchForm.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
   FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
-  DownCircleFilled, CheckOutlined, ClockCircleOutlined
+  DownCircleFilled, CheckOutlined, ClockCircleOutlined, AppstoreAddOutlined
 } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
@@ -400,6 +417,7 @@ const activeRowId = ref(null)
 const counters = ref(null)
 const activeGroup = ref({})
 const favoriteContainer = ref(null)
+const batchFormVisible = ref(false)
 
 const defaultFilterValues = {
   owner_id: null,
@@ -448,6 +466,10 @@ tagsStore.$subscribe((_, state) => {
   }
 })
 
+const showBatchForm = () => {
+  batchFormVisible.value = true
+}
+
 const sortItemClicked = (item) => {
   if (activeSorter.value && activeSorter.value.value === item.value) {
     activeSorter.value = null
@@ -468,6 +490,10 @@ const showAssignModal = () => {
 const closeAssignModal = () => {
   assignState.show = false
   assignState.ownerId = null
+}
+const cancelAssign = () => {
+  selectedRows.value = []
+  rowSelection.selectedRowKeys = []
 }
 
 const handleAssign = async () => {
@@ -618,6 +644,14 @@ const columns = [
     width: 120
   },
   {
+    title: '备注',
+    dataIndex: 'remark',
+    width: 160,
+    ellipsis: {
+      showTitle: true
+    }
+  },
+  {
     title: '来源渠道',
     dataIndex: 'source_channel',
     width: 110
@@ -634,14 +668,6 @@ const columns = [
   {
     title: '需求信息',
     dataIndex: 'requirements',
-    width: 160,
-    ellipsis: {
-      showTitle: true
-    }
-  },
-  {
-    title: '备注',
-    dataIndex: 'remark',
     width: 160,
     ellipsis: {
       showTitle: true
@@ -789,3 +815,15 @@ watch(filterState, () => {
 }, { deep: true })
 
 </script>
+
+<style scoped>
+.slide-enter-active,
+.slide-leave-active {
+  transition: bottom 0.5s ease;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  bottom: -100px;
+}
+</style>

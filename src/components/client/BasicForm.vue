@@ -174,7 +174,7 @@ formStore.$subscribe(async (_, state) => {
         owner_ids: owner_ids,
         source_id: payload.source?.id,
         consultant_id: payload.consultant?.id,
-        canChangeOwner: userStore.user.isAdmin || owner_ids.includes(userStore.user.id) || payload.creator?.id === userStore.user.id,
+        canChangeOwner: userStore.user.isAdmin || payload.creator?.id === userStore.user.id,
         current_xiaoqu,
         created_at: null
       }

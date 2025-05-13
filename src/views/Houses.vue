@@ -126,7 +126,7 @@
       <div class="flex items-start gap-x-[12px] gap-y-[8px] text-[14px] mt-[12px] flex-wrap">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
-          v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.id })">
+          v-for="(item, index) in favoriteList" :key="index">
           <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(item.info)">
             <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
               <img class="w-full h-full block rounded object-cover"

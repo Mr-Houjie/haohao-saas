@@ -37,6 +37,12 @@ export const accountApi = {
     search: async (payload) => {
         return request.get('/accounts/search/', { params: payload }).catch(() => {});
     },
+    matchs: async (payload) => {
+        return request.post(`/accounts/matchs/`, payload).catch(() => {});
+    },
+    resetPassword: async (payload) => {
+        return request.post('/accounts/reset_password/', payload).catch(() => {});
+    },
     favorites: {
         list: async (payload) => {
             return request.get('/my/favorites/', { params: payload }).catch(() => {});
@@ -56,6 +62,9 @@ export const clientsApi = {
     },
     create: async (payload) => {
         return request.post('/clients/', payload).catch(() => {});
+    },
+    batchCreate: async (payload) => {
+        return request.post('/clients/batch_create/', payload).catch(() => {});
     },
     update: async (id, payload) => {
         return request.put(`/clients/${id}/`, payload).catch(() => {});
@@ -124,13 +133,27 @@ export const housesApi = {
     },
     key: {
         get: async (id) => {
-            return request.get(`/house/key/${id}`).catch(() => {});
+            return request.get(`/house/key/${id}/`).catch(() => {});
         },
         create: async (payload) => {
             return request.post(`/house/key/`, payload).catch(() => {});
         },
         update: async (id, payload) => {
             return request.patch(`/house/key/${id}/`, payload).catch(() => {});
+        },
+        audit: async (id) => {
+            return request.post(`/house/key/${id}/audit/`).catch(() => {});
+        },
+    },
+    inspection: {
+        create: async (payload) => {
+            return request.post(`/house/inspection/`, payload).catch(() => {});
+        },
+        audit: async (id) => {
+            return request.post(`/house/inspection/${id}/audit/`).catch(() => {});
+        },
+        delete: async (id) => {
+            return request.delete(`/house/inspection/${id}/`).catch(() => {});
         }
     },
     tracking: {

@@ -180,3 +180,66 @@ export function formatTimeRemaining(date, target = 7, format = 'dd天hh小时mm�
     label: format.replace('dd', remainDays).replace('hh', remainHours).replace('mm', remainMinutes)
   }
 }
+
+export function parseExcelContent(text) {
+  const result = [];
+  let currentRow = [];
+  let currentField = '';
+  let insideQuotes = false;
+  
+  // 遍历每个字符
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+    
+    // 处理引号
+    if (char === '"') {
+      if (insideQuotes && nextChar === '"') {
+        // 处理双引号转义
+        currentField += '"';
+        i++; // 跳过下一个引号
+      } else {
+        // 切换引号状态
+        insideQuotes = !insideQuotes;
+      }
+      continue;
+    }
+    
+    // 如果在引号内，直接添加字符
+    if (insideQuotes) {
+      currentField += char;
+      continue;
+    }
+    
+    // 处理制表符（列分隔符）
+    if (char === '\t') {
+      currentRow.push(currentField.trim());
+      currentField = '';
+      continue;
+    }
+    
+    // 处理换行符（行分隔符）
+    if (char === '\n') {
+      currentRow.push(currentField.trim());
+      if (currentRow.some(field => field !== '')) {
+        result.push(currentRow);
+      }
+      currentRow = [];
+      currentField = '';
+      continue;
+    }
+    
+    // 普通字符直接添加
+    currentField += char;
+  }
+  
+  // 处理最后一个字段和行
+  if (currentField) {
+    currentRow.push(currentField.trim());
+  }
+  if (currentRow.length && currentRow.some(field => field !== '')) {
+    result.push(currentRow);
+  }
+  
+  return result;
+}

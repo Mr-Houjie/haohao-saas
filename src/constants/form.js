@@ -422,7 +422,8 @@ export const channelConst = {
             label: "合伙人",
             value: "合伙人"
         }
-    ]
+    ],
+    get: (val) => _get.call(channelConst, val)
 }
 
 export const trackingConst = {
@@ -434,6 +435,10 @@ export const trackingConst = {
         {
             label: "议价",
             value: "议价"
+        },
+        {
+            label: "面访",
+            value: "面访"
         },
         {
             label: "回访",

@@ -235,9 +235,38 @@
                         </div>
                     </div>
                     <div class="flex gap-x-[12px] items-start mt-[12px]">
-                        <div class="sticky top-0 left-0">
+                        <div class="sticky top-0 left-0 w-[270px]">
                             <div
-                                class="px-[18px] py-[12px] leading-[20px] rounded bg-white w-[260px] border border-gray-100">
+                                class="relative px-[12px] py-[12px] leading-[20px] rounded bg-red-50 border border-red-100 mb-[12px] overflow-hidden"
+                                v-if="hasAuditMissons"
+                            >
+                                <div class="leading-none text-[12px] absolute left-0 top-0 bg-red-400 text-white px-[4px] py-[2px] rounded-br">请审核</div>
+                                <div class="flex flex-wrap gap-[6px] pt-[12px]">
+                                    <div class="hao-btn-outline w-full justify-center flex gap-x-[8px] !text-white !bg-red-500/80 !py-[7px]"
+                                        @click="publishToggle(2)"
+                                        v-if="house.publish_status === 1"
+                                    >
+                                        <MobileOutlined />
+                                        <span>房源上架审核</span>
+                                    </div>
+                                    <div class="hao-btn-outline w-full justify-center flex gap-x-[8px] !text-white !bg-red-500/80 !py-[7px]"
+                                        @click="showAuditInspection"
+                                        v-if="house.inspection_info && !house.inspection_info.is_verified"
+                                    >
+                                        <VideoCameraOutlined />
+                                        <span>实堪方资格审核</span>
+                                    </div>
+                                    <div class="hao-btn-outline w-full justify-center flex gap-x-[8px] !text-white !bg-red-500/80 !py-[7px]"
+                                        @click="showKeyForm('audit')"
+                                        v-if="house.key_info && !house.key_info.is_verified"
+                                    >
+                                        <KeyOutlined />
+                                        <span>房源方资格审核</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="px-[18px] py-[12px] leading-[20px] rounded bg-white border border-gray-100">
                                 <div
                                     class="leading-none flex items-center justify-between border-b border-gray-100 pt-[4px] pb-[8px] mb-[8px]">
                                     <div class="text-[15px] font-medium">
@@ -320,30 +349,69 @@
                                     <div
                                         class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px] mt-[16px]">
                                         相关方</div>
-                                    <div class="cursor-pointer absolute leading-none right-0 top-0 p-[2px] text-gray-500 hover:text-gray-700"
+                                    <!-- <div class="cursor-pointer absolute leading-none right-0 top-0 p-[2px] text-gray-500 hover:text-gray-700"
                                         @click="showBasicFormModal(['related_user'])" v-if="editable">
                                         <IconBase width="12" height="12" name="setting" />
-                                    </div>
+                                    </div> -->
                                     <div class="flex flex-col gap-y-[12px]">
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
-                                            <div class="flex items-center gap-x-[6px]">
+                                            <div class="flex flex-1 items-center gap-x-[6px] justify-between">
                                                 <User :user="house.related_users.owner" show-alias v-if="house.related_users.owner" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
+                                                <div class="cursor-pointer leading-none p-[2px] text-gray-400 hover:text-gray-700"
+                                                    @click="showOwnerForm" v-if="editable">
+                                                    <IconBase width="12" height="12" name="setting" />
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">实堪方</div>
-                                            <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.inspector" show-alias v-if="house.related_users.inspector" />
-                                                <span class="text-gray-400 font-normal" v-else>-</span>
+                                            <div class="flex flex-1 items-center gap-x-[6px] justify-between">
+                                                <div class="relative" v-if="house.related_users.inspector">
+                                                    <div
+                                                        class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline outline-gray-400 outline-dashed rounded-full bg-gray-100"
+                                                        v-if="house.inspection_info && !house.inspection_info.is_verified"
+                                                    >
+                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-80">审核中</span>
+                                                    </div>
+                                                    <User class="relative" :user="house.related_users.inspector" show-alias />
+                                                </div>
+                                                <span class="leading-none text-blue-400 font-medium text-[13px] flex gap-x-[6px] cursor-pointer border-b border-transparent hover:border-blue-400"
+                                                    @click="showInspectorForm"
+                                                    v-else
+                                                >
+                                                    <VideoCameraOutlined />
+                                                    <span>我是实堪方</span>
+                                                </span>
+                                                <span class="cursor-pointer leading-none p-[2px] text-gray-400 hover:text-red-500"
+                                                    @click="removeInspector"
+                                                    v-if="house.related_users.inspector && userStore.user?.isAdmin"
+                                                >
+                                                    <DeleteOutlined />
+                                                </span>
                                             </div>
                                         </div>
                                         <div class="flex flex-1 items-center">
                                             <div class="min-w-[65px] text-gray-400">钥匙方</div>
-                                            <div class="flex items-center gap-x-[6px]">
-                                                <User :user="house.related_users.keyholder" show-alias v-if="house.related_users.keyholder" />
-                                                <span class="text-gray-400 font-normal" v-else>-</span>
+                                            <div class="flex flex-1 items-center gap-x-[6px] justify-between leading-none">
+                                                <div class="relative" v-if="house.related_users.keyholder">
+                                                    <div
+                                                        class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline outline-gray-400 outline-dashed rounded-full bg-gray-100"
+                                                        v-if="house.key_info && !house.key_info.is_verified"
+                                                    >
+                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-80">审核中</span>
+                                                    </div>
+                                                    <User class="relative" :user="house.related_users.keyholder" />
+                                                </div>
+                                                <div class="text-blue-400 font-medium text-[12px] flex gap-x-[6px]">
+                                                    <span class="flex gap-x-[6px] text-[13px] cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('create')" v-if="!house.key_id">
+                                                        <KeyOutlined />
+                                                        <span>添加钥匙</span>
+                                                    </span>
+                                                    <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('view')" v-if="house.key_id">查看</span>
+                                                    <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('edit')" v-if="house.key_id">编辑</span>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="flex">
@@ -353,14 +421,6 @@
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center pt-[12px] mt-[12px] border-t border-gray-100">
-                                    <div class=" text-gray-600 text-[15px] font-medium">钥匙</div>
-                                    <div class="text-blue-400 font-medium text-[13px] flex gap-x-[12px] ml-[35px]">
-                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('create')" v-if="!house.key_id">+添加钥匙</span>
-                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('edit')" v-if="house.key_id">编辑钥匙</span>
-                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('view')" v-if="house.key_id">查看钥匙</span>
                                     </div>
                                 </div>
                                 <div
@@ -397,10 +457,6 @@
                                 </div>
 
                                 <div class="flex gap-[6px] whitespace-nowrap flex-wrap text-[13px] pt-[8px]">
-                                    <div class="flex flex-1 gap-x-[4px] text-gray-400"
-                                        v-if="house.publish_status === 0">
-                                        <span>该房源还未上架小程序</span>
-                                    </div>
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
                                         @click="publishToggle(1)" v-if="house.publish_status === 0 && editable">
                                         <MobileOutlined />
@@ -408,7 +464,7 @@
                                     </div>
                                     <div class="flex flex-1 gap-x-[4px] text-gray-400"
                                         v-if="house.publish_status === 1">
-                                        <span>房源上架小程序正在审核中......</span>
+                                        <span>上架小程序正在审核中......</span>
                                     </div>
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 !py-[7px] px-[12px] rounded"
                                         v-if="house.publish_status === 2" @click="showPreviewQrcode">
@@ -420,12 +476,6 @@
                                         v-if="house.publish_status === 2 && editable">
                                         <MobileOutlined />
                                         <span>从小程序下架该房源</span>
-                                    </div>
-                                    <div class="hao-btn-outline flex gap-x-[4px] !text-purple-600 !bg-purple-50/100 !py-[7px]"
-                                        @click="publishToggle(2)"
-                                        v-if="house.publish_status === 1 && hasHouseAuditPermisson">
-                                        <MobileOutlined />
-                                        <span>通过房源上架申请</span>
                                     </div>
                                 </div>
                             </div>
@@ -538,15 +588,17 @@
             </div>
         </template>
     </a-drawer>
-    <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
+    <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="house.id" :payload="statusFormPayload"
         v-if="house" />
-    <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
-    <PriceForm v-model:open="isPriceModalOpen" @update="onUpdate" :id="props.id" :payload="priceFormPayload"
+    <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="house.id" v-if="house" />
+    <PriceForm v-model:open="isPriceModalOpen" @update="onUpdate" :id="house.id" :payload="priceFormPayload"
         v-if="house" />
-    <ContactForm v-model:open="isContactModalOpen" @update="onUpdate" :id="props.id" :payload="contactFormPayload"
+    <ContactForm v-model:open="isContactModalOpen" @update="onUpdate" :id="house.id" :payload="contactFormPayload"
         v-if="house" />
     <PreviewModal  v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
-    <KeyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="props.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
+    <KeyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="house.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
+    <OwnerForm v-model:open="isOwerFormModalOpen" @update="onUpdate" :id="house.id" :payload="ownerFormPayload" v-if="house" />
+    <InspectorForm v-model:open="isInspectorFormModalOpen" :payload="inspectionFormPayload" @update="onUpdate" :id="house.id" :inspection-id="house.inspection_id" v-if="house" />
 </template>
 
 <script setup>
@@ -557,9 +609,10 @@ import { message, Modal } from 'ant-design-vue';
 import {
     StarOutlined, StarFilled,
     SwapOutlined, FormOutlined, CheckCircleOutlined,
-    MobileOutlined, MoneyCollectOutlined,
+    MobileOutlined, MoneyCollectOutlined, KeyOutlined,
     LineChartOutlined, MessageOutlined, EllipsisOutlined,
-    QrcodeOutlined, LeftOutlined, RightOutlined, PlusCircleOutlined
+    QrcodeOutlined, LeftOutlined, RightOutlined, PlusCircleOutlined,
+    VideoCameraOutlined, DeleteOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
@@ -570,6 +623,7 @@ import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
 import PreviewModal from "./PreviewModal.vue";
+import OwnerForm from "./OwnerForm.vue";
 import { useUserStore } from '@/stores/user';
 
 import {
@@ -583,6 +637,7 @@ import {
     publishStatusConst
 } from '@/constants/form'
 import { PERMISSIONS } from "@/config";
+import InspectorForm from "./InspectorForm.vue";
 
 const props = defineProps({
     open: Boolean,
@@ -598,7 +653,11 @@ const priceFormPayload = ref({})
 const isContactModalOpen = ref(false)
 const contactFormPayload = ref({})
 const isKeyFormModalOpen = ref(false)
+const ownerFormPayload = ref({})
+const isOwerFormModalOpen = ref(false)
 const keyFormMode = ref('')
+const isInspectorFormModalOpen = ref(false)
+const inspectionFormPayload = ref({})
 
 const loading = ref(false)
 const house = ref(null)
@@ -614,6 +673,7 @@ const previewQrcodeUrl = ref('')
 const editable = ref(false)
 const activeContactIndex = ref(0)
 const hasHouseAuditPermisson = ref(false)
+const hasAuditMissons = ref(false)
 
 const prevContact = () => {
     if (activeContactIndex.value > 0) {
@@ -656,6 +716,23 @@ const delContact = () => {
     })
 }
 
+const removeInspector = () => {
+    Modal.confirm({
+        title: '确认',
+        content: `确认删除本房源实堪方吗？`,
+        okText: '确认删除',
+        okType: 'danger',
+        cancelText: '取消',
+        onOk: async () => {
+            const res = await housesApi.inspection.delete(house.value.inspection_id)
+            if (res && res.code === 0) {
+                message.success('删除成功')
+                onUpdate(false)
+            }
+        }
+    })
+}
+
 const showStatusForm = () => {
     statusFormPayload.value = {
         status: house.value.status
@@ -675,6 +752,28 @@ const showPriceForm = () => {
 const showKeyForm = (mode) => {
     keyFormMode.value = mode
     isKeyFormModalOpen.value = true
+}
+
+const showOwnerForm = () => {
+    ownerFormPayload.value = {
+        owner: house.value.related_users?.owner
+    }
+    isOwerFormModalOpen.value = true
+}
+
+const showInspectorForm = () => {
+    inspectionFormPayload.value = {
+        mode: 'create'
+    }
+    isInspectorFormModalOpen.value = true
+}
+
+const showAuditInspection = () => {
+    inspectionFormPayload.value = {
+        mode: 'audit',
+        data: house.value.inspection_info
+    }
+    isInspectorFormModalOpen.value = true
 }
 
 const showPreviewQrcode = async () => {
@@ -788,8 +887,18 @@ const fetchHouseInfo = async () => {
             const {
                 xiaoqu_name, building_no, unit_no, room_no, price, area,
                 is_loan, is_mortgage, occupancy, is_unique, decoration,
-                viewing_time, direction, holding_years, related_users
+                viewing_time, direction, holding_years, related_users,
+                key_info, inspection_info
             } = res.data
+
+            if (!related_users?.keyholder && key_info) {
+                res.data.related_users.keyholder = key_info.user
+            }
+
+            if (!related_users?.inspector && inspection_info) {
+                res.data.related_users.inspector = inspection_info.user
+            }
+
             house.value = res.data
             house.value.name = `【${xiaoqu_name}】${building_no}栋${unit_no}单元${room_no ? room_no + '号' : '****'}`
             house.value.unit_price = price ? (price * 10000 / area).toFixed(0) : '-'
@@ -895,6 +1004,13 @@ const fetchHouseInfo = async () => {
             const userInfo = userStore.user
             editable.value = userInfo.isAdmin || userInfo.id === related_users.creator?.id || userInfo.id === related_users.owner?.id
             hasHouseAuditPermisson.value = await userStore.hasPermission(PERMISSIONS.HOUSE_AUDIT)
+            if (hasHouseAuditPermisson.value) {
+                hasAuditMissons.value = (
+                    key_info && !key_info.is_verified ||
+                    inspection_info &&!inspection_info.is_verified ||
+                    res.data.publish_status === 1
+                )
+            }
         }
     } finally {
         loading.value = false

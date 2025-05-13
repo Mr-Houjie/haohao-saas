@@ -224,6 +224,33 @@
           </a-row>
         </div>
       </template>
+      <template v-if="!editGroups.length ||editGroups.includes('related_user')">
+        <div class="mt-[16px] mb-[8px] ml-[-12px]">
+          <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【相关方】</span>
+        </div>
+        <a-row :gutter="16">
+          <a-col :span="6">
+            <a-form-item label="首录方">
+              <a-input :value="formState.creator?.name" disabled />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="出售方" name="owner_id">
+              <UserPicker placeholder="请选择出售方" v-model="formState.owner_id" :default-user="formState.owner" :disabled="formState.edit_disabled" />
+            </a-form-item>
+          </a-col>
+          <!-- <a-col :span="6">
+            <a-form-item label="实堪方" name="inspector_id">
+              <UserPicker placeholder="请选择实堪方" v-model="formState.inspector_id" :default-user="formState.inspector" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="钥匙方" name="keyholder_id">
+              <UserPicker placeholder="请选择钥匙方" v-model="formState.keyholder_id" :default-user="formState.keyholder" />
+            </a-form-item>
+          </a-col> -->
+        </a-row>
+      </template>
       <template v-if="!editGroups.length ||editGroups.includes('related_trading')">
         <div class="mt-[16px] mb-[8px] ml-[-12px]">
           <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【交易相关】</span>
@@ -267,33 +294,6 @@
                 :autoSize="{ minRows: 1, maxRows: 6 }"
                 :maxLength="200"
                 placeholder="请输入出售原因" />
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </template>
-      <template v-if="!editGroups.length ||editGroups.includes('related_user')">
-        <div class="mt-[16px] mb-[8px] ml-[-12px]">
-          <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【相关方】</span>
-        </div>
-        <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="首录方">
-              <a-input :value="formState.creator?.name" disabled />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="出售方" name="owner_id">
-              <UserPicker placeholder="请选择出售方" v-model="formState.owner_id" :default-user="formState.owner" :disabled="formState.edit_disabled" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="实堪方" name="inspector_id">
-              <UserPicker placeholder="请选择实堪方" v-model="formState.inspector_id" :default-user="formState.inspector" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="钥匙方" name="keyholder_id">
-              <UserPicker placeholder="请选择钥匙方" v-model="formState.keyholder_id" :default-user="formState.keyholder" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -357,9 +357,6 @@ formStore.$subscribe(async (_, state) => {
         is_unique: boolConst.transValue(payload.is_unique),
         creator_id: related_users.creator?.id,
         owner_id: related_users.owner?.id,
-        inspector_id: related_users.inspector?.id,
-        keyholder_id: related_users.keyholder?.id,
-
         edit_disabled: disabled
       }
       mode.value = 'edit'

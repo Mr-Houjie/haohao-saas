@@ -16,7 +16,7 @@
   >
     <a-select-option :value="item.value" v-for="(item, index) in options" :key="index" @click="optionClicked(item)">
       <div class="flex items-center gap-2">
-        <div class="w-[20px] h-[20px] rounded-full overflow-hidden">
+        <div class="w-[20px] h-[20px] rounded-full overflow-hidden shrink-0">
           <img :src="item.avatar || DEFAULT_AVATAR_URL" class="w-full h-full object-cover" />
         </div>
         <span>

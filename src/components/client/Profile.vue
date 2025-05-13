@@ -79,10 +79,10 @@
                             <div class="flex" v-if="client.current_xiaoqu_name">
                                 <div class="min-w-[65px] text-gray-400">住所</div>
                                 <div>
-                                    <span>{{  client.current_xiaoqu_name }}</span>
-                                    <span v-if="client.current_building">{{  client.current_building }}栋</span>
-                                    <span v-if="client.current_unit">{{  client.current_unit }}单元</span>
-                                    <span v-if="client.current_room">{{  client.current_room }}号</span>
+                                    <span>{{ client.current_xiaoqu_name }}</span>
+                                    <span v-if="client.current_building">{{ client.current_building }}栋</span>
+                                    <span v-if="client.current_unit">{{ client.current_unit }}单元</span>
+                                    <span v-if="client.current_room">{{ client.current_room }}号</span>
                                 </div>
                             </div>
                             <div
@@ -93,7 +93,7 @@
                                     <div class="min-w-[65px] text-gray-400">归属人</div>
                                     <div class="font-medium flex items-center gap-x-[6px]">
                                         <div class="flex flex-wrap gap-x-[8px]" v-if="client.owners.length">
-                                            <User :user="item" :show-name="client.owners.length <= 2" show-alias v-for="(item, index) in client.owners" :key="index" />
+                                            <User :user="item" :show-name="client.owners.length <= 2" :show-alias="client.owners.length === 1" v-for="(item, index) in client.owners" :key="index" />
                                         </div>
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
@@ -425,9 +425,9 @@ const fetchClientInfo = async () => {
             client.value.statusLabel = statusConst.get(res.data.status || 0).label
             client.value.levelLabel = res.data.level ? clientLevelConst.get(res.data.level)?.label : null
 
-            const { creator, owners } = res.data
+            const { creator, owners, source, consultant } = res.data
             const userInfo = userStore.user
-            let canEdit = userInfo.isAdmin || userInfo.id === creator?.id
+            let canEdit = userInfo.isAdmin || userInfo.id === creator?.id || userInfo.id === consultant?.id || userInfo.id === source?.id
             if (!canEdit) {
                 canEdit = owners.some(item => item.id === userInfo.id)
             }

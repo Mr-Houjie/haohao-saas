@@ -64,6 +64,10 @@
                       v-if="userStore.user.role === 'super' && item.is_active" @click="onChangeRole(index, 'super')">
                       转移超级管理员</div>
                     <div
+                      class="px-[12px] py-[8px] bg-gray-400 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
+                      v-if="userStore.user.role === 'super' && item.is_active" @click="onResetPassword(index)">
+                      重置为默认密码</div>
+                    <div
                       class="px-[12px] py-[8px] bg-red-400 text-white font-medium rounded text-center cursor-pointer hover:opacity-90"
                       @click="onChangeAccountStatus(index)">
                       {{ item.is_active ? '停用该账号' : '启用该账号' }}
@@ -206,6 +210,22 @@ const editPermissions = (index, item) => {
   permissionFormState.index = index
   permissionFormState.is_admin = item.role === 'admin'
   permissionFormState.permissions = item.permissions
+}
+
+const onResetPassword = (index) => {
+  Modal.confirm({
+    title: '提示',
+    content: '确认将该账号密码重置为Aa123456？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: async () => {
+      const { id } = userList.value[index]
+      const res = await accountApi.resetPassword({ id })
+      if (res.code === 0) {
+        message.success('重置成功')
+      }
+    }
+  })
 }
 
 const handlePermisson = async () => {
