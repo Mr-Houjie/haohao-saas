@@ -49,19 +49,12 @@
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">相关方</div>
                     <div class="flex gap-[8px]">
-                      <UserPicker style="width: 140px;" placeholder="首录方" v-model="filterState.creator_id" />
-                      <UserPicker style="width: 140px;" placeholder="出售方" v-model="filterState.owner_id" />
-                      <UserPicker style="width: 140px;" placeholder="实堪方" v-model="filterState.inspector_id" />
+                      <UserPicker style="width: 105px;" placeholder="首录方" v-model="filterState.creator_id" />
+                      <UserPicker style="width: 105px;" placeholder="出售方" v-model="filterState.owner_id" />
+                      <UserPicker style="width: 105px;" placeholder="实堪方" v-model="filterState.inspector_id" />
+                      <UserPicker style="width: 105px;" placeholder="钥匙方" v-model="filterState.keyholder_id" />
                     </div>
                   </div>
-                  <!-- <div class="flex gap-[24px] items-center">
-                    <div class="font-medium min-w-[45px]">来源人</div>
-                    <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
-                  </div> -->
-                  <!-- <div class="flex gap-[24px]">
-                    <div class="font-medium min-w-[45px]">跟进</div>
-                    <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
-                  </div> -->
                 </div>
 
                 <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100" v-if="houseTags.length">
@@ -178,17 +171,48 @@
             >
               {{ counters.unpublished }}</span>
           </div>
-          <div
-            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 1 }"
-            @click="activeGroupToggle('publish_status', 1)"
-          >
-            <span>待审核</span>
-            <span
-              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
-              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 1 }"
-            >
-              {{ counters.pending }}</span>
+          <div>
+            <a-dropdown :trigger="['click']" placement="bottomRight">
+              <a
+                class="flex items-center border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+                :class="{ '!text-blue-600 !bg-blue-50': activeAudit }"
+                @click.prevent
+              >
+                <span class="flex items-center" v-if="activeAudit">
+                  <span>{{ activeAudit.label }}</span>
+                  <span
+                    class="border bg-white border-blue-500 text-center text-blue-500 text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[4px]"
+                  >
+                    {{ counters.auditions[activeAudit.value] || 0 }}</span>
+                </span>
+                <span class="flex items-center" v-else>
+                  <span>待审核</span>
+                  <span
+                    class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[4px]"
+                  >
+                    {{ counters.auditions['all'] || 0 }}</span>
+                </span>
+                <DownCircleFilled class="ml-[8px] text-[13px]" />
+              </a>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item :key="index" v-for="(item, index) in houseAuditConst.options" @click="auditItemClicked(item)">
+                    <div
+                      class="text-[15px] flex justify-between items-center gap-x-[12px] min-w-[110px] text-gray-700"
+                      :class="{ '!text-blue-500': activeAudit && activeAudit.value === item.value }"
+                    >
+                      <span class="flex items-center">
+                        <span>{{ item.label }}</span>
+                        <span
+                          class="bg-white border text-center text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[8px]"
+                        >{{ counters.auditions[item.value] || 0 }}</span>
+                      </span>
+                      <CheckOutlined class="text-[12px]" v-if="activeAudit && activeAudit.value === item.value" />
+                    </div>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
           </div>
           <div
             class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
@@ -392,7 +416,7 @@ import {
   houseStatusConst, priceConst, areaConst,
   roomConst, directionConst, houseLevelConst, houseSortConst,
   decorationConst, floorFilterConst, publishStatusConst,
-  priceChangeConst
+  priceChangeConst, houseAuditConst
 } from '@/constants/form'
 import { formatTimeAgo, formatDate } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
@@ -418,11 +442,13 @@ const isRefreshing = ref(false)
 const activeGroup = ref({})
 const favoriteContainer = ref(null)
 const activeSorter = ref(null)
+const activeAudit = ref(null)
 
 const defaultFilterValues = {
   owner_id: null,
   creator_id: null,
   source_id: null,
+  keyholder_id: null,
   status: [],
   prices: [],
   areas: [],
@@ -484,6 +510,21 @@ const sortItemClicked = (item) => {
     fetchList()
   }
 }
+
+const auditItemClicked = (item) => {
+  if (activeAudit.value && activeAudit.value.value === item.value) {
+    activeAudit.value = null
+  } else {
+    activeAudit.value = item
+  }
+  currentPage.value = 1
+  if (isActiveFilter.value) {
+    fetchHousesByFilter()
+  } else {
+    fetchList()
+  }
+}
+
 const activeGroupToggle = (type, value) => {
   if (value !== activeGroup.value[type]) {
     activeGroup.value = {
@@ -511,6 +552,11 @@ const fetchList = async () => {
   if (activeSorter.value) {
     payload.sort = activeSorter.value.value
   }
+
+  if (activeAudit.value) {
+    payload.audit = activeAudit.value.value
+  }
+
   const res = await housesApi.list(payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
@@ -660,6 +706,10 @@ const fetchHousesByFilter = async () => {
     payload.sort = activeSorter.value.value
   }
 
+  if (activeAudit.value) {
+    payload.audit = activeAudit.value.value
+  }
+
   const res = await housesApi.filter(currentPage.value, payload)
   if (res && res.code === 0) {
     const { results, next, count } = res.data
@@ -674,7 +724,8 @@ const hasActiveFilters = () => {
   if (
     filterState.value.owner_id ||
     filterState.value.creator_id ||
-    filterState.value.inspector_id
+    filterState.value.inspector_id ||
+    filterState.value.keyholder_id
   ) return true
 
   // 检查数组类型的筛选条件是否有值

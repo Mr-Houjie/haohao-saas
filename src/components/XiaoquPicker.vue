@@ -25,6 +25,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { debounce } from '@/utils/helper'
 import { proxyApi } from '@/services'
+import { useUserStore } from '@/stores/user'
 
 const props = defineProps({
   modelValue: {
@@ -50,6 +51,7 @@ const emit = defineEmits(['update:modelValue', 'change'])
 const loading = ref(false)
 const options = ref([])
 const selectedXiaoqu = ref(props.modelValue)
+const userStore = useUserStore()
 
 const handleSearch = debounce(async (value = '') => {
   if (!value) {
@@ -58,7 +60,9 @@ const handleSearch = debounce(async (value = '') => {
   }
   loading.value = true
   try {
+    const city = userStore.user?.org_info?.city || 'cd'
     const res = await proxyApi.xiaoquSearch({
+      city,
       kw: value
     })
     if (res && res.code === 0) {

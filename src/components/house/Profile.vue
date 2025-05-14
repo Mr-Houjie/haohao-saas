@@ -261,7 +261,7 @@
                                         v-if="house.key_info && !house.key_info.is_verified"
                                     >
                                         <KeyOutlined />
-                                        <span>房源方资格审核</span>
+                                        <span>钥匙方资格审核</span>
                                     </div>
                                 </div>
                             </div>
@@ -310,7 +310,7 @@
                                             </template>
                                         </a-dropdown>
                                     </div>
-                                    <div class="flex flex-col gap-y-[12px]">
+                                    <div class="flex flex-col gap-y-[8px]">
                                         <div class="flex items-center">
                                             <div class="min-w-[65px] text-gray-400">姓名</div>
                                             <div>
@@ -347,13 +347,13 @@
                                 </div>
                                 <div class="relative">
                                     <div
-                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px] mt-[16px]">
+                                        class="text-[15px] font-medium border-b border-gray-100 pb-[8px] mb-[8px] mt-[12px]">
                                         相关方</div>
                                     <!-- <div class="cursor-pointer absolute leading-none right-0 top-0 p-[2px] text-gray-500 hover:text-gray-700"
                                         @click="showBasicFormModal(['related_user'])" v-if="editable">
                                         <IconBase width="12" height="12" name="setting" />
                                     </div> -->
-                                    <div class="flex flex-col gap-y-[12px]">
+                                    <div class="flex flex-col gap-y-[8px]">
                                         <div class="flex flex-1">
                                             <div class="min-w-[65px] text-gray-400">出售方</div>
                                             <div class="flex flex-1 items-center gap-x-[6px] justify-between">
@@ -386,7 +386,7 @@
                                                 </span>
                                                 <span class="cursor-pointer leading-none p-[2px] text-gray-400 hover:text-red-500"
                                                     @click="removeInspector"
-                                                    v-if="house.related_users.inspector && userStore.user?.isAdmin"
+                                                    v-if="house.related_users.inspector && canDeleteInspector"
                                                 >
                                                     <DeleteOutlined />
                                                 </span>
@@ -409,8 +409,10 @@
                                                         <KeyOutlined />
                                                         <span>添加钥匙</span>
                                                     </span>
-                                                    <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('view')" v-if="house.key_id">查看</span>
-                                                    <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('edit')" v-if="house.key_id">编辑</span>
+                                                    <template v-if="house.key_id && canViewAndEditHouseKey">
+                                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('view')">查看</span>
+                                                        <span class="cursor-pointer border-b border-transparent hover:border-blue-400" @click="showKeyForm('edit')">编辑</span>
+                                                    </template>
                                                 </div>
                                             </div>
                                         </div>
@@ -419,6 +421,27 @@
                                             <div class="flex items-center gap-x-[6px]">
                                                 <User :user="house.related_users.creator" show-alias v-if="house.related_users.creator" />
                                                 <span class="text-gray-400 font-normal" v-else>-</span>
+                                            </div>
+                                        </div>
+                                        <div class="border-t border-gray-100 pt-[12px] flex flex-col gap-y-[8px]">
+                                            <div class="flex">
+                                                <div class="min-w-[65px] text-gray-400">录入时间</div>
+                                                <div>
+                                                    <a-tooltip placement="topLeft" :title="house.created_at">
+                                                        <span class="font-medium">{{ formatTimeAgo(house.created_at) }}</span>
+                                                        <InfoCircleOutlined class="ml-[6px] !text-gray-300 text-[12px]" />
+                                                    </a-tooltip>
+                                                </div>
+                                            </div>
+                                            <div class="flex">
+                                                <div class="min-w-[65px] text-gray-400">最新跟进</div>
+                                                <div class="flex items-center gap-x-[6px]">
+                                                    <a-tooltip placement="topLeft" :title="house.latest_tracking.created_at" v-if="house.latest_tracking">
+                                                        <span class="font-medium">{{ formatTimeAgo(house.latest_tracking.created_at) }}</span>
+                                                        <InfoCircleOutlined class="ml-[6px] !text-gray-300 text-[12px]" />
+                                                    </a-tooltip>
+                                                    <span class="text-gray-400" v-else>无跟进</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -464,7 +487,7 @@
                                     </div>
                                     <div class="flex flex-1 gap-x-[4px] text-gray-400"
                                         v-if="house.publish_status === 1">
-                                        <span>上架小程序正在审核中......</span>
+                                        <span>房源上架审核中......</span>
                                     </div>
                                     <div class="hao-btn-outline flex gap-x-[4px] !text-blue-400 !bg-blue-50 !py-[7px] px-[12px] rounded"
                                         v-if="house.publish_status === 2" @click="showPreviewQrcode">
@@ -612,7 +635,7 @@ import {
     MobileOutlined, MoneyCollectOutlined, KeyOutlined,
     LineChartOutlined, MessageOutlined, EllipsisOutlined,
     QrcodeOutlined, LeftOutlined, RightOutlined, PlusCircleOutlined,
-    VideoCameraOutlined, DeleteOutlined
+    VideoCameraOutlined, DeleteOutlined, InfoCircleOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
@@ -674,6 +697,8 @@ const editable = ref(false)
 const activeContactIndex = ref(0)
 const hasHouseAuditPermisson = ref(false)
 const hasAuditMissons = ref(false)
+const canViewAndEditHouseKey = ref(false)
+const canDeleteInspector = ref(false)
 
 const prevContact = () => {
     if (activeContactIndex.value > 0) {
@@ -817,6 +842,10 @@ const publishToggle = (status) => {
         const images = house.value.groupPreviewImages
         if (!images || images.length === 0) {
             showContent('提示', '缺少房源图片，请补充相关资料后再提交申请')
+            return
+        }
+        if (!house.value.related_users?.owner) {
+            showContent('提示', '缺少出售方信息，请补充相关信息后再提交申请')
             return
         }
         content = '确定提交房源上架申请吗？'
@@ -1011,6 +1040,8 @@ const fetchHouseInfo = async () => {
                     res.data.publish_status === 1
                 )
             }
+            canViewAndEditHouseKey.value = userInfo.isAdmin || userInfo.id === key_info?.user.id
+            canDeleteInspector.value = userInfo.isAdmin || userInfo.id === inspection_info?.user.id
         }
     } finally {
         loading.value = false

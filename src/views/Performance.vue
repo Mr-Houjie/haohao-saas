@@ -48,7 +48,7 @@
                     <div
                       class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
                       :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0}"
-                      @click="itemDetailClicked(item.id, 'client_create')"
+                      @click="itemDetailClicked(item.id, 'client_create', item.clients.created)"
                     >
                       <div class="text-[15px]">客户录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -64,7 +64,7 @@
                     <div
                       class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
                       :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.tracking > 0}"
-                      @click="itemDetailClicked(item.id, 'client_tracking')"
+                      @click="itemDetailClicked(item.id, 'client_tracking', item.clients.tracking)"
                     >
                       <div class="text-[15px]">客户跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -80,7 +80,7 @@
                     <div
                       class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
                       :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.created > 0}"
-                      @click="itemDetailClicked(item.id, 'house_create')"
+                      @click="itemDetailClicked(item.id, 'house_create', item.houses.created)"
                     >
                       <div class="text-[15px]">房源录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -96,7 +96,7 @@
                     <div
                       class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
                       :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.tracking > 0}"
-                      @click="itemDetailClicked(item.id, 'house_tracking')"
+                      @click="itemDetailClicked(item.id, 'house_tracking', item.houses.tracking)"
                     >
                       <div class="text-[15px]">房源跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -264,7 +264,10 @@ const fetchDetail = async (userId, type = 'client_create', page) => {
   loading && loading.close()
 }
 
-const itemDetailClicked = (userId, type) => {
+const itemDetailClicked = (userId, type, count) => {
+  if (!count) {
+    return
+  }
   fetchDetail(userId, type, 1)
 }
 

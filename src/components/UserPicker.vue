@@ -13,6 +13,7 @@
     :mode="multiple ? 'multiple' : ''"
     :max-tag-count="1"
     :placement="placement"
+    :dropdownMatchSelectWidth="false"
   >
     <a-select-option :value="item.value" v-for="(item, index) in options" :key="index" @click="optionClicked(item)">
       <div class="flex items-center gap-2">

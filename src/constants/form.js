@@ -967,4 +967,24 @@ export const priceChangeConst = {
     get: (val) => _get.call(priceChangeConst, val)
 }
 
+export const houseAuditConst = {
+    key: "houseAudits",
+    options: [
+        {
+            label: "上架审核",
+            value: 'pending'
+        },
+        {
+            label: "实堪审核",
+            value: 'inspection'
+        },
+        {
+            label: "钥匙审核",
+            value: 'key'
+        }
+    ],
+    get: (val) => _get.call(houseAuditConst, val)
+}
+
+
 export const key4all = '_all_'
