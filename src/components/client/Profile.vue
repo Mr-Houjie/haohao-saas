@@ -124,7 +124,7 @@
                             <div class="text-[12px] leading-[16px]" :class="{ 'text-gray-400 font-normal': !client.remark }">{{ client.remark || '没有留下任何备注～' }}</div>
                             <div
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
-                                快捷操作</div>
+                                操作</div>
 
                             <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500 !bg-blue-50/50" @click="onFavoriteChange">
@@ -132,11 +132,15 @@
                                     <StarOutlined v-else  />
                                     <span>{{ client.is_favorite ? '取消收藏' : '收藏' }}</span>
                                 </div>
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-500 !bg-red-50/50" @click="showAssignForm" v-if="editable">
+                                    <UserSwitchOutlined />
+                                    <span>重新分配归属人</span>
+                                </div>
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50" @click="transToPublic" v-if="editable">
                                     <LogoutOutlined />
                                     <span>转公客</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-400 !bg-red-50/50" v-if="editable && client.status !== 2"
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50/50" v-if="editable && client.status !== 2"
                                     @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
@@ -310,6 +314,8 @@
     <StatusForm v-model:open="isStatusOpen" @update="onStatusUpdate" :id="props.id" :payload="statusFormPayload"
         v-if="client" />
     <TrackingForm v-model:open="isTrackingOpen" @update="onTrackingUpdate" :id="props.id" />
+
+    <AssignForm v-model:open="isAssignOpen" :payload="assignFormPayload" @update="onUpdate" v-if="client" />
 </template>
 
 <script setup>
@@ -320,12 +326,13 @@ import { message } from 'ant-design-vue';
 import {
     WarningOutlined, StarOutlined, StarFilled,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
-    LogoutOutlined
+    LogoutOutlined, UserSwitchOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
+import AssignForm from './AssignForm.vue'
 import { useClientFormStore } from '@/stores/form'
 import { useUserStore } from '@/stores/user';
 
@@ -351,6 +358,9 @@ const client = ref(null)
 const tracking = ref([])
 const statusFormPayload = ref({})
 const editable = ref(false)
+const isAssignOpen = ref(false)
+const assignFormPayload = ref({})
+const canAssign = ref(false)
 
 const showRequirementForm = () => {
     isRequirementOpen.value = true
@@ -369,6 +379,16 @@ const showDisableStatusForm = () => {
 }
 const showTrackingForm = () => {
     isTrackingOpen.value = true
+}
+const showAssignForm = () => {
+    assignFormPayload.value = {
+        owners: client.value.owners,
+        users: [{
+            id: client.value.id,
+            name: client.value.name
+        }]
+    }
+    isAssignOpen.value = true
 }
 
 const clientBasicFromStore = useClientFormStore()
@@ -432,6 +452,8 @@ const fetchClientInfo = async () => {
                 canEdit = owners.some(item => item.id === userInfo.id)
             }
             editable.value = canEdit
+        } else {
+            close()
         }
     } finally {
         loading.value = false

@@ -355,13 +355,7 @@
   </section>
   <Profile v-model:open="profileState.show" :id="profileState.id" @update="onUpdate" />
   <BatchForm v-model:open="batchFormVisible" @update="onUpdate" />
-  <a-modal v-model:open="assignState.show" title="分配客源" :width="500" :mask-closable="false" ok-text="确定"
-    cancel-text="取消" @ok="handleAssign" @close="closeAssignModal">
-    <div class="flex flex-col gap-[12px] py-[32px]">
-      <div class="font-medium">将选中的【<span class="text-red-500">{{selectedRows.length}}个</span>】客户分配给</div>
-      <UserPicker v-model:value="assignState.ownerId" placeholder="请选择归属人" />
-    </div>
-  </a-modal>
+  <AssignForm v-model:open="isAssignOpen" :payload="assignFormPayload" @update="onUpdate" />
 </template>
 
 <script setup>
@@ -374,6 +368,7 @@ import XiaoquPicker from '@/components/XiaoquPicker.vue'
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import BatchForm from '@/components/client/BatchForm.vue'
+import AssignForm from '@/components/client/AssignForm.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
   FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
@@ -444,16 +439,25 @@ const searchKeyword = ref('')
 const isRefreshing = ref(false)
 
 const selectedRows = ref([]);
+const selectedUsers = ref([]);
 const rowSelection = reactive({
   selectedRowKeys: selectedRows,
-  onChange: (keys) => {
+  onChange: (keys, rows) => {
     selectedRows.value = keys;
+    selectedUsers.value = rows.map(item => {
+      return {
+        id: item.id,
+        name: item.name
+      }
+    })
   },
   getCheckboxProps: record => ({
     disabled: record.owners.length > 0 || record.is_open
   }),
 })
 const activeSorter = ref(null)
+const isAssignOpen = ref(false)
+const assignFormPayload = ref({})
 
 tagsStore.$subscribe((_, state) => {
   if (state.tags && state.tags['client']) {
@@ -485,38 +489,15 @@ const sortItemClicked = (item) => {
 }
 
 const showAssignModal = () => {
-  assignState.show = true
-}
-const closeAssignModal = () => {
-  assignState.show = false
-  assignState.ownerId = null
+  assignFormPayload.value = {
+    users: selectedUsers.value || [],
+    owners: []
+  }
+  isAssignOpen.value = true
 }
 const cancelAssign = () => {
   selectedRows.value = []
   rowSelection.selectedRowKeys = []
-}
-
-const handleAssign = async () => {
-  if (!assignState.ownerId || !selectedRows.value.length) {
-    message.error('请选择归属人')
-    return
-  }
-  const res = await clientsApi.assign({
-    ids: selectedRows.value || [],
-    owner_id: assignState.ownerId
-  })
-  if (res && res.code === 0) {
-    message.success('分配成功')
-    selectedRows.value = []
-    rowSelection.selectedRowKeys = []
-    if (isActiveFilter.value) {
-      fetchClientsByFilter()
-    } else {
-      fetchList()
-    }
-    fetchCounters()
-  }
-  closeAssignModal()
 }
 
 const handleSearch = async (val) => {

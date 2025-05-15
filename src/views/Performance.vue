@@ -154,6 +154,12 @@
           </div>
         </div>
       </template>
+
+      <div class="text-center leading-none pt-[12px]" v-if="detailInfo.has_next">
+        <span class="inline-block border px-[12px] py-[5px] rounded cursor-pointer" @click="loadDetailMore">
+          {{ !isDetailLoading ? '点击加载更多' : '正在加载中...' }}
+        </span>
+      </div>
     </div>
     <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-105 active:scale-98"
       @click="close">
@@ -197,10 +203,13 @@ const activeRangeTab = ref(null)
 
 const isOpen = ref(false)
 const detailInfo = ref(null)
+const detailPage = ref(1)
+const isDetailLoading = ref(false)
 
 const close = () => {
   isOpen.value = false
   detailInfo.value = null
+  detailPage.value = 1
 }
 
 const fetchList = async (page = 1) => {
@@ -253,11 +262,14 @@ const fetchDetail = async (userId, type = 'client_create', page) => {
   }
   const res = await dashboardApi.performanceDetail(payload)
   if (res && res.code === 0) {
-    const { results } = res.data
+    const { results, total, has_next } = res.data
+    const list = [...detailInfo.value?.results || [], ...results]
     detailInfo.value = {
-      title: `${typeConfigs[type].title}(${results.length})`,
+      title: `${typeConfigs[type].title}(${total})`,
       type,
-      results
+      userId,
+      results: list,
+      has_next
     }
     isOpen.value = true
   }
@@ -271,6 +283,17 @@ const itemDetailClicked = (userId, type, count) => {
   fetchDetail(userId, type, 1)
 }
 
+const loadDetailMore = async () => {
+  if (isDetailLoading.value) {
+    return
+  }
+  isDetailLoading.value = true
+  const { userId, type } = detailInfo.value
+  detailPage.value += 1
+  await fetchDetail(userId, type, detailPage.value)
+  isDetailLoading.value = false
+}
+
 const loadMore = () => {
   page.value += 1
   fetchList(page.value)
@@ -282,6 +305,7 @@ onMounted(async () => {
 
 watch(() => formState, async () => {
   page.value = 1
+  detailPage.value = 1
   fetchList()
 }, { deep: true })
 

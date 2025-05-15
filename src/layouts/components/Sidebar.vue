@@ -53,10 +53,10 @@
       <a-popover trigger="click" v-model:open="popoverVisible">
         <template #content>
           <div class="w-[196px]">
-            <div class="border-b border-gray-100 pb-[12px]" @click="showLoginModal" v-if="otherAccounts.length === 0">
+            <!-- <div class="border-b border-gray-100 pb-[12px] mb-[12px]" @click="showLoginModal" v-if="otherAccounts.length === 0">
               <div class="text-center border-dashed font-bold border-1 rounded py-[8px] cursor-pointer hover:bg-gray-100">+ 添加账号</div>
             </div>
-            <div class="border-b border-gray-100 pb-[12px] leading-none" v-else>
+            <div class="border-b border-gray-100 pb-[12px] leading-none mb-[12px]" v-else>
               <div class="flex items-center border-b border-gray-100 pb-[12px] gap-x-[6px] text-[16px] font-medium mb-[12px] pl-[8px]">
                 <span class="text-[12px] w-[16px] h-[16px] text-center leading-[15px] border text-gray-600 rounded"><SwapOutlined /></span>
                 <span>切换账号</span>
@@ -77,8 +77,8 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="flex justify-center color-black font-bold cursor-pointer hover:text-(--color-primary) mt-[12px]"
+            </div> -->
+            <div class="flex justify-center color-black font-bold cursor-pointer hover:text-(--color-primary)"
               @click="logout">
               <IconBase width="20" height="20" name="logout" />
               <span class="ml-[8px]">退出登录</span>
@@ -99,20 +99,20 @@
       </a-popover>
     </div>
   </aside>
-  <LoginModal v-model:open="isLoginModalOpen" @update="onUpdate" />
+  <!-- <LoginModal v-model:open="isLoginModalOpen" @update="onUpdate" /> -->
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL } from '@/config'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
-import LoginModal from '@/components/LoginModal.vue';
-import { authedUsersStorage, authStorage } from '@/utils/storage'
-import { SwapOutlined } from '@ant-design/icons-vue';
+// import LoginModal from '@/components/LoginModal.vue';
+// import { authedUsersStorage, authStorage } from '@/utils/storage'
+// import { SwapOutlined } from '@ant-design/icons-vue';
 
-const otherAccounts = ref([])
+// const otherAccounts = ref([])
 const popoverVisible = ref(false);
 
 const houseFormStore = useHouseFormStore()
@@ -120,27 +120,27 @@ const clientFormStore = useClientFormStore()
 
 const userStore = useUserStore()
 
-const isLoginModalOpen = ref(false)
-const showLoginModal = () => {
-  isLoginModalOpen.value = true
-  popoverVisible.value = false
-}
+// const isLoginModalOpen = ref(false)
+// const showLoginModal = () => {
+//   isLoginModalOpen.value = true
+//   popoverVisible.value = false
+// }
 
-const onAuthedUserUpdate = () => {
-  const authedUsers = authedUsersStorage.getAll()
-  if (authedUsers.length) {
-    const userId = authStorage.getUserId()
-    otherAccounts.value = authedUsers.filter((item) => item.user.id !== userId)
-  }
-}
-const onUpdate = () => {
-  onAuthedUserUpdate()
-}
+// const onAuthedUserUpdate = () => {
+//   const authedUsers = authedUsersStorage.getAll()
+//   if (authedUsers.length) {
+//     const userId = authStorage.getUserId()
+//     otherAccounts.value = authedUsers.filter((item) => item.user.id !== userId)
+//   }
+// }
+// const onUpdate = () => {
+//   onAuthedUserUpdate()
+// }
 
-const switchAccount = (item) => {
-  authStorage.save(item.access, item.refresh, item.user.id)
-  location.reload()
-}
+// const switchAccount = (item) => {
+//   authStorage.save(item.access, item.refresh, item.user.id)
+//   location.reload()
+// }
 
 const shortcutsMenuClicked = (item) => {
   if (item.id === 'newHouse') {
@@ -210,9 +210,9 @@ const shortcutsMenus = [
   },
 ]
 
-onMounted(() => {
-  onAuthedUserUpdate()
-})
+// onMounted(() => {
+//   onAuthedUserUpdate()
+// })
 const logout = () => {
   accountApi.logout()
   location.replace('/login')

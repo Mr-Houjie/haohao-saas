@@ -71,13 +71,13 @@
         <a-col :span="6">
           <a-form-item label="来源人" name="source_id">
             <UserPicker placeholder="请选择来源人" v-model="formState.source_id" :defaultUser="formState.source"
-            :disabled="!formState.canChangeOwner" placement="topLeft" />
+            :disabled="!formState.canChangeUser" placement="topLeft" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="咨询师" name="consultant_id">
             <UserPicker placeholder="请选择咨询师" v-model="formState.consultant_id" :defaultUser="formState.consultant"
-            :disabled="!formState.canChangeOwner" placement="topLeft" />
+            :disabled="!formState.canChangeUser" placement="topLeft" />
           </a-form-item>
         </a-col>
         <a-col :span="6">
@@ -157,7 +157,8 @@ const formState = ref({
   remark: '',
   weixin: '',
   source_channel: null,
-  canChangeOwner: true
+  canChangeOwner: false,
+  canChangeUser: false,
 });
 
 formStore.$subscribe(async (_, state) => {
@@ -174,7 +175,8 @@ formStore.$subscribe(async (_, state) => {
         owner_ids: owner_ids,
         source_id: payload.source?.id,
         consultant_id: payload.consultant?.id,
-        canChangeOwner: userStore.user.isAdmin || payload.creator?.id === userStore.user.id,
+        canChangeUser: userStore.user.isAdmin || payload.creator?.id === userStore.user.id,
+        canChangeOwner: false,
         current_xiaoqu,
         created_at: null
       }
@@ -195,6 +197,7 @@ formStore.$subscribe(async (_, state) => {
           id: userInfo.id,
           name: userInfo.name
         },
+        canChangeUser: true,
         canChangeOwner: true
       }
     }

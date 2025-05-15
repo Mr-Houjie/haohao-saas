@@ -472,6 +472,10 @@ export const hasTrackingConst = {
         {
             label: "无跟进",
             value: 0
+        },
+        {
+            label: "24h未跟进",
+            value: '!24h'
         }
     ]
 }

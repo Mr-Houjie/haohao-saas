@@ -11,7 +11,7 @@
     :disabled="disabled"
     allowClear
     :mode="multiple ? 'multiple' : ''"
-    :max-tag-count="1"
+    :max-tag-count="maxTagCount"
     :placement="placement"
     :dropdownMatchSelectWidth="false"
   >
@@ -59,7 +59,7 @@ const props = defineProps({
   },
   maxTagCount: {
     type: Number,
-    default: null
+    default: 1
   },
   placement: {
     type: String,
