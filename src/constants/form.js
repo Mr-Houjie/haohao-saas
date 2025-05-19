@@ -426,6 +426,31 @@ export const channelConst = {
     get: (val) => _get.call(channelConst, val)
 }
 
+export const clientTrackingConst = {
+    options: [
+        {
+            label: "回拨",
+            value: "回拨"
+        },
+        {
+            label: "维护",
+            value: "维护"
+        },
+        {
+            label: "推房",
+            value: "推房"
+        },
+        {
+            label: "带看",
+            value: "带看"
+        },
+        {
+            label: "其他",
+            value: "其他"
+        }
+    ]
+}
+
 export const trackingConst = {
     options: [
         {

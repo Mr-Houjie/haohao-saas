@@ -5,7 +5,7 @@
             <a-row :gutter="16" class="mt-[24px]">
                 <a-col :span="8">
                     <a-form-item label="跟进目的" name="label">
-                        <a-select style="width: 250px" v-model:value="formState.label" :options="trackingConst.options" placeholder="请选择跟进目的" />
+                        <a-select style="width: 250px" v-model:value="formState.label" :options="clientTrackingConst.options" placeholder="请选择跟进目的" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -33,7 +33,7 @@ import { ref, computed, reactive } from 'vue';
 import { message } from 'ant-design-vue';
 import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
-import { trackingConst } from '@/constants/form';
+import { clientTrackingConst } from '@/constants/form';
 import Uploader from "@/components/Uploader.vue";
 
 const props = defineProps({
