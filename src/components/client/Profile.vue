@@ -27,7 +27,8 @@
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">电话</div>
-                                <div class="font-medium" :class="{ 'text-gray-400': !client.phone }">{{ client.phone || '-' }}</div>
+                                <PhoneCall :phone="client.phone" :related-id="client.id" v-if="client.phone" />
+                                <div class="font-medium text-gray-400" v-else>-</div>
                             </div>
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">微信号</div>
@@ -121,7 +122,12 @@
                                 </div>
                             </div>
                             <div class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">备注</div>
-                            <div class="text-[12px] leading-[16px]" :class="{ 'text-gray-400 font-normal': !client.remark }">{{ client.remark || '没有留下任何备注～' }}</div>
+                            <div class="text-[12px] leading-[16px] cursor-pointer" @click="showContent('备注', client.remark)" v-if="client.remark">
+                                {{ client.remark }}
+                            </div>
+                            <div class="text-[12px] leading-[16px] text-gray-400 font-normal" v-else>
+                                没有留下任何备注～
+                            </div>
                             <div
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 操作</div>
@@ -251,6 +257,26 @@
                                 </div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px] min-h-[300px]">
+                                <!-- <div class="border-b border-gray-100 py-[12px] last:border-0">
+                                    <div class="text-red-400">
+                                        <PhoneOutlined />
+                                        <span class="font-medium">【拨打电话】</span>
+                                    </div>
+                                    <div class="mt-[12px] text-gray-700 leading-[18px]">
+                                        <div class="flex leading-none">
+                                            <AudioPlayer src="https://haohao-saas-1300861583.cos.ap-chengdu.tencentcos.cn/record/2025/05/19/18/1747650455_ab0f992e-71b9-475c-988d-1c29adc6852f.mp3" />
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
+                                        <div class="flex items-center gap-x-[8px]">
+                                            <User :user="tracking[0].creator" show-alias />
+                                        </div>
+                                        <div class="ml-[12px]">
+                                            <span class="mr-[12px]">{{ formatTimeAgo(tracking[0].created_at) }}</span>
+                                            <span>{{ tracking[0].created_at }}</span>
+                                        </div>
+                                    </div>
+                                </div> -->
                                 <div class="border-b border-gray-100 py-[12px] last:border-0"
                                     v-for="(item, index) in tracking" :key="index">
                                     <div class="text-blue-500">
@@ -320,13 +346,13 @@
 
 <script setup>
 import { clientsApi, accountApi } from "@/services";
-import { ref, watch, computed, onMounted } from 'vue';
+import { ref, watch, computed, onMounted, h } from 'vue';
 import { genderConst } from '@/constants/form';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import {
     WarningOutlined, StarOutlined, StarFilled,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
-    LogoutOutlined, UserSwitchOutlined
+    LogoutOutlined, UserSwitchOutlined, MessageOutlined
 } from '@ant-design/icons-vue'
 import { formatTimeAgo } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
@@ -342,6 +368,7 @@ import {
     decorationConst, ageConst, statusConst,
     clientLevelConst
 } from '@/constants/form'
+import AudioPlayer from '@/components/AudioPlayer.vue'
 
 const props = defineProps({
     open: Boolean,
@@ -360,7 +387,6 @@ const statusFormPayload = ref({})
 const editable = ref(false)
 const isAssignOpen = ref(false)
 const assignFormPayload = ref({})
-const canAssign = ref(false)
 
 const showRequirementForm = () => {
     isRequirementOpen.value = true
@@ -519,6 +545,14 @@ const transToPublic = async () => {
         message.success('转公客成功')
         emit('update', 'transToPublic')
     }
+}
+
+const showContent = (title, content) => {
+  Modal.info({
+    icon: h(MessageOutlined),
+    title,
+    content
+  });
 }
 
 onMounted(() => {

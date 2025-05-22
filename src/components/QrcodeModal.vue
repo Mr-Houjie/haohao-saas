@@ -34,7 +34,6 @@ const isOpen = computed({
 const close = () => {
     emit('update:open', false)
     emit('update')
-    console.log('close')
 }
 
 const QrcodeComponent = ref(null);

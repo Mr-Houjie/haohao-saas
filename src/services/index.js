@@ -199,6 +199,9 @@ export const proxyApi = {
     },
     housePreview: async (payload) => {
         return request.post(`/proxy/house/preview`, payload).catch(() => {});
+    },
+    miniAppQrCode: async (payload) => {
+        return request.post(`/proxy/qrcode`, payload).catch(() => {});
     }
 }
 
@@ -224,4 +227,10 @@ export const dashboardApi = {
     performanceDetail: async (payload) => {
         return request.get(`/dashboard/performance_detail/`, { params: payload }).catch(() => {});
     },
+}
+
+export const callsApi = {
+    create: async (payload) => {
+        return request.post(`/calls/`, payload).catch(() => {});
+    }
 }

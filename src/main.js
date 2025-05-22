@@ -11,6 +11,7 @@ import IconBase from './components/IconBase.vue'
 import LoadMore from './directives/loadmore'
 import Avatar from './components/Avatar.vue'
 import User from './components/User.vue'
+import PhoneCall from './components/PhoneCall.vue'
 
 const app = createApp(App)
 
@@ -23,4 +24,5 @@ app.use(LoadMore)
 app.component('IconBase', IconBase)
 app.component('Avatar', Avatar)
 app.component('User', User)
+app.component('PhoneCall', PhoneCall)
 app.mount('#app')

@@ -67,7 +67,7 @@
     })
     if (res && res.code === 0) {
         message.success('分配成功')
-        emit('update')
+        emit('update', 'assign')
     }
     loading.close()
     close()

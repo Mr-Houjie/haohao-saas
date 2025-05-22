@@ -5,7 +5,7 @@ export const API_BASE_URL = process.env.NODE_ENV === 'development'
 
 export const CDN_BASE_URL = 'https://cdn.amillion.cn/saas'
 
-export const DEFAULT_AVATAR_URL = `${CDN_BASE_URL}/avatar.png`
+export const DEFAULT_AVATAR_URL = `${CDN_BASE_URL}/assets/avatar.png`
 
 export const ROLE_NAMES = {
     'super': '超级管理员',

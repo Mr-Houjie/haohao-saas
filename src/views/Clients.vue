@@ -5,7 +5,7 @@
         <span>客源中心</span>
       </div>
       <div class="flex gap-x-[12px] items-center whitespace-nowrap">
-        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入客源名字/电话/备注信息"
+        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入客源名字/电话/微信/备注信息"
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">
@@ -252,12 +252,10 @@
           <template #bodyCell="{ column, text, record, index }">
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
-                <div
-                  class="absolute left-[-16px] bottom-[-16px] top-[-16px] w-[3px] text-[12px] leading-none bg-[#c57efc]"
-                  v-if="record.is_open">
-                  <span
-                    class="absolute top-[-2px] left-[-2px] whitespace-nowrap text-white bg-[#c57efc] py-[3px] px-[5px] rounded-r-[2px] scale-90 rotate-2">公客</span>
-                </div>
+                <span
+                  class="leading-none absolute top-[-24px] left-[-18px] whitespace-nowrap text-white text-[12px] bg-purple-300 py-[2px] px-[3px] rounded-r-[2px] scale-90"
+                  v-if="record.is_open"
+                >公客</span>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
                 <span>{{ index + 1 }}</span>
               </div>
@@ -265,11 +263,14 @@
             <template v-if="column.dataIndex === 'status'">
               <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
             </template>
+            <!-- <template v-if="column.dataIndex === 'phone'">
+              <PhoneCall :phone="record.phone" :related-id="record.id" :show-icon="false" v-if="record.phone" />
+            </template> -->
             <template v-if="column.dataIndex === 'public_at'">
               <span
                 class="text-[13px] text-gray-600 flex items-center gap-x-[4px] leading-none"
                 :class="{ '!text-[#e11b25]': record.public_at_days < 2 }"
-                v-if="record.latest_tracking_at">
+                v-if="record.public_at">
                 <ClockCircleOutlined />
                 <span>{{ record.public_at }}</span>
               </span>
@@ -292,7 +293,7 @@
               <span class="text-gray-500 text-[13px]">{{ formatDate(text) }}</span>
             </template>
             <template v-if="column.dataIndex === 'remark'">
-              <span class="text-gray-500 text-[13px]" :title="text">{{ text }}</span>
+              <span class="text-gray-500 text-[13px] cursor-pointer" @click="showContent('备注', text)">{{ text }}</span>
             </template>
             <template v-if="column.dataIndex === 'requirements'">
               <span class="text-gray-500 text-[13px]" v-if="record.requirements">{{ getBriefLabels(record.requirements)
@@ -359,8 +360,9 @@
 </template>
 
 <script setup>
-import { reactive, onMounted, ref, watch } from 'vue';
+import { reactive, onMounted, ref, watch, h } from 'vue';
 import dayjs from 'dayjs'
+import { Modal } from 'ant-design-vue';
 import { useClientFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
 import { useTagsStore } from '@/stores/tags';
@@ -372,7 +374,8 @@ import AssignForm from '@/components/client/AssignForm.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
   FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
-  DownCircleFilled, CheckOutlined, ClockCircleOutlined, AppstoreAddOutlined
+  DownCircleFilled, CheckOutlined, ClockCircleOutlined, AppstoreAddOutlined,
+  MessageOutlined
 } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,
@@ -382,7 +385,6 @@ import {
 } from '@/constants/form'
 import { formatDate, formatTimeAgo, formatTimeRemaining } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
-import { message } from 'ant-design-vue'
 import { PERMISSIONS } from '@/config'
 
 const userStore = useUserStore()
@@ -396,10 +398,6 @@ const clientTags = ref([])
 const profileState = reactive({
   show: false,
   id: null
-})
-const assignState = reactive({
-  show: false,
-  ownerId: null
 })
 // 是否有分配权限
 const hasAssignPermission = ref(false)
@@ -543,8 +541,9 @@ const fetchList = async () => {
     const { results, next, count } = res.data
     hasNext.value = !!next
     clientList.value = results.map(item => {
-      if (!item.is_open && item.latest_tracking_at) {
-        const remain = formatTimeRemaining(item.latest_tracking_at, 7, 'dd天hh小时')
+      if (item.latest_tracking_at && !item.is_open && !([3, 5].includes(item.status)) && item.owners.length) {
+        const duration = item.latest_tracking?.type === 3 ? 1 : 7
+        const remain = formatTimeRemaining(item.latest_tracking_at, duration, 'dd天hh小时')
         item.public_at = remain.label
         item.public_at_days = remain.days
       }
@@ -620,7 +619,7 @@ const columns = [
     width: 150
   },
   {
-    title: '转公倒计时',
+    title: '倒计时',
     dataIndex: 'public_at',
     width: 120
   },
@@ -672,6 +671,9 @@ const onUpdate = (type) => {
       fetchList()
     }
   }
+  if (type === 'assign') {
+    cancelAssign()
+  } 
   fetchCounters()
 }
 
@@ -697,7 +699,7 @@ const fetchClientsByFilter = async () => {
     const { results, next, count } = res.data
     hasNext.value = !!next
     clientList.value = results.map(item => {
-      if (item.latest_tracking_at) {
+      if (item.latest_tracking_at && !item.is_open && !([3, 5].includes(item.status)) && item.owners.length) {
         const remain = formatTimeRemaining(item.latest_tracking_at, 7, 'dd天hh小时')
         item.public_at = remain.label
         item.public_at_days = remain.days
@@ -795,6 +797,13 @@ watch(filterState, () => {
   activeRowId.value = null
 }, { deep: true })
 
+const showContent = (title, content) => {
+  Modal.info({
+    icon: h(MessageOutlined),
+    title,
+    content
+  });
+}
 </script>
 
 <style scoped>

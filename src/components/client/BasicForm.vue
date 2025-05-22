@@ -156,6 +156,7 @@ const formState = ref({
   owner_ids: null,
   remark: '',
   weixin: '',
+  level: null,
   source_channel: null,
   canChangeOwner: false,
   canChangeUser: false,
@@ -234,6 +235,13 @@ const onSubmit = async () => {
       message.error('电话和微信号必填其一')
       return
     }
+    // 将values中值为undefined改为null
+    Object.keys(values).forEach((key) => {
+      if (values[key] === undefined) {
+        values[key] = null
+      }
+    })
+
     const loading = Loading.show({
       text: '正在提交中...'
     })

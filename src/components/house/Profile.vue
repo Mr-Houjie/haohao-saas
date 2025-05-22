@@ -618,7 +618,7 @@
         v-if="house" />
     <ContactForm v-model:open="isContactModalOpen" @update="onUpdate" :id="house.id" :payload="contactFormPayload"
         v-if="house" />
-    <PreviewModal  v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
+    <MiniQrCodeModal title="小程序预览" v-model:open="isPreviewQrcodeOpen" :qrcode-url="previewQrcodeUrl" />
     <KeyForm v-model:open="isKeyFormModalOpen" @update="onUpdate" :id="house.id" :key-id="house.key_id" :mode="keyFormMode" v-if="house" />
     <OwnerForm v-model:open="isOwerFormModalOpen" @update="onUpdate" :id="house.id" :payload="ownerFormPayload" v-if="house" />
     <InspectorForm v-model:open="isInspectorFormModalOpen" :payload="inspectionFormPayload" @update="onUpdate" :id="house.id" :inspection-id="house.inspection_id" v-if="house" />
@@ -645,7 +645,7 @@ import KeyForm from './KeyForm.vue';
 import { useHouseFormStore } from '@/stores/form'
 import AttachmentManager from "./AttachmentManager.vue"
 import PriceForm from "./PriceForm.vue"
-import PreviewModal from "./PreviewModal.vue";
+import MiniQrCodeModal from "../MiniQrCodeModal.vue";
 import OwnerForm from "./OwnerForm.vue";
 import { useUserStore } from '@/stores/user';
 
