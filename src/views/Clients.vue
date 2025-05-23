@@ -24,8 +24,8 @@
         <div class="ml-[12px]">
           <a-popover trigger="click" placement="topRight">
             <template #content>
-              <div class="w-[600px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
-                <div class="flex justify-between items-center leading-none">
+              <div class="w-[600px] px-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+                <div class="flex py-[10px] justify-between items-center leading-none sticky top-0 bg-white/95 z-1">
                   <span class="font-medium text-[16px]">筛选条件</span>
                   <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
                     @click="resetFilter">
@@ -33,8 +33,8 @@
                     <span>重置</span>
                   </span>
                 </div>
-                <div class="mt-[12px]">
-                  <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
+                <div>
+                  <div class="flex flex-col gap-y-[16px] pt-[12px]">
                     <div class="flex gap-[24px] gap-x-[16px]">
                       <div class="font-medium min-w-[56px]">客池</div>
                       <a-checkbox-group v-model:value="filterState.pools" :options="poolConst.options"
@@ -49,6 +49,10 @@
                       <a-checkbox-group v-model:value="filterState.level" :options="clientLevelConst.options" />
                     </div>
                     <div class="flex gap-[24px] gap-x-[16px] items-center">
+                      <div class="font-medium min-w-[56px]">跟进</div>
+                      <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
+                    </div>
+                    <div class="flex gap-[24px] gap-x-[16px] items-center">
                       <div class="font-medium min-w-[56px]">相关人</div>
                       <div class="flex gap-x-[8px]">
                         <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
@@ -56,21 +60,22 @@
                         <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
                       </div>
                     </div>
-                    <!-- <div class="flex gap-[24px] gap-x-[16px] items-center">
-                      <div class="font-medium min-w-[56px]">来源人</div>
-                      <UserPicker style="width: 400px;" placeholder="请选择来源人" v-model="filterState.source_id" />
-                    </div> -->
-                    <div class="flex gap-[24px] gap-x-[16px] items-center">
-                      <div class="font-medium min-w-[56px]">跟进</div>
-                      <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
-                    </div>
                     <div class="flex gap-[24px] gap-x-[16px] items-center">
                       <div class="font-medium min-w-[56px]">录入时间</div>
-                      <a-range-picker
-                        style="width:330px;"
-                        v-model:value="filterState.created_at_range"
-                        :disabled-date="(current) => current && current > dayjs().endOf('day')"
-                      />
+                      <div class="flex flex-1 items-center leading-none justify-between">
+                        <div class="flex border text-[13px] border-[#d9d9d9] bg-white rounded cursor-pointer overflow-hidden">
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(0)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === 0}">今天</span>
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-1)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -1}">昨天</span>
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-7)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -7}">过去7天</span>
+                          <span class="py-[9px] px-[10px]" @click="setDateRange(-30)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -30}">过去30天</span>
+                        </div>
+                        <a-range-picker
+                          style="width:250px;"
+                          v-model:value="filterState.created_at_range"
+                          :disabled-date="(current) => current && current > dayjs().endOf('day')"
+                          @change="onFilterDatePickerChange"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -81,7 +86,7 @@
                     </div>
                   </div>
 
-                  <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
+                  <!-- <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
                     <div class="flex gap-[24px] gap-x-[16px] items-center">
                       <div class="font-medium min-w-[56px] whitespace-nowrap">住所</div>
                       <div class="flex gap-x-[8px]">
@@ -93,7 +98,7 @@
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> -->
 
                   <div class="flex flex-col gap-y-[16px] border-t mt-[16px] pt-[16px] border-gray-100">
                     <div class="flex gap-[24px] gap-x-[16px]">
@@ -305,7 +310,7 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
-              <a-popover v-if="record.latest_tracking">
+              <a-popover :mouse-enter-delay="0.3" v-if="record.latest_tracking">
                 <template #content>
                   <div class="max-w-[250px]">
                     <div class="text-blue-500 text-[14px]">
@@ -366,7 +371,6 @@ import { Modal } from 'ant-design-vue';
 import { useClientFormStore } from '@/stores/form';
 import { useUserStore } from '@/stores/user';
 import { useTagsStore } from '@/stores/tags';
-import XiaoquPicker from '@/components/XiaoquPicker.vue'
 import { clientsApi, accountApi } from '@/services'
 import Profile from '@/components/client/Profile.vue'
 import BatchForm from '@/components/client/BatchForm.vue'
@@ -426,7 +430,8 @@ const defaultFilterValues = {
   ages: [],
   trackings: [],
   demands: [],
-  pools: []
+  pools: [],
+  activeCreatedTimeTab: null
 }
 const filterState = ref({
   ...defaultFilterValues
@@ -803,6 +808,35 @@ const showContent = (title, content) => {
     title,
     content
   });
+}
+
+const setDateRange = (days) => {
+  if (filterState.value.activeCreatedTimeTab === days) {
+    filterState.value.activeCreatedTimeTab = null
+    filterState.value.created_at_range = []
+    return
+  }
+  let end = dayjs().subtract(1, 'day').endOf('day')
+  let start
+  
+  if (days === 0) {
+    start = dayjs().startOf('day')
+    end = dayjs().endOf('day')
+  } else if(days === -1) {
+    start = end.startOf('day')
+  } else if (days === -7) {
+    start = end.subtract(6, 'day').startOf('day')
+  } else if (days === -30) {
+    start = end.subtract(29, 'day').startOf('day')
+  }
+
+  filterState.value.activeCreatedTimeTab = days
+  
+  filterState.value.created_at_range = [start, end]
+}
+
+const onFilterDatePickerChange = () => {
+  filterState.value.activeCreatedTimeTab = null
 }
 </script>
 

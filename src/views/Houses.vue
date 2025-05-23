@@ -19,8 +19,8 @@
         </a-auto-complete> -->
         <a-popover trigger="click" placement="topRight">
           <template #content>
-            <div class="w-[535px] p-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
-              <div class="flex justify-between items-center leading-none">
+            <div class="w-[535px] px-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
+              <div class="flex justify-between items-center leading-none py-[10px] sticky top-0 bg-white/95 z-1">
                 <span class="font-medium text-[16px]">筛选条件</span>
                 <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
                   @click="resetFilter">
@@ -28,8 +28,8 @@
                   <span>重置</span>
                 </span>
               </div>
-              <div class="mt-[12px]">
-                <div class="flex flex-col gap-y-[16px] mt-[12px] pt-[12px]">
+              <div>
+                <div class="flex flex-col gap-y-[16px] pt-[12px]">
                   <div class="flex gap-[24px]">
                     <div class="font-medium min-w-[45px]">状态</div>
                     <a-checkbox-group v-model:value="filterState.status" :options="houseStatusConst.options" />
@@ -291,7 +291,7 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
-              <a-popover v-if="record.latest_tracking">
+              <a-popover :mouse-enter-delay="0.3" v-if="record.latest_tracking">
                 <template #content>
                   <div class="max-w-[250px]">
                     <div class="text-blue-500 text-[14px]">

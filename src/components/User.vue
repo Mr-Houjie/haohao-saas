@@ -1,5 +1,5 @@
 <template>
-    <a-popover title="" trigger="hover">
+    <a-popover title="" trigger="hover" :mouse-enter-delay="0.3">
         <template #content>
             <div class="leading-none text-[12px] w-[150px] relative">
                 <!-- <img class="absolute top- right-0 bottom-0 left-0 blur-[20px] opacity-20" :src="user.avatar" v-if="user.avatar" /> -->

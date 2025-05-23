@@ -11,11 +11,11 @@ import IconOrganization from "./IconOrganization.vue";
 import IconPerformance from "./IconPerformance.vue";
 import IconPlus from "./IconPlus.vue";
 import IconSetting from "./IconSetting.vue";
-import IconText from "./IconText.vue";
 import IconUser from "./IconUser.vue";
 import IconUserAdd from "./IconUserAdd.vue";
 import IconUserGroup from "./IconUserGroup.vue";
 import IconUsers from "./IconUsers.vue";
+import IconVoice from "./IconVoice.vue";
 
 export default {
   IconHome,
@@ -35,5 +35,5 @@ export default {
   IconFilter,
   IconPerformance,
   IconOrganization,
-  IconText
+  IconVoice
 };

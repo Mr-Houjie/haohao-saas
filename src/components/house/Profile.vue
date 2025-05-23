@@ -1,5 +1,5 @@
 <template>
-    <a-drawer v-model:open="isOpen" :title="(house && house.name ? '#' + house.name : '')" placement="right"
+    <a-drawer v-model:open="isOpen" :title="house?.name" placement="right"
         width="90vw" :header-style="{ border: 'none', background: 'var(--color-bg)' }"
         :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
         :closable="false">

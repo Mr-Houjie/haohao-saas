@@ -246,6 +246,8 @@ const onSubmit = async () => {
       text: '正在提交中...'
     })
     let res = null
+    values.tags = values.tags || []
+    values.owner_ids = values.owner_ids || []
     if (values.tags) {
       values.tags = values.tags.map(item => {
         if (typeof item === 'object' && item.value) {

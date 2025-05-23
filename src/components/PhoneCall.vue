@@ -1,8 +1,8 @@
 <template>
-    <span class="group leading-[21px] cursor-pointer border whitespace-nowrap rounded flex items-center overflow-hidden transition hover:scale-107 hover:rotate-1" :title="phone" @click="makeCall">
-        <span class="flex-1 overflow-hidden text-ellipsis text-[13px] px-[4px] font-medium">{{ phone }}</span>
-        <span class="px-[8px] bg-black text-white" v-if="showIcon">
-            <PhoneOutlined />
+    <span class="group bg-white leading-[21px] cursor-pointer whitespace-nowrap flex transition hover:scale-108 hover:-rotate-1" @click="makeCall">
+        <span class="flex-1 overflow-hidden text-ellipsis text-[14px] px-[4px] font-medium rounded-l border border-r-0 border-gray-800">{{ phone }}</span>
+        <span class="px-[8px] bg-gray-800 text-white rounded-r" v-if="showIcon">
+            <PhoneOutlined class="transition group-hover:scale-120" />
         </span>
     </span>
     <MiniQrCodeModal title="拨打电话" v-model:open="qrModalOpen" :qrcode-url="qrcodeUrl" />

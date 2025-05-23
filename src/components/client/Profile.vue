@@ -63,7 +63,7 @@
                                     <a-tooltip placement="topLeft" :title="client.latest_tracking.created_at">
                                         <span class="font-medium">{{ formatTimeAgo(client.latest_tracking.created_at)
                                             }}</span>
-                                        <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
+                                        <InfoCircleOutlined class="ml-[6px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
                                 </div>
                                 <div class="text-gray-400 font-normal" v-else>-</div>
@@ -73,7 +73,7 @@
                                 <div>
                                     <a-tooltip placement="topLeft" :title="client.created_at">
                                         <span class="font-medium">{{ formatTimeAgo(client.created_at) }}</span>
-                                        <InfoCircleOutlined class="ml-[4px] !text-gray-300 text-[12px]" />
+                                        <InfoCircleOutlined class="ml-[6px] !text-gray-300 text-[12px]" />
                                     </a-tooltip>
                                 </div>
                             </div>
@@ -133,20 +133,20 @@
                                 操作</div>
 
                             <div class="flex gap-[10px] whitespace-nowrap flex-wrap text-[13px]">
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500 !bg-blue-50/50" @click="onFavoriteChange">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-blue-500 !bg-blue-50/50 !px-[8px]" @click="onFavoriteChange">
                                     <StarFilled v-if="client.is_favorite" />
                                     <StarOutlined v-else  />
                                     <span>{{ client.is_favorite ? '取消收藏' : '收藏' }}</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-500 !bg-red-50/50" @click="showAssignForm" v-if="editable">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-red-500 !bg-red-50/50 !px-[8px]" @click="showAssignForm" v-if="editable">
                                     <UserSwitchOutlined />
                                     <span>重新分配归属人</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50" @click="transToPublic" v-if="editable">
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50 !px-[8px]" @click="transToPublic" v-if="editable">
                                     <LogoutOutlined />
                                     <span>转公客</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50/50" v-if="editable && client.status !== 2"
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50/50 !px-[8px]" v-if="editable && client.status !== 2"
                                     @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
@@ -257,42 +257,35 @@
                                 </div>
                             </div>
                             <div class="text-[14px] text-gray-600 mt-[12px] min-h-[300px]">
-                                <!-- <div class="border-b border-gray-100 py-[12px] last:border-0">
-                                    <div class="text-red-400">
-                                        <PhoneOutlined />
-                                        <span class="font-medium">【拨打电话】</span>
-                                    </div>
-                                    <div class="mt-[12px] text-gray-700 leading-[18px]">
-                                        <div class="flex leading-none">
-                                            <AudioPlayer src="https://haohao-saas-1300861583.cos.ap-chengdu.tencentcos.cn/record/2025/05/19/18/1747650455_ab0f992e-71b9-475c-988d-1c29adc6852f.mp3" />
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
-                                        <div class="flex items-center gap-x-[8px]">
-                                            <User :user="tracking[0].creator" show-alias />
-                                        </div>
-                                        <div class="ml-[12px]">
-                                            <span class="mr-[12px]">{{ formatTimeAgo(tracking[0].created_at) }}</span>
-                                            <span>{{ tracking[0].created_at }}</span>
-                                        </div>
-                                    </div>
-                                </div> -->
-                                <div class="border-b border-gray-100 py-[12px] last:border-0"
+                                <div class="border-t border-gray-100 py-[12px]"
                                     v-for="(item, index) in tracking" :key="index">
-                                    <div class="text-blue-500">
-                                        <CheckCircleOutlined />
-                                        <span class="font-medium">【{{ item.label }}】</span>
-                                    </div>
-                                    <div class="mt-[12px] text-gray-700 leading-[18px]">
-                                        {{ item.content }}
-                                    </div>
-                                    <div class="flex gap-[12px] mt-[12px]" v-if="item.attachments.length">
-                                        <a-image-preview-group>
-                                            <a-image :width="80" :height="80" :src="image"
-                                                :style="{ objectFit: 'cover', borderRadius: '4px' }"
-                                                v-for="(image, index) in item.attachments" :key="index" />
-                                        </a-image-preview-group>
-                                    </div>
+                                    <template v-if="item.type === 2">
+                                        <div class="text-red-400/90">
+                                            <PhoneOutlined />
+                                            <span class="font-medium">【拨打电话】</span>
+                                        </div>
+                                        <div class="mt-[12px] text-gray-700 leading-[18px]">
+                                            <div class="flex leading-none">
+                                                <AudioPlayer :src="item.call_info.audio_url" />
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <div class="text-blue-500">
+                                            <CheckCircleOutlined />
+                                            <span class="font-medium">【{{ item.label }}】</span>
+                                        </div>
+                                        <div class="mt-[12px] text-gray-700 leading-[18px]">
+                                            {{ item.content }}
+                                        </div>
+                                        <div class="flex gap-[12px] mt-[12px]" v-if="item.attachments.length">
+                                            <a-image-preview-group>
+                                                <a-image :width="80" :height="80" :src="image"
+                                                    :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                                    v-for="(image, index) in item.attachments" :key="index" />
+                                            </a-image-preview-group>
+                                        </div>
+                                    </template>
                                     <div class="flex items-center mt-[10px] text-gray-400 text-[13px]">
                                         <div class="flex items-center gap-x-[8px]">
                                             <User :user="item.creator" show-alias />
@@ -350,7 +343,7 @@ import { ref, watch, computed, onMounted, h } from 'vue';
 import { genderConst } from '@/constants/form';
 import { message, Modal } from 'ant-design-vue';
 import {
-    WarningOutlined, StarOutlined, StarFilled,
+    WarningOutlined, StarOutlined, StarFilled, PhoneOutlined,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
     LogoutOutlined, UserSwitchOutlined, MessageOutlined
 } from '@ant-design/icons-vue'
