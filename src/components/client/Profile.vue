@@ -6,7 +6,7 @@
         <a-spin :spinning="loading">
             <div class="min-h-[80vh] leading-none">
                 <div class="flex gap-x-[12px] items-start" v-if="client">
-                    <div class="sticky top-0 left-0 p-[18px] leading-[20px] rounded bg-white w-[260px] bg-linear-to-b from-[#f0f5ffc0] to-30% to-[transparent] border border-gray-100"
+                    <div class="sticky top-0 left-0 p-[18px] leading-[20px] rounded bg-white w-[260px] bg-gradient-to-b from-[#f0f5ffc0] to-30% to-[transparent] border border-gray-100"
                         :class="{ 'from-[#fff6fead]': client.gender === 1 }">
                         <div class="flex items-start justify-between">
                             <div class="text-[18px] font-medium">
@@ -53,7 +53,7 @@
                             <div class="flex">
                                 <div class="min-w-[65px] text-gray-400">标签</div>
                                 <div class="font-medium flex gap-[4px] flex-wrap" v-if=" client.tags_info.length">
-                                    <span class="border rounded text-[12px] px-[4px]" v-for="(item, index) in client.tags_info" :key="index">{{ item.label }}</span>
+                                    <span class="border border-black rounded text-[12px] px-[4px]" v-for="(item, index) in client.tags_info" :key="index">{{ item.label }}</span>
                                 </div>
                                 <div class="text-gray-400 font-normal" v-else>-</div>
                             </div>
@@ -160,7 +160,7 @@
                     </div>
                     <div class="flex flex-1 flex-col gap-y-[12px]">
                         <div
-                            class="border-1 border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#e4faec48] to-40% to-[transparent]">
+                            class="border border-1 border-gray-100 p-[18px] rounded bg-white bg-gradient-to-b from-[#e4faec48] to-40% to-[transparent]">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">需求信息</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
@@ -250,7 +250,7 @@
                             </div>
                         </div>
                         <div
-                            class="border border-gray-100 p-[18px] rounded bg-white bg-linear-to-b from-[#fdebe448] to-[80px] to-[transparent]">
+                            class="border border-gray-100 p-[18px] rounded bg-white bg-gradient-to-b from-[#fdebe448] to-[80px] to-[transparent]">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">跟进记录</div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
@@ -322,7 +322,7 @@
                     <span>写跟进</span>
                 </div>
             </div>
-            <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-105 active:scale-98"
+            <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-[1.05] active:scale-[.98]"
                 @click="close">
                 <IconBase width="24" height="24" name="close" />
             </div>

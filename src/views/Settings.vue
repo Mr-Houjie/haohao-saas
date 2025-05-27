@@ -80,7 +80,7 @@ onMounted(async () => {
 
 <template>
   <section class="pr-[20px]" v-if="userStore.user">
-    <div class="bg-white rounded p-[20px] mt-[20px] border-1 border-gray-100">
+    <div class="bg-white rounded p-[20px] mt-[20px] border border-1 border-gray-100">
       <div class="max-w-[800px] m-auto relative">
         <div class="px-4 sm:px-0">
           <h3 class="text-[16px] font-semibold text-gray-900">个人资料</h3>
@@ -88,7 +88,7 @@ onMounted(async () => {
         </div>
         <div class="flex justify-end leading-none">
           <div
-            class="absolute top-0 right-0 flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
+            class="absolute top-0 right-0 flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-[1.05]"
             @click="showEditProfileModal()">
             <IconBase width="16" height="16" name="setting" />
             <span>编辑账号</span>

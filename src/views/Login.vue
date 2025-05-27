@@ -26,14 +26,14 @@
                   @pressEnter="onLogin" />
               </a-form-item>
               <div
-                class="w-full bg-(--color-primary) text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
+                class="w-full bg-[var(--color-primary)] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
                 @click="onLogin">
                 登录
               </div>
             </a-form>
             <!-- <div class="text-[14px] text-black pt-2">
               没有账号?
-              <span class="text-(--color-primary) underline cursor-pointer" @click="showRegisterModal">立即注册</span>
+              <span class="text-[var(--color-primary)] underline cursor-pointer" @click="showRegisterModal">立即注册</span>
             </div> -->
           </div>
         </div>
@@ -72,7 +72,7 @@
               <a-input-password v-model:value="registerFormState.confirm_password" autocomplete="new-password" />
             </a-form-item>
             <div
-              class="w-full mt-[32px] bg-(--color-primary) text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
+              class="w-full mt-[32px] bg-[var(--color-primary)] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
               @click="onRegister">
               立即注册
             </div>
@@ -146,9 +146,9 @@ const onLogin = async () => {
     }).catch(() => {});
 };
 
-const showRegisterModal = () => {
-  registerModalVisible.value = true;
-};
+// const showRegisterModal = () => {
+//   registerModalVisible.value = true;
+// };
 const closeRegisterModal = () => {
   registerModalVisible.value = false;
 };

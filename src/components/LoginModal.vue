@@ -18,7 +18,7 @@
                             <a-input-password autocomplete="current-password" v-model:value="loginFormState.password"
                                 @pressEnter="onLogin" />
                         </a-form-item>
-                        <div class="w-full bg-(--color-primary) text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold mt-[50px]"
+                        <div class="w-full bg-[var(--color-primary)] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold mt-[50px]"
                             @click="onLogin">
                             登录
                         </div>

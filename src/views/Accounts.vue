@@ -6,20 +6,20 @@
       @scroll="onScroll"
     >
     <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>账号中心</span>
         <span class="ml-1" v-if="totalUserCount"> ({{ totalUserCount }})</span>
       </div>
       <div @click="showModal" v-if="userStore.user && userStore.user.isAdmin">
         <div
-          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105">
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-[1.05]">
           <IconBase width="18" height="18" name="plus" />
           <span>新增账号</span>
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border-1 border-gray-100">
+    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border border-1 border-gray-100">
       <div class="max-w-[800px] m-auto">
         <ul role="list" class="divide-y divide-gray-100">
           <li class="flex justify-between gap-x-6 py-5" v-for="(item, index) in userList" :key="index">

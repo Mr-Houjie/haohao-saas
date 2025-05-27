@@ -10,14 +10,14 @@
       </div>
       <div>
         <div
-          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-105"
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-[1.05]"
           @click="formStore.show">
           <IconBase width="18" height="18" name="check" />
           <span>标记为已读</span>
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] border-1 border-gray-100">
+    <div class="bg-white rounded p-[20px] border border-1 border-gray-100">
       <div class="max-w-[800px] m-auto min-h-[600px] flex justify-center">
         <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center">
           <div class="text-6xl mb-[20px]">👷🏾‍♂️</div>

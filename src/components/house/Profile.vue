@@ -6,7 +6,7 @@
         <a-spin :spinning="loading">
             <div class="min-h-[80vh] leading-none">
                 <div v-if="house">
-                    <div class="relative border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white">
+                    <div class="relative border border-1 border-gray-100 py-[12px] px-[20px] rounded bg-white">
                         <div class="cursor-pointer absolute right-[10px] top-[10px] p-[2px] text-gray-500 hover:text-gray-700"
                             @click="showBasicFormModal(['basic', 'related_trading'])" v-if="editable">
                             <IconBase width="12" height="12" name="setting" />
@@ -60,9 +60,9 @@
                                 </div>
                                 <div class="flex flex-1 pl-[12px] gap-x-[12px] overflow-hidden">
                                     <div
-                                        class="flex-3 border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap max-w-[280px]">
+                                        class="flex-[3] border border-gray-100 rounded px-[12px] py-[8px] leading-[20px] whitespace-nowrap max-w-[280px]">
                                         <div class="flex gap-x-[4px]">
-                                            <div class="flex-3">
+                                            <div class="flex-[3]">
                                                 <div class="text-[20px] font-bold text-red-400">
                                                     <span>{{ house.price }}</span>
                                                     <span class="text-[12px] font-normal">万</span>
@@ -75,14 +75,14 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                            <div class="flex-3">
+                                            <div class="flex-[3]">
                                                 <div class="text-[15px] font-medium">
                                                     <span>{{ house.unit_price }}</span>
                                                     <span class="text-[12px] font-normal">元/m²</span>
                                                 </div>
                                                 <div class="text-gray-400 text-[12px]">单价</div>
                                             </div>
-                                            <div class="flex-2">
+                                            <div class="flex-[2]">
                                                 <div class="text-[15px] font-medium">
                                                     <span>{{ house.area }}</span>
                                                     <span class="text-[12px] font-normal">m²</span>
@@ -91,20 +91,20 @@
                                             </div>
                                         </div>
                                         <div class="flex mt-[8px] gap-x-[4px]">
-                                            <div class="flex-3">
+                                            <div class="flex-[3]">
                                                 <div class="text-[15px] font-medium">
                                                     {{ house.room_num }}室{{ house.hall_num }}厅{{ house.bath_num }}卫
                                                 </div>
                                                 <div class="text-gray-400 text-[12px]">房型</div>
                                             </div>
-                                            <div class="flex-3">
+                                            <div class="flex-[3]">
                                                 <div class="text-[15px] font-medium" v-if="house.floor_total">
                                                     <span>{{ house.floor_index }}/{{ house.floor_total }}</span>
                                                 </div>
                                                 <div class="text-gray-400" v-else>-</div>
                                                 <div class="text-gray-400 text-[12px]">楼层</div>
                                             </div>
-                                            <div class="flex-2">
+                                            <div class="flex-[2]">
                                                 <div class="text-[15px] font-medium" v-if="house.defangRation">
                                                     <span>{{  house.defangRation }}</span>
                                                     <span class="text-[12px] font-normal">%</span>
@@ -114,8 +114,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="flex flex-4 gap-x-[12px] overflow-x-auto shrink-0 hide-scrollbar">
-                                        <div class="flex-4 border border-gray-100 p-[10px] min-w-[380px] rounded">
+                                    <div class="flex flex-[4] gap-x-[12px] w-full overflow-x-auto shrink-0 hide-scrollbar">
+                                        <div class="flex-[4] border border-gray-100 p-[10px] min-w-[380px] rounded">
                                             <div class="flex flex-col gap-y-[12px] text-[13px]">
                                                 <div class="flex flex-1 whitespace-nowrap">
                                                     <div class="flex flex-1 gap-x-[6px] w-[33%]">
@@ -192,7 +192,7 @@
                                                                 house.selectedLabel.level }}</span>
                                                         <span class="text-gray-400" v-else>-</span>
                                                     </div>
-                                                    <div class="flex flex-2 gap-x-[6px] overflow-hidden">
+                                                    <div class="flex flex-[2] gap-x-[6px] overflow-hidden">
                                                         <span
                                                             class="text-gray-400 min-w-[55px] whitespace-nowrap">出售原因:</span>
                                                         <span
@@ -373,7 +373,7 @@
                                                         class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline outline-gray-400 outline-dashed rounded-full bg-gray-100"
                                                         v-if="house.inspection_info && !house.inspection_info.is_verified"
                                                     >
-                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-80">审核中</span>
+                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-[.8]">审核中</span>
                                                     </div>
                                                     <User class="relative" :user="house.related_users.inspector" show-alias />
                                                 </div>
@@ -400,7 +400,7 @@
                                                         class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline outline-gray-400 outline-dashed rounded-full bg-gray-100"
                                                         v-if="house.key_info && !house.key_info.is_verified"
                                                     >
-                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-80">审核中</span>
+                                                        <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-[.8]">审核中</span>
                                                     </div>
                                                     <User class="relative" :user="house.related_users.keyholder" />
                                                 </div>
@@ -605,7 +605,7 @@
                     <span>写跟进</span>
                 </div>
             </div>
-            <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-105 active:scale-98"
+            <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-[1.05] active:scale-[.98]"
                 @click="close">
                 <IconBase width="24" height="24" name="close" />
             </div>

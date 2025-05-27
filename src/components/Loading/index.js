@@ -26,8 +26,8 @@ class Loading {
         let extraOptions = {}
         if (options.mask === false) {
             extraOptions = {
-                color: 'var(--color-primary)',
-                textColor: 'var(--color-primary)'
+                color: 'var[var(--color-primary)]',
+                textColor: 'var[var(--color-primary)]'
             }
         }
         // 合并配置

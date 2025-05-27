@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] leading-none">
-    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/85 z-10 backdrop-blur">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>客源中心</span>
       </div>
@@ -52,11 +52,11 @@
                       <div class="font-medium min-w-[56px]">跟进</div>
                       <a-checkbox-group v-model:value="filterState.trackings" :options="hasTrackingConst.options" />
                     </div>
-                    <div class="flex gap-[24px] gap-x-[16px] items-center">
-                      <div class="font-medium min-w-[56px]">相关人</div>
-                      <div class="flex gap-x-[8px]">
+                    <div class="flex gap-[24px] gap-x-[16px]">
+                      <div class="font-medium min-w-[56px] leading-[36px]">相关人</div>
+                      <div class="flex gap-x-[8px] items-start">
                         <UserPicker style="width: 160px;" placeholder="首录人" v-model="filterState.creator_id" />
-                        <UserPicker style="width: 160px;" placeholder="归属人" v-model="filterState.owner_id" />
+                        <UserPicker multiple style="width: 160px;" placeholder="归属人" v-model="filterState.owner_ids" />
                         <UserPicker style="width: 160px;" placeholder="来源人" v-model="filterState.source_id" />
                       </div>
                     </div>
@@ -138,7 +138,7 @@
               </div>
             </template>
             <div
-              class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
+              class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline outline-2 outline-black -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-[1.03]">
               <IconBase width="16" height="16" name="filter" />
               <span>筛选客源</span>
               <div
@@ -148,33 +148,33 @@
           </a-popover>
         </div>
         <div
-          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-103"
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-[1.03]"
           @click="formStore.show()">
           <IconBase width="18" height="18" name="plus" />
           <span>添加客源</span>
         </div>
         <div
-          class=" flex items-center gap-[4px] rounded-full px-[8px] py-[7px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-600 bg-white text-[14px] transition-transform hover:scale-103"
+          class=" flex items-center gap-[4px] rounded-full px-[8px] py-[7px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-600 bg-white text-[14px] transition-transform hover:scale-[1.03]"
           @click="showBatchForm">
           <AppstoreAddOutlined class="text-[18px]" />
           <!-- <span>批量</span> -->
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
+    <div class="bg-white rounded px-[20px] py-[16px] border border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
       <h5 class="text-[16px]">收藏客源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-[12px] text-[14px] mt-[12px] flex-wrap">
         <div
           class="border border-dashed border-gray-400 bg-gray-50 px-[8px] py-[6px] rounded cursor-pointer hover:border-gray-600"
           v-for="(item, index) in favoriteList" :key="index" @click="showProfile({ id: item.info.id })">
-          <div class="text-(--color-primary) flex items-center gap-x-[4px]">
+          <div class="text-[var(--color-primary)] flex items-center gap-x-[4px]">
             <IconBase width="16" height="16" name="user" />
             <span class="font-medium text-[14px]">{{ item.info.name }}</span>
           </div>
         </div>
       </div>
     </div>
-    <div class="relative bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
+    <div class="relative bg-white rounded  px-[20px] py-[16px] border border-1 border-gray-100">
       <div class="relative text-[16px] flex justify-between">
         <div class="flex items-center gap-x-[12px]">
           <div>客源列表<span v-if="totalCount">({{ totalCount }})</span></div>
@@ -185,26 +185,26 @@
         </div>
         <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
-            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 0 }"
+            class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ '!border-solid !border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['pools'] === 0 }"
             @click="activeGroupToggle('pools', 0)"
           >
             <span>公客</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
-              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 0 }"
+              class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ '!text-blue-500 !bg-white !border-blue-500': activeGroup['pools'] === 0 }"
             >{{ counters.open_count }}</span>
           </div>
           <div
-            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['pools'] === 3 }"
+            class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ '!border-solid !border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['pools'] === 3 }"
             @click="activeGroupToggle('pools', 3)"
             v-if="hasAssignPermission"
           >
             <span>待分配</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
-              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['pools'] === 3 }"
+              class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ '!text-blue-500 !bg-white !border-blue-500': activeGroup['pools'] === 3 }"
             >
               {{ counters.unassigned_count }}</span>
           </div>
@@ -212,8 +212,8 @@
           <div>
             <a-dropdown :trigger="['click']" placement="bottomRight">
               <a
-                class="border rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
-                :class="{ '!text-blue-600 !bg-blue-50': activeSorter }"
+                class="border border-black rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
+                :class="{ '!text-blue-600 !border-blue-600 !bg-blue-50': activeSorter }"
                 :style="{ width: activeSorter ? '140px' : '80px'}"
                 @click.prevent
               >
@@ -258,7 +258,7 @@
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
                 <span
-                  class="leading-none absolute top-[-24px] left-[-18px] whitespace-nowrap text-white text-[12px] bg-purple-300 py-[2px] px-[3px] rounded-r-[2px] scale-90"
+                  class="leading-none absolute top-[-24px] left-[-18px] whitespace-nowrap text-white text-[12px] bg-purple-300 py-[2px] px-[3px] rounded-r-[2px] scale-[.9]"
                   v-if="record.is_open"
                 >公客</span>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
@@ -291,7 +291,7 @@
               </div>
             </template>
             <template v-if="column.dataIndex === 'name'">
-              <a class="!text-(--color-primary) font-medium inline-block leading-[16px] break-all" @click="showProfile(record)">{{
+              <a class="!text-[var(--color-primary)] font-medium inline-block leading-[16px] break-all" @click="showProfile(record)">{{
           text }}</a>
             </template>
             <template v-if="column.dataIndex === 'created_at'">
@@ -306,7 +306,7 @@
             </template>
             <template v-if="column.dataIndex === 'tags_info'">
               <div class="flex flex-col items-start overflow-hidden leading-none gap-y-[3px]">
-                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border whitespace-nowrap rounded-xs overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.tags_info" :key="index">{{ item.label }}</span>
+                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border border-black whitespace-nowrap rounded-sm overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.tags_info" :key="index">{{ item.label }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
@@ -417,7 +417,7 @@ const favoriteContainer = ref(null)
 const batchFormVisible = ref(false)
 
 const defaultFilterValues = {
-  owner_id: null,
+  owner_ids: [],
   source_id: null,
   creator_id: null,
   status: [],
@@ -718,7 +718,7 @@ const fetchClientsByFilter = async () => {
 
 const hasActiveFilters = () => {
   if (
-    filterState.value.owner_id || 
+    filterState.value.owner_ids.length || 
     filterState.value.source_id ||
     filterState.value.creator_id
   ) return true

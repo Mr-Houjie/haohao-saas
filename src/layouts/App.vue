@@ -1,7 +1,7 @@
 <template>
 	<div class="flex w-full h-full">
 		<Sidebar />
-		<main class="overflow-auto h-full flex-1" id="mainScroll">
+		<main class="overflow-auto h-full flex-1 min-w-[700px]" id="mainScroll">
 			<RouterView />
 		</main>
 	</div>

@@ -35,7 +35,7 @@
                 @dragend="handleDragEnd"
             >
                 <img
-                    class="block w-full h-full object-cover rounded transition-transform duration-300 group-hover:scale-105"
+                    class="block w-full h-full object-cover rounded transition-transform duration-300 group-hover:scale-[1.05]"
                     :class="{'cursor-zoom-in': item.type === 'img'}"
                     :src="item.thumbnail"
                     v-if="!item.type || item.type === 'img' || item.cover" />
@@ -47,7 +47,7 @@
                         :title="item.url">{{ item.name }}</div>
                 </div>
                 <div
-                    class="absolute left-1/2 -translate-x-1/2 bottom-[3px] bg-black/45 rounded-full text-white text-[12px] leading-none flex justify-between items-center scale-90">
+                    class="absolute left-1/2 -translate-x-1/2 bottom-[3px] bg-black/45 rounded-full text-white text-[12px] leading-none flex justify-between items-center scale-[.9]">
                     <span class="font-medium px-[6px] py-[2px] whitespace-nowrap">
                         {{ item.label }}
                     </span>

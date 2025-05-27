@@ -1,6 +1,6 @@
 <template>
     <section class="pr-[20px]">
-        <div class="bg-white rounded p-[20px] mt-[20px] border-1 border-gray-100">
+        <div class="bg-white rounded p-[20px] mt-[20px] border border-1 border-gray-100">
             <div class="max-w-[800px] m-auto relative">
                 <div class="px-4 sm:px-0">
                     <h3 class="text-[20px] font-semibold text-gray-900">企业配置</h3>

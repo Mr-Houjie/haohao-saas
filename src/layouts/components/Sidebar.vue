@@ -10,9 +10,9 @@
       <div class="flex w-full flex-col gap-y-[3px] mt-[12px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in mainMenus" :key="index">
           <div class="flex items-center rounded py-[8px] px-[16px]"
-            :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
+            :class="{ 'text-black bg-white shadow-sm shadow-black/2': isActive }">
             <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6"
-              :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
+              :class="{ '!bg-[var(--color-primary)] text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
             <div class="ml-[20px] leading-none">{{ item.name }}</div>
@@ -23,9 +23,9 @@
       <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
           <div class="flex items-center py-[8px] px-[16px]"
-            :class="{ 'text-black bg-white shadow-xl shadow-black/2': isActive }">
+            :class="{ 'text-black bg-white shadow-sm shadow-black/2': isActive }">
             <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6"
-              :class="{ '!bg-(--color-primary) text-white shadow-none': isActive }">
+              :class="{ '!bg-[var(--color-primary)] text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
             <div class="relative ml-[20px] leading-none">
@@ -37,9 +37,9 @@
       </div>
       <div class="font-bold mt-[12px] mb-[8px] text-[18px] text-gray-400">快捷操作</div>
       <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
-        <a class="group rounded-full cursor-pointer hover:bg-white hover:text-black hover:inset-ring-2"
+        <a class="group rounded-full cursor-pointer outline-black outline outline-0 hover:bg-white hover:text-black hover:outline-2"
           v-for="(item, index) in shortcutsMenus" :key="index" @click="shortcutsMenuClicked(item)">
-          <div class="flex items-center py-[8px] px-[16px]">
+          <div class="flex items-center py-[6px] px-[16px]">
             <div
               class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6 group-hover:shadow-none">
               <IconBase width="24" height="24" :name="item.icon" />
@@ -78,7 +78,7 @@
                 </div>
               </div>
             </div> -->
-            <div class="flex justify-center color-black font-bold cursor-pointer hover:text-(--color-primary)"
+            <div class="flex justify-center color-black font-bold cursor-pointer hover:text-[var(--color-primary)]"
               @click="logout">
               <IconBase width="20" height="20" name="logout" />
               <span class="ml-[8px]">退出登录</span>

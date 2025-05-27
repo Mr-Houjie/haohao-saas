@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] leading-none">
-    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 backdrop-blur">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>房源中心</span>
       </div>
@@ -98,7 +98,7 @@
             </div>
           </template>
           <div
-            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-103">
+            class="relative flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer outline outline-2 -outline-offset-1 text-gray-700 bg-white text-[14px] transition-transform hover:scale-[1.03]">
             <IconBase width="16" height="16" name="filter" />
             <span>筛选房源</span>
             <div
@@ -107,14 +107,14 @@
           </div>
         </a-popover>
         <div
-          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-103"
+          class="flex items-center gap-[4px] rounded-full px-[12px] py-[8px] font-bold cursor-pointer text-white bg-black text-[14px] transition-transform hover:scale-[1.03]"
           @click="formStore.show()">
           <IconBase width="18" height="18" name="plus" />
           <span>添加房源</span>
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded px-[20px] py-[16px] border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
+    <div class="bg-white rounded px-[20px] py-[16px] border border-1 border-gray-100 mb-[12px]" ref="favoriteContainer" v-if="favoriteList.length">
       <h5 class="text-[16px]">收藏房源 ({{ favoriteTotalCount }})</h5>
       <div class="flex items-start gap-x-[12px] gap-y-[8px] text-[14px] mt-[12px] flex-wrap">
         <div
@@ -128,7 +128,7 @@
             </div>
             <div class="flex-1 overflow-hidden">
               <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{item.info.xiaoqu_name }}】</div>
-              <div class="inline-flex leading-none text-black border-b whitespace-nowrap mt-[4px]">
+              <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap mt-[4px]">
                 <span><span class="font-medium mx-[2px]">{{ item.info.building_no }}</span>栋</span>
                 <span><span class="font-medium mx-[2px]">{{ item.info.unit_no }}</span>单元</span>
                 <span v-if="item.info.room_no"><span class="font-medium mx-[2px]">{{ item.info.room_no }}</span>号</span>
@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    <div class="bg-white rounded  px-[20px] py-[16px] border-1 border-gray-100">
+    <div class="bg-white rounded  px-[20px] py-[16px] border border-1 border-gray-100">
       <div class="relative flex justify-between text-[16px]">
         <div class="flex items-center gap-x-[12px]">
           <div>房源列表<span v-if="totalCount">({{ totalCount }})</span></div>
@@ -160,13 +160,13 @@
         </div>
         <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
-            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 0 }"
+            class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['publish_status'] === 0 }"
             @click="activeGroupToggle('publish_status', 0)"
           >
             <span>未上架</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 0 }"
             >
               {{ counters.unpublished }}</span>
@@ -174,8 +174,8 @@
           <div>
             <a-dropdown :trigger="['click']" placement="bottomRight">
               <a
-                class="flex items-center border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-                :class="{ '!text-blue-600 !bg-blue-50': activeAudit }"
+                class="flex items-center border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+                :class="{ '!text-blue-600 !border-blue-600 !bg-blue-50': activeAudit }"
                 @click.prevent
               >
                 <span class="flex items-center" v-if="activeAudit">
@@ -188,7 +188,7 @@
                 <span class="flex items-center" v-else>
                   <span>待审核</span>
                   <span
-                    class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[4px]"
+                    class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[4px]"
                   >
                     {{ counters.auditions['all'] || 0 }}</span>
                 </span>
@@ -204,7 +204,7 @@
                       <span class="flex items-center">
                         <span>{{ item.label }}</span>
                         <span
-                          class="bg-white border text-center text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[8px]"
+                          class="bg-white border border-[currentColor] text-center text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[8px]"
                         >{{ counters.auditions[item.value] || 0 }}</span>
                       </span>
                       <CheckOutlined class="text-[12px]" v-if="activeAudit && activeAudit.value === item.value" />
@@ -215,13 +215,13 @@
             </a-dropdown>
           </div>
           <div
-            class="flex items-center gap-x-[4px] border border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
-            :class="{ 'border-solid !bg-blue-500 text-white scale-105': activeGroup['publish_status'] === 2 }"
+            class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['publish_status'] === 2 }"
             @click="activeGroupToggle('publish_status', 2)"
           >
             <span>已上架</span>
             <span
-              class="bg-white border text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
               :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 2 }"
             >{{ counters.published }}</span>
           </div>
@@ -229,8 +229,8 @@
           <div>
             <a-dropdown :trigger="['click']" placement="bottomRight">
               <a
-                class="border rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
-                :class="{ '!text-blue-600 !bg-blue-50': activeSorter }"
+                class="border border-black rounded flex items-center justify-end whitespace-nowrap overflow-hidden gap-x-[8px] px-[12px] py-[6px] text-[15px] transition-[width] duration-300 cursor-pointer bg-gray-100 text-black w-[80px]"
+                :class="{ '!text-blue-600 !border-blue-600 !bg-blue-50': activeSorter }"
                 :style="{ width: activeSorter ? '140px' : '80px'}"
                 @click.prevent
               >
@@ -274,18 +274,18 @@
                 </div>
                 <div class="flex-1 overflow-hidden">
                   <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
-                  <div class="inline-flex leading-none text-black border-b whitespace-nowrap">
+                  <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
                     <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
                     <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
                     <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
                     <span v-else>****</span>
                   </div>
-                  <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-80 whitespace-nowrap grayscale-30 overflow-x-auto hide-scrollbar">
-                    <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-90" v-if="record.videos.length">视频</span>
-                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-90" v-if="record.vrs.length">VR</span>
-                    <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-90" v-if="record.layout_imgs.length">户型图</span>
-                    <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-90" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
-                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-90" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
+                  <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-[.8] whitespace-nowrap grayscale-[.3] overflow-x-auto hide-scrollbar">
+                    <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-[.9]" v-if="record.videos.length">视频</span>
+                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-[.9]" v-if="record.vrs.length">VR</span>
+                    <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-[.9]" v-if="record.layout_imgs.length">户型图</span>
+                    <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-[.9]" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
+                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-[.9]" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
                   </div>
                 </div>
               </div>
@@ -335,10 +335,10 @@
             </template>
             <template v-if="column.dataIndex === 'price'">
               <div class="flex items-center gap-x-[4px] leading-none">
-                <span class="font-medium outline-[#c00] outline-1 text-[#c00] rounded-xs px-[4px] py-[3px] whitespace-nowrap">
+                <span class="font-medium outline-[#c00] outline outline-1 text-[#c00] rounded-sm px-[4px] py-[3px] whitespace-nowrap">
                   {{ record.price }}<span class="ml-[2px] font-normal text-[12px]">万</span>
                 </span>
-                <span class="leading-none inline-flex items-center gap-x-[2px] text-[12px] font-medium scale-92 rounded px-[4px] py-[4px] whitespace-nowrap text-green-500 bg-green-100/70" :class="{'text-red-400 bg-red-100/70': record.price_change > 0 }" v-if="record.price_change">
+                <span class="leading-none inline-flex items-center gap-x-[2px] text-[12px] font-medium scale-[.92] rounded px-[4px] py-[4px] whitespace-nowrap text-green-500 bg-green-100/70" :class="{'text-red-400 bg-red-100/70': record.price_change > 0 }" v-if="record.price_change">
                   <ArrowUpOutlined class="text-[10px]" :class="{'rotate-180': record.price_change < 0 }" />
                   <span>
                     {{ Math.abs(record.price_change) }}万
@@ -360,7 +360,7 @@
               </span>
             </template>
             <template v-if="column.dataIndex === 'area'">
-              <span class="font-medium outline-[#333] outline-1 text-[#333] rounded-xs px-[4px]">{{ record.area }}<span class="ml-[2px] font-normal text-[12px]">m²</span></span>
+              <span class="font-medium outline outline-[#333] outline-1 text-[#333] rounded-sm px-[4px]">{{ record.area }}<span class="ml-[2px] font-normal text-[12px]">m²</span></span>
               <div>
                 <span class="text-gray-600 text-[13px]">
                   <span><span class="font-medium">{{ record.room_num }}</span>室/</span>
@@ -372,7 +372,7 @@
             </template>
             <template v-if="column.dataIndex === 'marks_info'">
               <div class="flex flex-col items-start overflow-hidden leading-none gap-y-[3px]">
-                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border whitespace-nowrap rounded-xs overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.marks_info" :key="index">{{ item.label }}</span>
+                <span class="max-w-full text-gray-600 text-[13px] p-[2px] border border-black whitespace-nowrap rounded-sm overflow-hidden text-ellipsis" :title="item.label" v-for="(item, index) in record.marks_info" :key="index">{{ item.label }}</span>
               </div>
             </template>
             <template v-if="column.dataIndex === 'owner'">

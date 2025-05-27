@@ -12,7 +12,7 @@
         <div class="flex select-none">
             <div class="relative flex justify-between items-center border w-[350px] h-[30px] rounded-full border-red-100 px-[10px] bg-red-50 cursor-pointer overflow-hidden bg-gradient-to-b from-red-50" @click="togglePlay">
                 <div class="absolute top-0 left-0 bottom-0 bg-red-100" :style="{'width': progress + '%'}"></div>
-                <span class="relative text-[18px] text-red-400 transition hover:scale-105" v-if="!isPlaying" @click.stop="togglePlay">
+                <span class="relative text-[18px] text-red-400 transition hover:scale-[1.05]" v-if="!isPlaying" @click.stop="togglePlay">
                     <PlayCircleFilled />
                 </span>
                 <span class="relative text-red-300" v-if="!isPlaying">

@@ -6,7 +6,7 @@
       @scroll="onScroll"
     >
     <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/90 z-10 leading-none backdrop-blur">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>工作统计</span>
       </div>
@@ -29,7 +29,7 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border-1 border-gray-100">
+    <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border border-1 border-gray-100">
       <div class="flex items-center max-w-[600px] m-auto">
         <ul class="divide-y divide-gray-50">
           <li class="p-[12px] leading-none" v-for="(item, index) in userList" :key="index">
@@ -137,7 +137,7 @@
           <div>{{ item.created_at }}</div>
           <div class="text-black font-medium">
             <span class="text-blue-500">{{ detailInfo.type === 'house_tracking' ? '跟进了房源' : '跟进了客户' }}</span>
-            <span class="border-b mx-[6px]">{{ item.name }}</span>
+            <span class="border-b border-black mx-[6px]">{{ item.name }}</span>
             <span class="text-blue-500">【{{ item.detail.label }}】</span>
           </div>
           <div class="bg-gray-100 rounded px-[12px] py-[6px] mt-[6px]">
@@ -161,7 +161,7 @@
         </span>
       </div>
     </div>
-    <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-105 active:scale-98"
+    <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-[1.05] active:scale-[.98]"
       @click="close">
       <IconBase width="24" height="24" name="close" />
     </div>

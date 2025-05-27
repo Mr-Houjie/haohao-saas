@@ -1,13 +1,13 @@
 <template>
   <section class="pr-[20px] leading-none" v-if="dashboard">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-(--color-bg)/95 z-10 leading-none backdrop-blur">
+      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 leading-none backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>数据看板</span>
       </div>
     </nav>
     <div class="flex gap-[24px]">
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100 bg-linear-to-br from-[#ebecffc7] to-70% to-[transparent]">
+      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-r from-[#ebecffc7] to-[transparent]">
         <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="userAdd" />
@@ -43,7 +43,7 @@
           </div>
         </div>
       </div>
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border-1 border-gray-100 bg-linear-to-br from-[#ebecffc7] to-70% to-[transparent]">
+      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
         <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="houseAdd" />
@@ -82,8 +82,8 @@
     </div>
 
     <div class="mt-[18px] flex gap-[24px]">
-      <!-- <div class="flex-1 bg-white rounded p-[24px] border-1 border-gray-100">
-        <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+      <!-- <div class="flex-1 bg-white rounded p-[24px] border border-1 border-gray-100">
+        <div class="relative flex-1 bg-white rounded p-[24px] border border-1 border-gray-100 flex flex-col">
         <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
           <defs>
             <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -92,7 +92,7 @@
           </defs>
           <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">
+        <div class="text-[18px] font-medium text-[var(--color-text)] relative">
           今日待办
         </div>
           <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
@@ -219,7 +219,7 @@
           </div>
         </div>
       </div> -->
-      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col min-h-[500px]">
+      <div class="relative flex-1 bg-white rounded p-[24px] border border-1 border-gray-100 flex flex-col min-h-[500px]">
         <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
           <defs>
             <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -228,7 +228,7 @@
           </defs>
           <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">
+        <div class="text-[18px] font-medium text-[var(--color-text)] relative">
           今日之星
         </div>
         <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
@@ -236,7 +236,7 @@
           <div class="text-3xl">正在建设中...</div>
         </h1>
       </div>
-      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+      <div class="relative flex-1 bg-white rounded p-[24px] border border-1 border-gray-100 flex flex-col">
         <svg class="absolute inset-0 size-full stroke-gray-900/10" fill="none">
           <defs>
             <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -245,7 +245,7 @@
           </defs>
           <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">
+        <div class="text-[18px] font-medium text-[var(--color-text)] relative">
           今日待办
         </div>
         <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
@@ -253,7 +253,7 @@
           <div class="text-3xl">正在建设中...</div>
         </h1>
       </div>
-      <div class="relative flex-1 bg-white rounded p-[24px] border-1 border-gray-100 flex flex-col">
+      <div class="relative flex-1 bg-white rounded p-[24px] border border-1 border-gray-100 flex flex-col">
         <svg class="absolute inset-0 size-full" fill="none">
           <defs>
             <pattern id="pattern-e14a" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -262,7 +262,7 @@
           </defs>
           <rect stroke="none" fill="url(#pattern-e14a)" width="100%" height="100%"></rect>
         </svg>
-        <div class="text-[18px] font-medium text-(--color-text) relative">
+        <div class="text-[18px] font-medium text-[var(--color-text)] relative">
           最新动态
         </div>
         <h1 class="flex flex-1 flex-col text-center text-gray-200 items-center justify-center relative">
