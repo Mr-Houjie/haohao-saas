@@ -6,7 +6,7 @@
       @scroll="onScroll"
     >
     <nav
-      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 leading-none backdrop-blur">
+      class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
         <span>工作统计</span>
       </div>

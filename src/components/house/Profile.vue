@@ -23,7 +23,7 @@
                                 </div>
                                 <div
                                     class="flex items-center gap-x-[6px] text-[12px] font-normal text-gray-500 [&:not(:empty)]:before:content-['|'] before:text-gray-200 before:ml-[6px]">
-                                    <span class="bg-white px-[6px] py-[3px] rounded border text-black font-medium"
+                                    <span class="bg-white px-[6px] py-[3px] rounded border border-black text-black font-medium"
                                         v-for="(item, index) in house.marks_info" :key="index">{{ item.label }}</span>
                                 </div>
                                 <div
@@ -294,17 +294,17 @@
                                 </div>
                                 <div class="relative" v-if="house.contacts.length">
                                     <div class="absolute right-0 top-0" v-if="editable">
-                                        <a-dropdown>
+                                        <a-dropdown :trigger="['click']">
                                             <a class="flex text-[18px] !text-gray-600" @click.prevent>
                                                 <EllipsisOutlined />
                                             </a>
                                             <template #overlay>
                                                 <a-menu>
                                                     <a-menu-item @click="editContact">
-                                                        <a class="px-[24px]">编辑</a>
+                                                        <a class="font-medium px-[24px]">编辑</a>
                                                     </a-menu-item>
                                                     <a-menu-item @click="delContact">
-                                                        <a class="px-[24px] !text-red-400">删除</a>
+                                                        <a class="font-medium px-[24px] !text-red-400">删除</a>
                                                     </a-menu-item>
                                                 </a-menu>
                                             </template>
@@ -370,7 +370,7 @@
                                             <div class="flex flex-1 items-center gap-x-[6px] justify-between">
                                                 <div class="relative" v-if="house.related_users.inspector">
                                                     <div
-                                                        class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline outline-gray-400 outline-dashed rounded-full bg-gray-100"
+                                                        class="absolute top-[-1px] bottom-[-1px] right-[-3px] left-[-3px] outline-gray-400 outline-dashed rounded-full bg-gray-100"
                                                         v-if="house.inspection_info && !house.inspection_info.is_verified"
                                                     >
                                                         <span class="leading-none absolute right-[-20px] top-[-10px] text-[12px] bg-gray-400 text-white rounded-full py-[2px] px-[4px] scale-[.8]">审核中</span>
@@ -585,8 +585,8 @@
         </a-spin>
         <template #extra>
             <div class="flex gap-[12px] text-[14px] leading-none">
-                <div class="hao-btn flex items-center gap-[6px] text-blue-500"
-                    :class="{ '!text-blue-300 !bg-blue-50': house.publish_status !== 2 }" title="小程序预览"
+                <div class="hao-btn flex items-center gap-[6px] text-white"
+                    :class="{ '!text-blue-300 !bg-blue-100': house.publish_status !== 2 }" title="小程序预览"
                     @click="showPreviewQrcode" v-if="house">
                     <QrcodeOutlined />
                     <!-- <span>预览</span> -->
@@ -595,7 +595,7 @@
                     <MoneyCollectOutlined />
                     <span>调价格</span>
                 </div>
-                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline"
+                <div class="hao-btn flex items-center gap-[6px] !text-black !bg-white outline outline-2 -outline-offset-1"
                     @click="showBasicFormModal()" v-if="editable">
                     <IconBase width="14" height="14" name="setting" />
                     <span>编辑资料</span>
@@ -1079,16 +1079,14 @@ const onUpdate = (triggerUpdate = true) => {
     triggerUpdate && emit('update')
 }
 
-const onTrackingUpdate = (triggerUpdate = true) => {
-    tracking.value = []
+const onTrackingUpdate = () => {
+    onUpdate()
     fetchTracking()
-    triggerUpdate && emit('update')
 }
 
 const onStatusUpdate = () => {
-    onUpdate(false)
-    onTrackingUpdate(false)
-    emit('update', 'status')
+    onUpdate()
+    fetchTracking()
 }
 
 const onFavoriteChange = async () => {

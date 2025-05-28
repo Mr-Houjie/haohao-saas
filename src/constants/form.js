@@ -851,6 +851,10 @@ export const publishStatusConst = {
     key: "publish_status",
     options: [
         {
+            label: "转公房源",
+            value: 99
+        },
+        {
             label: "未上架",
             value: 0
         },
@@ -949,6 +953,10 @@ export const houseSortConst = {
         {
             label: "降价从多到少", 
             value: 'price_down,desc'
+        },
+        {
+            label: "转公从急到缓",
+            value: 'public_at,asc'
         }
     ],
     get: (val) => _get.call(houseSortConst, val)

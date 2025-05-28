@@ -1,7 +1,7 @@
 <template>
   <section class="pr-[20px] leading-none" v-if="dashboard">
     <nav
-      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 leading-none backdrop-blur">
+      class="sticky flex items-center justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] leading-none backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>数据看板</span>
       </div>

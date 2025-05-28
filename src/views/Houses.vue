@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] leading-none">
-    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 backdrop-blur">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>房源中心</span>
       </div>
@@ -20,7 +20,7 @@
         <a-popover trigger="click" placement="topRight">
           <template #content>
             <div class="w-[535px] px-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
-              <div class="flex justify-between items-center leading-none py-[10px] sticky top-0 bg-white/95 z-1">
+              <div class="flex justify-between items-center leading-none py-[10px] sticky top-0 bg-white/95 z-[1]">
                 <span class="font-medium text-[16px]">筛选条件</span>
                 <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
                   @click="resetFilter">
@@ -44,11 +44,11 @@
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">小区</div>
-                    <XiaoquPicker style="width: 440px;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
+                    <XiaoquPicker style="width: 100%;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">相关方</div>
-                    <div class="flex gap-[8px]">
+                    <div class="flex gap-[6px]">
                       <UserPicker style="width: 105px;" placeholder="首录方" v-model="filterState.creator_id" />
                       <UserPicker style="width: 105px;" placeholder="出售方" v-model="filterState.owner_id" />
                       <UserPicker style="width: 105px;" placeholder="实堪方" v-model="filterState.inspector_id" />
@@ -161,6 +161,18 @@
         <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
             class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
+            :class="{ 'border-solid border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['publish_status'] === 99 }"
+            @click="activeGroupToggle('publish_status', 99)"
+          >
+            <span>转公房源</span>
+            <span
+              class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full"
+              :class="{ 'text-blue-500 !bg-white border-blue-500': activeGroup['publish_status'] === 99 }"
+            >
+              {{ counters.public }}</span>
+          </div>
+          <div
+            class="flex items-center gap-x-[4px] border border-black border-dashed rounded px-[8px] py-[4px] bg-gray-50 cursor-pointer"
             :class="{ 'border-solid border-blue-500 !bg-blue-500 text-white scale-[1.05]': activeGroup['publish_status'] === 0 }"
             @click="activeGroupToggle('publish_status', 0)"
           >
@@ -256,39 +268,61 @@
         </div>
       </div>
       <div class="mt-[12px]">
-        <a-table bordered :columns="columns" :data-source="houseList" :loading="tableLoading" :pagination="{
-          total: totalCount,
-          current: currentPage,
-          pageSize: 30,
-          showSizeChanger: false,
-          showTotal: (total) => `共 ${total} 条`,
-          onChange: handlePageChange
-        }" :scroll="{ x: 1700 }">
+        <a-table bordered :columns="columns" :data-source="houseList" :loading="tableLoading"
+          :pagination="{
+            total: totalCount,
+            current: currentPage,
+            pageSize: 30,
+            showSizeChanger: false,
+            showTotal: (total) => `共 ${total} 条`,
+            onChange: handlePageChange
+          }"
+          :scroll="{ x: 1700 }"
+          :row-class-name="(record) => record.id === activeRowId ? 'active-table-row' : ''"
+        >
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
-              <div class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden" @click="showProfile(record)">
-                <div class="w-[90px] h-[60px] rounded bg-gray-100 text-center">
-                  <img class="w-full h-full block rounded object-cover"
-                  :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
-                  <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
-                </div>
-                <div class="flex-1 overflow-hidden">
-                  <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
-                  <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
-                    <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
-                    <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
-                    <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
-                    <span v-else>****</span>
+              <div class="relative">
+                <span
+                  class="leading-[13px] absolute top-[-16px] font-medium right-[-16px] w-[30px] text-white text-[12px] bg-purple-400 px-[3px] p-[2px] rounded-sm scale-[.85]"
+                  v-if="record.is_open"
+                >转公房源</span>
+                <div
+                  class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden rounded-sm outline outline-transparent outline-offset-[6px]"
+                  :class="{'!outline-dashed !outline-purple-300': false}"
+                  @click="showProfile(record)">
+                  <div class="w-[90px] h-[64px] rounded bg-gray-100 text-center">
+                    <img class="w-full h-full block rounded object-cover"
+                    :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
+                    <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
                   </div>
-                  <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-[.8] whitespace-nowrap grayscale-[.3] overflow-x-auto hide-scrollbar">
-                    <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-[.9]" v-if="record.videos.length">视频</span>
-                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-[.9]" v-if="record.vrs.length">VR</span>
-                    <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-[.9]" v-if="record.layout_imgs.length">户型图</span>
-                    <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-[.9]" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
-                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-[.9]" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
+                  <div class="flex-1 overflow-hidden">
+                    <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
+                    <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
+                      <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
+                      <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
+                      <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                      <span v-else>****</span>
+                    </div>
+                    <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-[.8] whitespace-nowrap grayscale-[.3] overflow-x-auto hide-scrollbar">
+                      <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-[.9]" v-if="record.videos.length">视频</span>
+                      <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-[.9]" v-if="record.vrs.length">VR</span>
+                      <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-[.9]" v-if="record.layout_imgs.length">户型图</span>
+                      <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-[.9]" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
+                      <span class="px-[4px] py-[2px] rounded bg-red-400 scale-[.9]" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
+                    </div>
                   </div>
                 </div>
               </div>
+            </template>
+            <template v-if="column.dataIndex === 'public_at'">
+              <span
+                class="text-[13px] text-gray-600 flex items-center gap-x-[4px] leading-none"
+                :class="{ '!text-[#e11b25]': record.public_at_days < 2 }"
+                v-if="record.public_at">
+                <ClockCircleOutlined />
+                <span>{{ record.public_at }}</span>
+              </span>
             </template>
             <template v-if="column.dataIndex === 'latest_tracking'">
               <a-popover :mouse-enter-delay="0.3" v-if="record.latest_tracking">
@@ -410,7 +444,7 @@ import Profile from '@/components/house/Profile.vue'
 import {
   ClearOutlined, CheckCircleOutlined,
   ReloadOutlined, MobileOutlined, DownCircleFilled,
-  CheckOutlined, ArrowUpOutlined
+  CheckOutlined, ArrowUpOutlined, ClockCircleOutlined
 } from '@ant-design/icons-vue'
 import {
   houseStatusConst, priceConst, areaConst,
@@ -418,7 +452,7 @@ import {
   decorationConst, floorFilterConst, publishStatusConst,
   priceChangeConst, houseAuditConst
 } from '@/constants/form'
-import { formatTimeAgo, formatDate } from '@/utils/helper'
+import { formatTimeAgo, formatDate, formatTimeRemaining } from '@/utils/helper'
 import UserPicker from '@/components/UserPicker.vue'
 import XiaoquPicker from '@/components/XiaoquPicker.vue'
 
@@ -443,6 +477,7 @@ const activeGroup = ref({})
 const favoriteContainer = ref(null)
 const activeSorter = ref(null)
 const activeAudit = ref(null)
+const activeRowId = ref(null)
 
 const defaultFilterValues = {
   owner_id: null,
@@ -570,6 +605,14 @@ const fetchList = async () => {
         'exterior_imgs',
         'other_imgs'
       ].reduce((total, key) => total + item[key].length, 0)
+
+      if (item.latest_tracking_at && !item.is_open && !([0, 4].includes(item.status))) {
+        const duration = 14
+        const remain = formatTimeRemaining(item.latest_tracking_at, duration, 'dd天hh小时')
+        item.public_at = remain.label
+        item.public_at_days = remain.days
+      }
+
       return item
     })
     totalCount.value = count
@@ -616,12 +659,17 @@ const columns = [
   {
     title: '面积',
     dataIndex: 'area',
-    width: 140
+    width: 145
   },
   {
     title: '楼层',
     dataIndex: 'floor',
     width: 80
+  },
+  {
+    title: '倒计时',
+    dataIndex: 'public_at',
+    width: 120
   },
   {
     title: '标签',
@@ -631,10 +679,7 @@ const columns = [
   {
     title: '等级',
     dataIndex: 'level',
-    width: 80,
-    customRender: ({ text }) => {
-      return text ? houseLevelConst.get(text)?.label : '-'
-    },
+    width: 65
   },
   {
     title: '朝向',
@@ -682,6 +727,7 @@ const columns = [
 const showProfile = (record) => {
   profileState.show = true
   profileState.id = record.id
+  activeRowId.value = record.id
 }
 
 const onUpdate = (type) => {
@@ -714,7 +760,26 @@ const fetchHousesByFilter = async () => {
   if (res && res.code === 0) {
     const { results, next, count } = res.data
     hasNext.value = !!next
-    houseList.value = results
+    houseList.value = results.map(item => {
+      item.totalImgCount = [
+        'layout_imgs',
+        'livingroom_imgs',
+        'bedroom_imgs',
+        'diningroom_imgs',
+        'exterior_imgs',
+        'other_imgs'
+      ].reduce((total, key) => total + item[key].length, 0)
+
+      if (item.latest_tracking_at && !item.is_open && !([0, 4].includes(item.status))) {
+        const duration = 14
+        const remain = formatTimeRemaining(item.latest_tracking_at, duration, 'dd天hh小时')
+        item.public_at = remain.label
+        item.public_at_days = remain.days
+      }
+
+      return item
+    })
+
     totalCount.value = count
   }
   tableLoading.value = false

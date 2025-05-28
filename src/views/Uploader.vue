@@ -1,6 +1,6 @@
 <template>
     <div class="pb-[120px] pt-[36px]" v-if="isVerifed === true">
-        <div class="fixed flex items-center gap-x-[6px] top-0 left-0 right-0 px-[20px] py-[12px] leading-none bg-[#fafafad9] backdrop-blur-[10px] z-10 font-bold text-[18px] border-b border-gray-100">
+        <div class="fixed flex items-center gap-x-[6px] top-0 left-0 right-0 px-[20px] py-[12px] leading-none bg-[#fafafad9] backdrop-blur-[10px] z-[10] font-bold text-[18px] border-b border-gray-100">
             <div>{{ houseInfo.xiaoqu_name }}</div>
             <div class="rounded px-[6px] py-[2px] font-normal bg-blue-500 text-white">{{ houseInfo.name }}</div>
         </div>

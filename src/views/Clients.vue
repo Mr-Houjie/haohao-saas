@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] leading-none">
-    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-10 backdrop-blur">
+    <nav class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] backdrop-blur">
       <div class="text-[20px] font-bold leading-[30px]">
         <span>客源中心</span>
       </div>
@@ -25,8 +25,8 @@
           <a-popover trigger="click" placement="topRight">
             <template #content>
               <div class="w-[600px] px-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
-                <div class="flex py-[10px] justify-between items-center leading-none sticky top-0 bg-white/95 z-1">
-                  <span class="font-medium text-[16px]">筛选条件</span>
+                <div class="flex py-[10px] justify-between items-center leading-none sticky top-0 bg-white/95 z-[1]">
+                  <span class="font-medium text-[16px] flex-1">筛选条件</span>
                   <span class="cursor-pointer text-gray-700 text-[13px] flex items-center gap-x-[4px] hover:text-black"
                     @click="resetFilter">
                     <ClearOutlined />
@@ -343,7 +343,7 @@
         </a-table>
       </div>
       <Transition name="slide">
-        <div class="fixed bottom-[50px] z-10 left-1/2 transition r" v-if="selectedRows.length">
+        <div class="fixed bottom-[50px] z-[10] left-1/2 transition r" v-if="selectedRows.length">
           <div class="flex px-[16px] py-[8px] bg-gray-600/70 rounded-full shadow">
             <span class="hao-btn flex items-center !bg-white !py-[8px] !px-[16px] !text-[15px] !text-gray-400" @click="cancelAssign">取消分配</span>
             <a class="relative hao-btn flex items-center !bg-blue-600 !py-[8px] !px-[16px] !text-[15px] ml-[12px]"
