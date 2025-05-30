@@ -7,7 +7,7 @@
       </div>
     </nav>
     <div class="flex gap-[24px]">
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-r from-[#ebecffc7] to-[transparent]">
+      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
         <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="userAdd" />

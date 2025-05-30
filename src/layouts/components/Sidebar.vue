@@ -22,7 +22,7 @@
       <div class="font-bold mt-[12px] mb-[8px] text-[18px] text-gray-400">账户</div>
       <div class="flex flex-col gap-y-[3px] font-bold text-gray-600">
         <router-link :to="item.path" v-slot="{ isActive }" v-for="(item, index) in accountMenus" :key="index">
-          <div class="flex items-center py-[8px] px-[16px]"
+          <div class="flex items-center py-[8px] px-[16px] rounded"
             :class="{ 'text-black bg-white shadow-sm shadow-black/2': isActive }">
             <div class="w-[32px] h-[32px] bg-white rounded flex items-center justify-center shadow shadow-black/6"
               :class="{ '!bg-[var(--color-primary)] text-white shadow-none': isActive }">
@@ -30,7 +30,12 @@
             </div>
             <div class="relative ml-[20px] leading-none">
               <span>{{ item.name }}</span>
-              <!-- <span class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]" v-if="item.path === '/notifications'">10</span> -->
+              <span
+                class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]"
+                v-if="item.path === '/notifications' && notificationStore?.unreadCount > 0"
+              >
+                {{ notificationStore.unreadCount }}
+              </span>
             </div>
           </div>
         </router-link>
@@ -108,6 +113,7 @@ import { accountApi } from '@/services'
 import { useUserStore } from '@/stores/user'
 import { DEFAULT_AVATAR_URL } from '@/config'
 import { useHouseFormStore, useClientFormStore } from '@/stores/form';
+import { useNotificationStore } from '@/stores/notification'
 // import LoginModal from '@/components/LoginModal.vue';
 // import { authedUsersStorage, authStorage } from '@/utils/storage'
 // import { SwapOutlined } from '@ant-design/icons-vue';
@@ -119,6 +125,7 @@ const houseFormStore = useHouseFormStore()
 const clientFormStore = useClientFormStore()
 
 const userStore = useUserStore()
+const notificationStore = useNotificationStore()
 
 // const isLoginModalOpen = ref(false)
 // const showLoginModal = () => {

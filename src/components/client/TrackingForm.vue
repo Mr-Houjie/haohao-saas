@@ -12,8 +12,9 @@
             <a-row :gutter="16">
                 <a-col :span="24">
                     <a-form-item label="跟进内容" name="content">
-                        <a-textarea v-model:value="formState.content" :autoSize="{ minRows: 2, maxRows: 6 }"
-                            placeholder="请输入修改理由" />
+                        <!-- <a-textarea v-model:value="formState.content" :autoSize="{ minRows: 2, maxRows: 6 }"
+                            placeholder="请输入修改理由" /> -->
+                        <MentionInput v-model:value="formState.content" rows="3" placeholder="请输入修改理由，试试@功能" />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -35,6 +36,7 @@ import Loading from '@/components/loading';
 import { clientsApi } from '@/services';
 import { clientTrackingConst } from '@/constants/form';
 import Uploader from "@/components/Uploader.vue";
+import MentionInput from '@/components/MentionInput.vue';
 
 const props = defineProps({
     open: Boolean,

@@ -10,7 +10,6 @@ export const useTagsStore = defineStore('tag', () => {
         if (fetchPromise) {
             return fetchPromise
         }
-        console.log('get tags')
         fetchPromise = tagsApi.list({
             is_active: 1
         }).then(res => {

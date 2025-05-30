@@ -163,7 +163,7 @@
                             class="border border-1 border-gray-100 p-[18px] rounded bg-white bg-gradient-to-b from-[#e4faec48] to-40% to-[transparent]">
                             <div class="flex items-center justify-between">
                                 <div class="text-[16px] font-medium">需求信息</div>
-                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline"
+                                <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline hover:outline-1"
                                     @click="showRequirementForm" v-if="editable">
                                     <IconBase width="12" height="12" name="setting" />
                                     <span class="ml-[4px] font-medium">{{ client.requirements ? '编辑' : '添加' }}</span>
@@ -252,7 +252,10 @@
                         <div
                             class="border border-gray-100 p-[18px] rounded bg-white bg-gradient-to-b from-[#fdebe448] to-[80px] to-[transparent]">
                             <div class="flex items-center justify-between">
-                                <div class="text-[16px] font-medium">跟进记录</div>
+                                <div class="text-[16px] font-medium">
+                                    <span>跟进记录</span>
+                                    <span v-if="totalTrackingCount">({{totalTrackingCount}})</span>
+                                </div>
                                 <div class="cursor-pointer text-[12px] px-[10px] py-[4px] rounded-full hover:outline">
                                 </div>
                             </div>
@@ -276,12 +279,20 @@
                                             <span class="font-medium">【{{ item.label }}】</span>
                                         </div>
                                         <div class="mt-[12px] text-gray-700 leading-[18px]">
-                                            {{ item.content }}
+                                            <span v-for="(content, index) in item.contents" :key="index">
+                                                <template v-if="content?.type == '@'">
+                                                    <User type="@" :user="item.mentions[content.name]" />
+                                                </template>
+                                                <template v-else>
+                                                    {{ content }}
+                                                </template>
+                                            </span>
                                         </div>
                                         <div class="flex gap-[12px] mt-[12px]" v-if="item.attachments.length">
                                             <a-image-preview-group>
-                                                <a-image :width="80" :height="80" :src="image"
+                                                <a-image :width="80" :height="80"
                                                     :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                                    :src="image + '?imageMogr2/thumbnail/200x'" :preview="{ src: image }"
                                                     v-for="(image, index) in item.attachments" :key="index" />
                                             </a-image-preview-group>
                                         </div>
@@ -297,9 +308,15 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-[24px]" v-if="tracking.length === 0">
+                                <div class="mt-[24px]" v-if="totalTrackingCount === 0">
                                     <a-skeleton />
                                     <div class="text-center text-gray-400 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
+                                </div>
+
+                                <div class="mt-[12px] text-right" v-if="totalTrackingCount > 10">
+                                    <a-pagination size="small" v-model:current="currentTrackingPage" :pageSize="10"
+                                        :total="totalTrackingCount" show-less-items
+                                        @change="onTrackingPageChange" />
                                 </div>
                             </div>
                         </div>
@@ -347,7 +364,7 @@ import {
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
     LogoutOutlined, UserSwitchOutlined, MessageOutlined
 } from '@ant-design/icons-vue'
-import { formatTimeAgo } from '@/utils/helper'
+import { formatTimeAgo, parseContentMentions } from '@/utils/helper'
 import RequirementForm from './RequirementForm.vue'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
@@ -380,6 +397,8 @@ const statusFormPayload = ref({})
 const editable = ref(false)
 const isAssignOpen = ref(false)
 const assignFormPayload = ref({})
+const currentTrackingPage = ref(1)
+const totalTrackingCount = ref(0)
 
 const showRequirementForm = () => {
     isRequirementOpen.value = true
@@ -486,8 +505,23 @@ const fetchTracking = async (page = 1) => {
         page
     }).catch(() => { })
     if (res?.code === 0) {
-        tracking.value = [...tracking.value, ...res.data.results]
+        const results = res.data.results.map(item => {
+            if (item.mentions) {
+                const keys = Object.keys(item.mentions)
+                item.contents = parseContentMentions(item.content, keys)
+            } else {
+                item.contents = [item.content]
+            }
+            
+            return item
+        })
+        tracking.value = results
+        totalTrackingCount.value = res.data.count
     }
+}
+
+const onTrackingPageChange = (page) => {
+    fetchTracking(page)
 }
 
 watch(() => props.open, (val) => {

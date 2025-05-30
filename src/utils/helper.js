@@ -243,3 +243,28 @@ export function parseExcelContent(text) {
   
   return result;
 }
+
+
+export const parseContentMentions = (content, keys) => {
+  const result = [];
+  
+  const regex = new RegExp(`@(${keys.join('|')})`, 'g');
+  let lastIndex = 0;
+  let match;
+  
+  while ((match = regex.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      result.push(content.substring(lastIndex, match.index));
+    }
+    
+    result.push({ type: '@', name: match[1] });
+    
+    lastIndex = match.index + match[0].length;
+  }
+  
+  if (lastIndex < content.length) {
+    result.push(content.substring(lastIndex));
+  }
+  
+  return result;
+}

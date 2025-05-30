@@ -234,3 +234,18 @@ export const callsApi = {
         return request.post(`/calls/`, payload).catch(() => {});
     }
 }
+
+export const notificationsApi = {
+    unreadCount: async () => {
+        return request.get(`/notifications/unread_count/`).catch(() => {});
+    },
+    list: async (payload) => {
+        return request.get(`/notifications/`, { params: payload }).catch(() => {});
+    },
+    markRead: async (id, payload) => {
+        return request.put(`/notifications/${id}/`, payload).catch(() => {});
+    },
+    markReadAll: async () => {
+        return request.post(`/notifications/mark_all_read/`).catch(() => {});
+    },
+}

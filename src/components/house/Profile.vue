@@ -528,12 +528,20 @@
                                             <span class="font-medium">【{{ item.label }}】</span>
                                         </div>
                                         <div class="mt-[12px] text-gray-700 leading-[18px]">
-                                            {{ item.content }}
+                                            <span v-for="(content, index) in item.contents" :key="index">
+                                                <template v-if="content?.type == '@'">
+                                                    <User type="@" :user="item.mentions[content.name]" />
+                                                </template>
+                                                <template v-else>
+                                                    {{ content }}
+                                                </template>
+                                            </span>
                                         </div>
                                         <div class="flex gap-[12px] mt-[12px]" v-if="item.attachments.length">
                                             <a-image-preview-group>
-                                                <a-image :width="80" :height="80" :src="image"
+                                                <a-image :width="80" :height="80"
                                                     :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                                                    :src="image + '?imageMogr2/thumbnail/200x'" :preview="{ src: image }"
                                                     v-for="(image, index) in item.attachments" :key="index" />
                                             </a-image-preview-group>
                                         </div>
@@ -551,7 +559,7 @@
                                     <div class="my-[24px]" v-if="tracking.length === 0">
                                         <div class="text-center text-gray-300 mt-[24px] text-[12px]">🍃 暂无跟进记录</div>
                                     </div>
-                                    <div class="mt-[12px] text-right" v-if="tracking.length > 0">
+                                    <div class="mt-[12px] text-right" v-if="totalTrackingCount > 3">
                                         <a-pagination size="small" v-model:current="currentTrackingPage" :pageSize="3"
                                             :total="totalTrackingCount" show-less-items
                                             @change="onTrackingPageChange" />
@@ -637,7 +645,7 @@ import {
     QrcodeOutlined, LeftOutlined, RightOutlined, PlusCircleOutlined,
     VideoCameraOutlined, DeleteOutlined, InfoCircleOutlined
 } from '@ant-design/icons-vue'
-import { formatTimeAgo, fileType, formatDate } from '@/utils/helper'
+import { formatTimeAgo, fileType, formatDate, parseContentMentions } from '@/utils/helper'
 import StatusForm from './StatusForm.vue'
 import TrackingForm from './TrackingForm.vue'
 import ContactForm from './ContactForm.vue'
@@ -1055,7 +1063,16 @@ const fetchTracking = async (page = 1) => {
         page
     }).catch(() => { })
     if (res?.code === 0) {
-        tracking.value = res.data.results
+        tracking.value = res.data.results.map(item => {
+            if (item.mentions) {
+                const keys = Object.keys(item.mentions)
+                item.contents = parseContentMentions(item.content, keys)
+            } else {
+                item.contents = [item.content]
+            }
+            
+            return item
+        })
         totalTrackingCount.value = res.data.count
     }
 }

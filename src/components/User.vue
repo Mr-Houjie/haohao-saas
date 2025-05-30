@@ -16,7 +16,10 @@
                 </div>
             </div>
         </template>
-        <div class="flex items-center whitespace-nowrap gap-x-[6px]" :style="rootStyle">
+        <span v-if="type === '@'">
+            <span class="cursor-default px-[3px] py-[1px] bg-purple-50 border border-purple-100 rounded-sm text-purple-500 whitespace-nowrap overflow-hidden text-ellipsis">@{{ user.name }}</span>
+        </span>
+        <div class="flex items-center whitespace-nowrap gap-x-[6px]" :style="rootStyle" v-else>
             <img class="object-cover shrink-0 rounded-full block w-[20px] h-[20px] max-w-none" :src="user.avatar || DEFAULT_AVATAR_URL" :style="avatarStyle" />
             <span class="cursor-default whitespace-nowrap overflow-hidden text-ellipsis" v-if="showName">
                 {{ user.name }}
@@ -48,6 +51,10 @@ defineProps({
     showAlias: {
         type: Boolean,
         default: false
+    },
+    type: {
+        type: String,
+        default: ''
     }
 })
 </script>

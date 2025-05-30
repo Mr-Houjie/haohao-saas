@@ -1,10 +1,6 @@
 <template>
-  <section class="pr-[20px] h-full overflow-y-auto"
-      v-loadmore="loadMore"
-      :loadMore-disabled="!hasNext"
-      :loadmore-distance="100"
-      @scroll="onScroll"
-    >
+  <section class="pr-[20px] h-full overflow-y-auto" v-loadmore="loadMore" :loadMore-disabled="!hasNext"
+    :loadmore-distance="100" @scroll="onScroll">
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
@@ -13,19 +9,20 @@
       <div>
         <div class="flex items-center gap-x-[12px]">
           <div>
-            <UserPicker style="width:250px;" placeholder="请选择要查看的人员" multiple :max-tag-count="1" v-model="formState.user_ids" placement="topLeft" />
+            <UserPicker style="width:250px;" placeholder="请选择要查看的人员" multiple :max-tag-count="1"
+              v-model="formState.user_ids" placement="topLeft" />
           </div>
-          <div class="flex border text-[13px] border-[#d9d9d9] bg-white text-gray-500 rounded cursor-pointer font-medium overflow-hidden">
-            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-1)" :class="{'!text-white bg-blue-500': activeRangeTab === -1}">昨天</span>
-            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-7)" :class="{'!text-white bg-blue-500': activeRangeTab === -7}">过去7天</span>
-            <span class="py-[9px] px-[12px]" @click="setDateRange(-30)" :class="{'!text-white bg-blue-500': activeRangeTab === -30}">过去30天</span>
+          <div
+            class="flex border text-[13px] border-[#d9d9d9] bg-white text-gray-500 rounded cursor-pointer font-medium overflow-hidden">
+            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-1)"
+              :class="{ '!text-white bg-blue-500': activeRangeTab === -1 }">昨天</span>
+            <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-7)"
+              :class="{ '!text-white bg-blue-500': activeRangeTab === -7 }">过去7天</span>
+            <span class="py-[9px] px-[12px]" @click="setDateRange(-30)"
+              :class="{ '!text-white bg-blue-500': activeRangeTab === -30 }">过去30天</span>
           </div>
-          <a-range-picker
-            style="width:250px;"
-            v-model:value="formState.dateRange"
-            :disabled-date="(current) => current && current > dayjs().endOf('day')"
-            @change="onPickerChange"
-          />
+          <a-range-picker style="width:250px;" v-model:value="formState.dateRange"
+            :disabled-date="(current) => current && current > dayjs().endOf('day')" @change="onPickerChange" />
         </div>
       </div>
     </nav>
@@ -45,11 +42,9 @@
               <div class="flex-1">
                 <div class="flex gap-x-[24px]">
                   <div class="flex items-center gap-x-[24px]">
-                    <div
-                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0}"
-                      @click="itemDetailClicked(item.id, 'client_create', item.clients.created)"
-                    >
+                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0 }"
+                      @click="itemDetailClicked(item.id, 'client_create', item.clients.created)">
                       <div class="text-[15px]">客户录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
                         <div>
@@ -61,11 +56,9 @@
                         </div>
                       </div>
                     </div>
-                    <div
-                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.tracking > 0}"
-                      @click="itemDetailClicked(item.id, 'client_tracking', item.clients.tracking)"
-                    >
+                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.tracking > 0 }"
+                      @click="itemDetailClicked(item.id, 'client_tracking', item.clients.tracking)">
                       <div class="text-[15px]">客户跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
                         <div>
@@ -77,11 +70,9 @@
                         </div>
                       </div>
                     </div>
-                    <div
-                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.created > 0}"
-                      @click="itemDetailClicked(item.id, 'house_create', item.houses.created)"
-                    >
+                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.created > 0 }"
+                      @click="itemDetailClicked(item.id, 'house_create', item.houses.created)">
                       <div class="text-[15px]">房源录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
                         <div>
@@ -93,11 +84,9 @@
                         </div>
                       </div>
                     </div>
-                    <div
-                      class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.tracking > 0}"
-                      @click="itemDetailClicked(item.id, 'house_tracking', item.houses.tracking)"
-                    >
+                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.tracking > 0 }"
+                      @click="itemDetailClicked(item.id, 'house_tracking', item.houses.tracking)">
                       <div class="text-[15px]">房源跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
                         <div>
@@ -118,38 +107,42 @@
       </div>
     </div>
   </section>
-  <a-drawer
-    v-model:open="isOpen" :title="detailInfo?.title" placement="right" width="50vw"
+  <a-drawer v-model:open="isOpen" :title="detailInfo?.title" placement="right" width="50vw"
     :header-style="{ border: 'none', background: 'var(--color-bg)' }"
     :body-style="{ paddingTop: 0, background: 'var(--color-bg)' }" :mask-style="{ backdropFilter: 'blur(2px)' }"
-    @close="close"
-    :closable="false">
+    @close="close" :closable="false">
     <div v-if="detailInfo">
       <template v-if="['client_create', 'house_create'].includes(detailInfo.type)">
-        <div class="py-[6px] border-b border-gray-100" v-for="(item, index) in detailInfo.results" :key="index">
-          <div>{{ item.created_at }}</div>
-          <div class="text-black font-medium">
-            <span class="text-blue-500 mr-[8px]">{{ detailInfo.type === 'client_create' ? '录入了客户' : '录入了房源' }}</span> {{ item.detail.name }}</div>
+        <div class="py-[8px] border-t border-gray-100" v-for="(item, index) in detailInfo.results" :key="index">
+          <div class="text-[13px] text-gray-500 leading-none">{{ item.created_at }}</div>
+          <div class="text-black font-medium mt-[4px]">
+            <span class="text-blue-500 ml-[-4px]">【录入】</span>
+            <span class="text-gray-600 mr-[8px]">{{ detailInfo.type === 'client_create' ? '客户' : '房源' }}</span>
+            <span class="border-b border-black">{{ item.detail.name }}</span>
+          </div>
         </div>
       </template>
       <template v-if="['house_tracking', 'client_tracking'].includes(detailInfo.type)">
-        <div class="py-[8px]" v-for="(item, index) in detailInfo.results" :key="index">
-          <div>{{ item.created_at }}</div>
-          <div class="text-black font-medium">
-            <span class="text-blue-500">{{ detailInfo.type === 'house_tracking' ? '跟进了房源' : '跟进了客户' }}</span>
-            <span class="border-b border-black mx-[6px]">{{ item.name }}</span>
-            <span class="text-blue-500">【{{ item.detail.label }}】</span>
+        <div class="py-[8px] border-t border-gray-100" v-for="(item, index) in detailInfo.results" :key="index">
+          <div class="text-[13px] text-gray-500 leading-none">{{ item.created_at }}</div>
+          <div class="text-gray-600 font-medium mt-[4px]">
+            <span class="text-blue-500 ml-[-6px]">【{{ item.detail.label }}】</span>
+            <span>
+              {{ detailInfo.type === 'house_tracking' ? '房源' : '客户' }}
+            </span>
+            <span class="text-black border-b border-black mx-[6px]">{{ item.name }}</span>
+            <!-- <span class="text-blue-500">【{{ item.detail.label }}】</span> -->
           </div>
           <div class="bg-gray-100 rounded px-[12px] py-[6px] mt-[6px]">
-            <div class="text-gray-700 leading-[18px] text-[13px]">
+            <div class="text-gray-700 leading-[20px] text-[13px]">
               {{ item.detail.content }}
             </div>
             <div class="flex gap-[12px] mt-[6px]" v-if="item.detail.attachments.length">
-                <a-image-preview-group>
-                    <a-image :width="80" :height="80" :src="image"
-                        :style="{ objectFit: 'cover', borderRadius: '4px' }"
-                        v-for="(image, index) in item.detail.attachments" :key="index" />
-                </a-image-preview-group>
+              <a-image-preview-group>
+                <a-image :width="80" :height="80" :style="{ objectFit: 'cover', borderRadius: '4px' }"
+                  :src="image + '?imageMogr2/thumbnail/200x'" :preview="{ src: image }"
+                  v-for="(image, index) in item.detail.attachments" :key="index" />
+              </a-image-preview-group>
             </div>
           </div>
         </div>
@@ -161,7 +154,8 @@
         </span>
       </div>
     </div>
-    <div class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-[1.05] active:scale-[.98]"
+    <div
+      class="absolute text-gray-100 top-[4px] left-[-30px] cursor-pointer hover:text-white transition-transform hover:scale-[1.05] active:scale-[.98]"
       @click="close">
       <IconBase width="24" height="24" name="close" />
     </div>
@@ -312,7 +306,7 @@ watch(() => formState, async () => {
 const setDateRange = (days) => {
   const end = dayjs().subtract(1, 'day').endOf('day')
   let start
-  
+
   if (days === -1) {
     start = end.startOf('day')
   } else if (days === -7) {
@@ -322,7 +316,7 @@ const setDateRange = (days) => {
   }
 
   activeRangeTab.value = days
-  
+
   formState.dateRange = [start, end]
 }
 const onPickerChange = () => {
