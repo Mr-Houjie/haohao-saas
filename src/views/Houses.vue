@@ -201,6 +201,7 @@
                   <span>待审核</span>
                   <span
                     class="bg-white border border-black text-center text-black text-[12px] font-medium leading-[16px] min-w-[18px] h-[18px] px-[2px] rounded-full ml-[4px]"
+                    :class="{ 'text-white !bg-red-400 border-red-500': counters.auditions['all'] > 0 }"
                   >
                     {{ counters.auditions['all'] || 0 }}</span>
                 </span>
@@ -282,35 +283,33 @@
         >
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
-              <div class="relative">
-                <span
-                  class="leading-[13px] absolute top-[-16px] font-medium right-[-16px] w-[30px] text-white text-[12px] bg-purple-400 px-[3px] p-[2px] rounded-sm scale-[.85]"
-                  v-if="record.is_open"
-                >转公房源</span>
-                <div
-                  class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden rounded-sm outline outline-transparent outline-offset-[6px]"
-                  :class="{'!outline-dashed !outline-purple-300': false}"
-                  @click="showProfile(record)">
-                  <div class="w-[90px] h-[64px] rounded bg-gray-100 text-center">
-                    <img class="w-full h-full block rounded object-cover"
-                    :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
-                    <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
+              <div
+                class="cursor-pointer justify-between items-center flex gap-x-[12px] overflow-hidden rounded-sm outline outline-transparent outline-offset-[6px]"
+                :class="{'!outline-dashed !outline-purple-300': false}"
+                @click="showProfile(record)">
+                <div class="relative w-[90px] h-[64px] rounded bg-gray-100 text-center">
+                  <img class="w-full h-full block rounded object-cover"
+                  :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
+                  <span class="text-gray-300 leading-[60px] text-[12px]" v-else>无封面</span>
+                  <span
+                    class="leading-[15px] absolute top-0 left-0 font-medium text-white text-[10px] bg-red-500/90 px-[3px] rounded-sm"
+                    v-if="record.is_open"
+                  >转公房源</span>
+                </div>
+                <div class="flex-1 overflow-hidden">
+                  <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
+                  <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
+                    <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
+                    <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
+                    <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                    <span v-else>****</span>
                   </div>
-                  <div class="flex-1 overflow-hidden">
-                    <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">【{{record.xiaoqu_name }}】</div>
-                    <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
-                      <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
-                      <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
-                      <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
-                      <span v-else>****</span>
-                    </div>
-                    <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-[.8] whitespace-nowrap grayscale-[.3] overflow-x-auto hide-scrollbar">
-                      <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-[.9]" v-if="record.videos.length">视频</span>
-                      <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-[.9]" v-if="record.vrs.length">VR</span>
-                      <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-[.9]" v-if="record.layout_imgs.length">户型图</span>
-                      <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-[.9]" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
-                      <span class="px-[4px] py-[2px] rounded bg-red-400 scale-[.9]" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
-                    </div>
+                  <div class="flex items-center text-[12px] font-normal text-white mt-[4px] leading-none opacity-[.8] whitespace-nowrap grayscale-[.3] overflow-x-auto hide-scrollbar">
+                    <span class="px-[4px] py-[2px] rounded bg-[#f85db0] scale-[.9]" v-if="record.videos.length">视频</span>
+                    <span class="px-[4px] py-[2px] rounded bg-purple-400 scale-[.9]" v-if="record.vrs.length">VR</span>
+                    <span class="px-[4px] py-[2px] rounded bg-[#b98a61] scale-[.9]" v-if="record.layout_imgs.length">户型图</span>
+                    <span class="px-[4px] py-[2px] rounded bg-blue-400 scale-[.9]" v-if="record.totalImgCount">图片({{ record.totalImgCount }})</span>
+                    <span class="px-[4px] py-[2px] rounded bg-red-400 scale-[.9]" v-if="record.publish_status !== 0 && !record.certificate_files.length">无房产证</span>
                   </div>
                 </div>
               </div>
@@ -598,10 +597,12 @@ const fetchList = async () => {
     hasNext.value = !!next
     houseList.value = results.map(item => {
       item.totalImgCount = [
-        'layout_imgs',
         'livingroom_imgs',
         'bedroom_imgs',
         'diningroom_imgs',
+        'kitchen_imgs',
+        'bathroom_imgs',
+        'balcony_imgs',
         'exterior_imgs',
         'other_imgs'
       ].reduce((total, key) => total + item[key].length, 0)

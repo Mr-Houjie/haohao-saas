@@ -338,10 +338,11 @@
                                         <div class="flex">
                                             <div class="min-w-[65px] text-gray-400">联系备注</div>
                                             <div class="whitespace-nowrap overflow-hidden text-ellipsis cursor-pointer"
-                                                :class="{ 'text-gray-400': !house.contacts[activeContactIndex].remark }"
-                                                @click="showContent('联系备注', house.contacts[activeContactIndex].remark)">
-                                                {{ house.contacts[activeContactIndex].remark || '-' }}
+                                                @click="showContent('联系备注', house.contacts[activeContactIndex].remark)"
+                                                v-if="house.contacts[activeContactIndex].remark">
+                                                {{ house.contacts[activeContactIndex].remark }}
                                             </div>
+                                            <div class="text-gray-400" v-else>-</div>
                                         </div>
                                     </div>
                                 </div>
@@ -954,13 +955,18 @@ const fetchHouseInfo = async () => {
                 house.value.defangRation = (res.data.inner_area / res.data.area * 100).toFixed(1)
             }
             const groupAllPhotos = []
+            const imgs_order = res.data.imgs_order || []
+            const sortable_types = photoConst.options.filter(item => item.sortable).map(item => item.value)
+            const sortable_images = []
             photoConst.options.forEach(option => {
                 if (option.value) {
-                    const photos = (res.data[option.value] || []).map(item => {
+                    const photos = (res.data[option.value] || []).map((item, index) => {
                         let url = item,
                             type = '',
                             name = '',
-                            cover = ''
+                            cover = '',
+                            order = 0
+                        
                         if (typeof item === 'object') {
                             url = item.url
                             cover = item.cover
@@ -974,6 +980,11 @@ const fetchHouseInfo = async () => {
                             name = url.split('/').pop().slice(-12)
                         }
                         const thumbnail = (cover || url) + '?imageMogr2/thumbnail/500x'
+
+                        const order_index = imgs_order.indexOf(`${key}.${index}`)
+                        if (order_index !== -1) {
+                            order = imgs_order.length - order_index
+                        }
                         return {
                             url,
                             key,
@@ -981,14 +992,19 @@ const fetchHouseInfo = async () => {
                             name,
                             cover,
                             thumbnail,
-                            label: option.label
+                            label: option.label,
+                            order
                         }
-                    })
+                    }).sort((a, b) => b.order - a.order)
                     groupPhotos.value[option.value] = photos
-                    groupAllPhotos.push(...photos)
+                    if (sortable_types.includes(option.value)) {
+                        sortable_images.push(...photos)
+                    } else {
+                        groupAllPhotos.push(...photos)
+                    }
                 }
             })
-            groupPhotos.value[key4all] = groupAllPhotos
+            groupPhotos.value[key4all] = groupAllPhotos.concat(sortable_images.sort((a, b) => b.order - a.order))
 
             // 用于预览
             const groupPreviewImages = groupAllPhotos.filter(item => item.type === 'img')
@@ -1004,10 +1020,12 @@ const fetchHouseInfo = async () => {
             house.value.groupPreviewImages = groupPreviewImages
 
             house.value.totalImgCount = [
-                'layout_imgs',
                 'livingroom_imgs',
                 'bedroom_imgs',
                 'diningroom_imgs',
+                'kitchen_imgs',
+                'bathroom_imgs',
+                'balcony_imgs',
                 'exterior_imgs',
                 'other_imgs'
             ].reduce((total, key) => total + res.data[key].length, 0)

@@ -7,8 +7,8 @@
       </div>
     </nav>
     <div class="flex gap-[24px]">
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
+      <div class="flex-1 flex flex-row bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
+        <div class="flex flex-col justify-center items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
             <IconBase class="w-[32px] h-[32px]" name="userAdd" />
           </div>
@@ -16,8 +16,8 @@
             客源
           </div>
         </div>
-        <div class="flex flex-1">
-          <div class="flex-1 pl-[20px] lg:pl-[40px]">
+        <div class="flex items-center pl-[20px] gap-[6px] flex-wrap flex-1 justify-start md:justify-around md:gap-[20px]">
+          <div>
             <div class="text-[16px] font-medium text-gray-500">今日客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.clients.today_count }}</span>
@@ -26,7 +26,13 @@
               </span>
             </div>
           </div>
-          <div class="flex-1">
+          <div>
+            <div class="text-[16px] font-medium text-gray-500">今日跟进</div>
+            <div class="flex place-items-baseline font-bold mt-[12px]">
+              <span class="text-[32px] text-black">{{ dashboard.clients.totay_tracking_count }}</span>
+            </div>
+          </div>
+          <div>
             <div class="text-[16px] font-medium text-gray-500">本周客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.clients.week_count }}</span>
@@ -35,7 +41,7 @@
               </span>
             </div>
           </div>
-          <div class="flex-1">
+          <div>
             <div class="text-[16px] font-medium text-gray-500">总客源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.clients.total_count }}</span>
@@ -43,17 +49,17 @@
           </div>
         </div>
       </div>
-      <div class="flex-1 flex flex-row items-center bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
-        <div class="flex flex-col items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
+      <div class="flex-1 flex flex-row bg-white rounded p-[12px] border border-1 border-gray-100 bg-gradient-to-br from-[#ebecffc7] to-70% to-[transparent]">
+        <div class="flex flex-col justify-center items-center px-[24px] py-[10px] rounded outline-2 outline-dotted text-blue-600 bg-blue-600/3">
           <div class="rounded-full">
-            <IconBase class="w-[32px] h-[32px]" name="houseAdd" />
+            <IconBase class="w-[32px] h-[32px]" name="userAdd" />
           </div>
           <div class="mt-[4px] text-[16px] font-medium tracking-wider">
             房源
           </div>
         </div>
-        <div class="flex flex-1">
-          <div class="flex-1 pl-[20px] lg:pl-[40px]">
+        <div class="flex items-center pl-[20px] gap-[6px] flex-wrap flex-1 justify-start md:justify-around md:gap-[20px]">
+          <div>
             <div class="text-[16px] font-medium text-gray-500">今日房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.houses.today_count }}</span>
@@ -62,7 +68,13 @@
               </span>
             </div>
           </div>
-          <div class="flex-1">
+          <div>
+            <div class="text-[16px] font-medium text-gray-500">今日跟进</div>
+            <div class="flex place-items-baseline font-bold mt-[12px]">
+              <span class="text-[32px] text-black">{{ dashboard.houses.totay_tracking_count }}</span>
+            </div>
+          </div>
+          <div>
             <div class="text-[16px] font-medium text-gray-500">本周房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.houses.week_count }}</span>
@@ -71,7 +83,7 @@
               </span>
             </div>
           </div>
-          <div class="flex-1">
+          <div>
             <div class="text-[16px] font-medium text-gray-500">总房源</div>
             <div class="flex place-items-baseline font-bold mt-[12px]">
               <span class="text-[32px] text-black">{{ dashboard.houses.total_count }}</span>

@@ -15,11 +15,11 @@
           <div
             class="flex border text-[13px] border-[#d9d9d9] bg-white text-gray-500 rounded cursor-pointer font-medium overflow-hidden">
             <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-1)"
-              :class="{ '!text-white bg-blue-500': activeRangeTab === -1 }">昨天</span>
+              :class="{ '!text-white bg-gray-700': activeRangeTab === -1 }">昨天</span>
             <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-7)"
-              :class="{ '!text-white bg-blue-500': activeRangeTab === -7 }">过去7天</span>
+              :class="{ '!text-white bg-gray-700': activeRangeTab === -7 }">过去7天</span>
             <span class="py-[9px] px-[12px]" @click="setDateRange(-30)"
-              :class="{ '!text-white bg-blue-500': activeRangeTab === -30 }">过去30天</span>
+              :class="{ '!text-white bg-gray-700': activeRangeTab === -30 }">过去30天</span>
           </div>
           <a-range-picker style="width:250px;" v-model:value="formState.dateRange"
             :disabled-date="(current) => current && current > dayjs().endOf('day')" @change="onPickerChange" />
@@ -304,6 +304,12 @@ watch(() => formState, async () => {
 }, { deep: true })
 
 const setDateRange = (days) => {
+  if (activeRangeTab.value === days) {
+    activeRangeTab.value = null
+    formState.dateRange = [dayjs().startOf('day'), dayjs().endOf('day')]
+    return
+  }
+
   const end = dayjs().subtract(1, 'day').endOf('day')
   let start
 

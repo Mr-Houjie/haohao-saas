@@ -744,35 +744,43 @@ export const photoConst = {
         },
         {
             label: "客厅",
-            value: 'livingroom_imgs'
+            value: 'livingroom_imgs',
+            sortable: true
         },
         {
             label: "卧室",
-            value: 'bedroom_imgs'
+            value: 'bedroom_imgs',
+            sortable: true
         },
         {
             label: "餐厅",
-            value: 'diningroom_imgs'
+            value: 'diningroom_imgs',
+            sortable: true
         },
         {
             label: "厨房",
-            value: 'kitchen_imgs'
+            value: 'kitchen_imgs',
+            sortable: true
         },
         {
             label: "卫生间",
-            value: 'bathroom_imgs'
+            value: 'bathroom_imgs',
+            sortable: true
         },
         {
             label: "阳台",
-            value: 'balcony_imgs'
+            value: 'balcony_imgs',
+            sortable: true
         },
         {
             label: "外景",
-            value: 'exterior_imgs'
+            value: 'exterior_imgs',
+            sortable: true
         },
         {
             label: "其它图",
-            value: 'other_imgs'
+            value: 'other_imgs',
+            sortable: true
         }
     ],
     get: (val) => _get.call(photoConst, val)

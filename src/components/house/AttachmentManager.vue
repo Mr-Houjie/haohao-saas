@@ -23,9 +23,15 @@
                 <MobileOutlined />
                 <span class="ml-[2px]">手机上传</span>
             </div>
-            <span class="ml-[12px] text-[13px] text-gray-400" v-if="type === 'image'">提示: 可将下方已上传的内容拖动到上面的分类栏中哦～ ⬆️</span>
+            <span class="ml-[12px] text-[13px] text-gray-400" v-if="type === 'image'">提示: 可将下方上传内容拖动到上面分类栏中来修改分类哦～ ⬆️</span>
+            <div class="flex flex-1 justify-end text-[13px] text-blue-500" v-if="type=== 'image' && (!activeKey || activeKey === key4all)">
+                <span class="font-medium cursor-pointer" @click="showImagesOrderModal">
+                    <SortDescendingOutlined class="text-[14px]" />
+                    <span class="ml-[2px]">调整照片顺序</span>
+                </span>
+            </div>
         </div>
-        <div class="flex flex-wrap gap-[12px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
+        <div class="flex flex-wrap gap-[8px] mt-[12px]" v-if="attachments[activeKey || key4all].length">
             <div class="relative group cursor-pointer w-[120px] h-[85px] rounded overflow-hidden border border-gray-100 hover:border-gray-200"
                 v-for="(item, index) in attachments[activeKey || key4all]" :key="index"
                 :class="{'outline-2 outline-blue-600 outline-dashed opacity-80': item.url === draggedImage?.url}"
@@ -76,8 +82,9 @@
     </div>
     <UploadModal v-model:open="isUploaderOpen" :title="uploaderModalData.title"
         :maxCount="uploaderModalData.maxCount" :accept="uploaderModalData.accept"
-        :action="uploaderModalData.action" :payload="uploaderModalData.payload" @update="onUploaderDone" />
-    <QrcodeModal v-model:open="isQrcodeModalOpen" :value="qrcodeValue" @update="onUploaderDone" />
+        :action="uploaderModalData.action" :payload="uploaderModalData.payload" @update="onUpdate" />
+    <QrcodeModal v-model:open="isQrcodeModalOpen" :value="qrcodeValue" @update="onUpdate" />
+    <ImagesOrder v-model:open="isImagesOrderOpen" :id="props.id" :images="orderImages" @update="onUpdate" v-if="type === 'image'" />
 </template>
 <script setup>
 import { ref, h } from 'vue'
@@ -85,12 +92,13 @@ import { Empty, Modal, message } from 'ant-design-vue'
 import {
     CloudUploadOutlined, FileOutlined,
     VideoCameraOutlined, DeleteOutlined,
-    LinkOutlined, MobileOutlined
+    LinkOutlined, MobileOutlined, SortDescendingOutlined
  } from '@ant-design/icons-vue'
 import UploadModal from './UploadModal.vue'
 import { housesApi } from '@/services'
-import { key4all } from '@/constants/form'
+import { key4all, photoConst } from '@/constants/form'
 import QrcodeModal from "@/components/QrcodeModal.vue";
+import ImagesOrder from './ImagesOrder.vue'
 
 const props = defineProps({
     id: {
@@ -121,6 +129,8 @@ const uploaderModalData = ref({})
 const isUploaderOpen = ref(false)
 const isQrcodeModalOpen = ref(false)
 const qrcodeValue = ref('')
+const isImagesOrderOpen = ref(false)
+const orderImages = ref([])
 
 const emit = defineEmits(['update', 'transfer'])
 
@@ -134,6 +144,22 @@ const showUploadQrcode = async () => {
         qrcodeValue.value = `${location.origin}/uploader?key=${key}&sign=${res.data.sign}`
     }
     isQrcodeModalOpen.value = true
+}
+
+const showImagesOrderModal = () => {
+    const sortable_types = photoConst.options.filter(item => item.sortable).map(item => item.value)
+    const list = []
+    props.attachments[key4all].map(item => {
+        if (sortable_types.includes(item.key)) {
+            list.push(item)
+        }
+    })
+    if (list.length === 0) {
+        message.warning('请先上传房源照片')
+        return
+    }
+    orderImages.value = list
+    isImagesOrderOpen.value = true
 }
 
 const setCover = async (item) => {
@@ -215,8 +241,8 @@ const handleDragStart = (event, image) => {
     event.dataTransfer.setData('text/plain', image.url);
     event.dataTransfer.effectAllowed = 'move';
     
-     // 创建更小、更简洁的拖动预览
-     const dragIcon = document.createElement('div');
+    // 创建更小、更简洁的拖动预览
+    const dragIcon = document.createElement('div');
     dragIcon.style.position = 'absolute';
     dragIcon.style.top = '-1000px';
     dragIcon.innerHTML = `<div style="opacity: 0.8; width: 50px; height: 30px; background: #3b82f6; color: white; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; box-shadow: none;">移动至</div>`;
@@ -235,7 +261,7 @@ const handleDragEnd = () => {
     activeDropZone.value = null;
 };
 
-const onUploaderDone = () => {
+const onUpdate = () => {
     emit('update')
 }
 const showCoverUploader = (item) => {

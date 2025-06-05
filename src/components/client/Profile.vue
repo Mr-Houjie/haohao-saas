@@ -86,6 +86,13 @@
                                     <span v-if="client.current_room">{{ client.current_room }}号</span>
                                 </div>
                             </div>
+                            <div class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">备注</div>
+                            <div class="text-[12px] leading-[16px] cursor-pointer line-clamp-3" @click="showContent('备注', client.remark)" v-if="client.remark">
+                                {{ client.remark }}
+                            </div>
+                            <div class="text-[12px] leading-[16px] text-gray-400 font-normal" v-else>
+                                没有留下任何备注～
+                            </div>
                             <div
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
                                 相关员工</div>
@@ -120,13 +127,6 @@
                                         <span class="text-gray-400 font-normal" v-else>-</span>
                                     </div>
                                 </div>
-                            </div>
-                            <div class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">备注</div>
-                            <div class="text-[12px] leading-[16px] cursor-pointer" @click="showContent('备注', client.remark)" v-if="client.remark">
-                                {{ client.remark }}
-                            </div>
-                            <div class="text-[12px] leading-[16px] text-gray-400 font-normal" v-else>
-                                没有留下任何备注～
                             </div>
                             <div
                                 class=" text-gray-600 text-[15px] font-medium border-t border-gray-100 pt-[12px] mt-[8px]">
@@ -235,7 +235,7 @@
                                     </div>
                                     <div>
                                         <div class="flex flex-1 gap-x-[12px] leading-[18px]">
-                                            <div class="min-w-[40px] text-gray-400">备注</div>
+                                            <div class="min-w-[40px] text-gray-400">其它</div>
                                             <div class="font-medium whitespace-pre-wrap break-all"
                                                 :class="{ 'text-gray-400 font-normal': !client.formatedRequirements.remark }">
                                                 {{ client.formatedRequirements.remark || '-' }}

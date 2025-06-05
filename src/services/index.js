@@ -188,6 +188,9 @@ export const housesApi = {
         verifySignature: async (payload) => {
             return request.post('/house/attachments/verify_signature/', payload).catch(() => {});
         },
+        sort: async (id, payload) => {
+            return request.post(`/house/attachments/${id}/sort/`, payload).catch(() => {});
+        },
     }
 }
 

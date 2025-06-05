@@ -64,10 +64,10 @@
                       <div class="font-medium min-w-[56px]">录入时间</div>
                       <div class="flex flex-1 items-center leading-none justify-between">
                         <div class="flex border text-[13px] border-[#d9d9d9] bg-white rounded cursor-pointer overflow-hidden">
-                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(0)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === 0}">今天</span>
-                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-1)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -1}">昨天</span>
-                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-7)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -7}">过去7天</span>
-                          <span class="py-[9px] px-[10px]" @click="setDateRange(-30)" :class="{'!text-white bg-blue-500': filterState.activeCreatedTimeTab === -30}">过去30天</span>
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(0)" :class="{'!text-white bg-gray-700': filterState.activeCreatedTimeTab === 0}">今天</span>
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-1)" :class="{'!text-white bg-gray-700': filterState.activeCreatedTimeTab === -1}">昨天</span>
+                          <span class="py-[9px] px-[10px] border-r border-[#d9d9d9]" @click="setDateRange(-7)" :class="{'!text-white bg-gray-700': filterState.activeCreatedTimeTab === -7}">过去7天</span>
+                          <span class="py-[9px] px-[10px]" @click="setDateRange(-30)" :class="{'!text-white bg-gray-700': filterState.activeCreatedTimeTab === -30}">过去30天</span>
                         </div>
                         <a-range-picker
                           style="width:250px;"
@@ -258,7 +258,7 @@
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
                 <span
-                  class="leading-none absolute top-[-24px] left-[-18px] whitespace-nowrap text-white text-[12px] bg-purple-300 py-[2px] px-[3px] rounded-r-[2px] scale-[.9]"
+                  class="leading-none absolute top-[-27px] left-[-17px] whitespace-nowrap text-white text-[11px] bg-red-400 py-[2px] px-[3px] rounded-r-[2px]"
                   v-if="record.is_open"
                 >公客</span>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
@@ -268,9 +268,9 @@
             <template v-if="column.dataIndex === 'status'">
               <span :class="'client-status-' + record.status">{{ statusConst.get(record.status || 0)?.label }}</span>
             </template>
-            <!-- <template v-if="column.dataIndex === 'phone'">
+            <template v-if="column.dataIndex === 'phone'">
               <PhoneCall :phone="record.phone" :related-id="record.id" :show-icon="false" v-if="record.phone" />
-            </template> -->
+            </template>
             <template v-if="column.dataIndex === 'public_at'">
               <span
                 class="text-[13px] text-gray-600 flex items-center gap-x-[4px] leading-none"

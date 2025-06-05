@@ -188,7 +188,7 @@ dd {
         @apply leading-none rounded whitespace-nowrap bg-orange-400/75 text-white font-medium text-[12px] px-[4px] py-[4px];
     }
     .house-publish-status-2 {
-        @apply leading-none rounded whitespace-nowrap bg-red-500/80 text-white font-medium text-[12px] px-[4px] py-[4px];
+        @apply leading-none rounded whitespace-nowrap bg-[#e1a0f5] text-white font-medium text-[12px] px-[4px] py-[4px];
     }
 }
 

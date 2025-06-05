@@ -43,8 +43,7 @@
       <a-row :gutter="16">
         <a-col :span="8">
           <a-form-item label="状态" name="status">
-            <a-select v-model:value="formState.status" :options="statusConst.options" placeholder="请选择状态"
-              allowClear></a-select>
+            <a-select v-model:value="formState.status" :options="statusConst.options" placeholder="请选择状态"></a-select>
           </a-form-item>
         </a-col>
         <a-col :span="8">
