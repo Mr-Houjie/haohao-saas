@@ -285,3 +285,5 @@ export const copyText = async (text) => {
     return true
   }
 }
+
+export const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));

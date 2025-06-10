@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { computed, defineProps, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { callsApi, proxyApi } from '@/services'
 import { message } from 'ant-design-vue';
 import { PhoneOutlined, CopyOutlined } from '@ant-design/icons-vue';

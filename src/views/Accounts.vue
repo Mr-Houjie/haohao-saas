@@ -318,8 +318,8 @@ const canChangeThisAccount = (role) => {
 
 const fetchList = async (page = 1) => {
   const loading = Loading.show({
-    text: '加载中...',
-    mask: false
+    mask: false,
+    offsetX: 115
   })
   const res = await accountApi.list({ page })
   if (res && res.code === 0) {

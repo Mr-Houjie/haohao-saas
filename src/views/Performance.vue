@@ -1,6 +1,6 @@
 <template>
   <section class="pr-[20px] h-full overflow-y-auto" v-loadmore="loadMore" :loadMore-disabled="!hasNext"
-    :loadmore-distance="100" @scroll="onScroll">
+    :loadmore-distance="100">
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
@@ -27,7 +27,7 @@
       </div>
     </nav>
     <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border border-1 border-gray-100">
-      <div class="flex items-center max-w-[600px] m-auto">
+      <div class="flex items-center justify-center">
         <ul class="divide-y divide-gray-50">
           <li class="p-[12px] leading-none" v-for="(item, index) in userList" :key="index">
             <div class="flex items-center justify-between gap-x-[24px]">
@@ -41,7 +41,7 @@
               </div>
               <div class="flex-1">
                 <div class="flex gap-x-[24px]">
-                  <div class="flex items-center gap-x-[24px]">
+                  <div class="flex items-center gap-x-[16px]">
                     <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
                       :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0 }"
                       @click="itemDetailClicked(item.id, 'client_create', item.clients.created)">
@@ -210,8 +210,8 @@ const fetchList = async (page = 1) => {
   let loading
   if (page === 1) {
     loading = Loading.show({
-      text: '加载中...',
-      mask: false
+      mask: false,
+      offsetX: 115
     })
   }
   const payload = {
@@ -241,7 +241,6 @@ const fetchDetail = async (userId, type = 'client_create', page) => {
   let loading
   if (page === 1) {
     loading = Loading.show({
-      text: '加载中...',
       mask: false
     })
   }

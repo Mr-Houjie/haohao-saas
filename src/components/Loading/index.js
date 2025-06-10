@@ -1,5 +1,6 @@
 import { createApp, h } from 'vue'
 import LoadingComponent from './index.vue'
+import { delay } from '@/utils/helper'
 
 const instances = new Map()
 
@@ -26,8 +27,8 @@ class Loading {
         let extraOptions = {}
         if (options.mask === false) {
             extraOptions = {
-                color: 'var[var(--color-primary)]',
-                textColor: 'var[var(--color-primary)]'
+                color: 'var(--color-primary)',
+                textColor: 'var(--color-primary)'
             }
         }
         // 合并配置
@@ -69,7 +70,9 @@ class Loading {
      * 关闭指定的加载实例
      * @param {string|Object} idOrInstance - 实例ID或实例对象
      */
-    static close(idOrInstance) {
+    static async close(idOrInstance) {
+        await delay(300)
+
         let id = idOrInstance
     
         if (typeof idOrInstance === 'object' && idOrInstance !== null) {

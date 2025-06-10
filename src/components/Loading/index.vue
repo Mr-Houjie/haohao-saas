@@ -8,7 +8,10 @@
                     backgroundColor: background
                 }"
             ></div>
-            <div class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <div
+                class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
+                :style="{marginLeft: offsetX + 'px'}"
+            >
                 <!-- 圆形加载器 -->
                 <div v-if="type === 'circle'"
                     class="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-current border-opacity-25"
@@ -76,7 +79,7 @@ export default {
         },
         text: {
             type: String,
-            default: '加载中...'
+            default: '努力加载中...'
         },
         background: {
             type: String,
@@ -101,7 +104,11 @@ export default {
         zIndex: {
             type: Number,
             default: 9999
-        }
+        },
+        offsetX: {
+            type: Number,
+            default: 0
+        },
     }
 }
 </script>

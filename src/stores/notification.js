@@ -5,6 +5,7 @@ import { notificationsApi } from '@/services'
 export const useNotificationStore = defineStore('notification', () => {
   // 未读消息数量
   const unreadCount = ref(0)
+  const unreadCountGroups = ref({})
   // 定时器ID
   let pollingTimer = null
   // 轮询间隔（毫秒）
@@ -16,6 +17,7 @@ export const useNotificationStore = defineStore('notification', () => {
       const response = await notificationsApi.unreadCount()
       if (response?.code === 0) {
         unreadCount.value = response.data.total_count || 0
+        unreadCountGroups.value = response.data.type_counts || {}
       }
     } catch (error) {
       console.error('获取未读消息数量失败:', error)
@@ -48,6 +50,7 @@ export const useNotificationStore = defineStore('notification', () => {
 
   return {
     unreadCount,
+    unreadCountGroups,
     startPolling,
     stopPolling,
     update: fetchUnreadCount

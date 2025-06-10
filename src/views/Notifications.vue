@@ -1,8 +1,5 @@
-<script setup>
-</script>
-
 <template>
-  <section class="pr-[20px]">
+  <section class="flex flex-col pr-[20px] h-full">
     <nav
       class="sticky flex justify-between w-full top-0 px-[6px] py-[20px] bg-[#fafafad9] z-[10] leading-none backdrop-blur">
       <div class="text-[20px] font-bold flex items-center leading-[30px]">
@@ -17,45 +14,85 @@
         </div>
       </div>
     </nav>
-    <div class="bg-white rounded p-[20px] border border-1 border-gray-100">
-      <div class="relative max-w-[800px] m-auto min-h-[600px] flex justify-center">
-        <div class="w-[700px]">
-          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" v-if="totalCount === 0">
-            <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="你还没有消息通知哦~" />
-          </div>
-          <div class="flex items-center font-medium text-[18px]" v-if="totalCount > 0">
-            <img class="w-[18px] h-[18px] bg-gray-50 mr-[6px]"
-              src="@/assets/images/icon-mention.png" />
-            <span>提到我的</span>
-            <span class="ml-[2px] mt-[-1px]">({{ totalCount }})</span>
+    <div class="bg-white rounded p-[16px] pb-0 border border-1 border-gray-100">
+      <div class="relative">
+        <div class="w-[700px] m-auto">
+          <div class="pb-[12px] text-center border-b border-gray-100">
+            <div class="inline-flex bg-gray-100 border border-gray-200 rounded-full text-gray-600">
+              <div
+                class="flex items-center font-medium text-[15px] px-[16px] py-[4px] rounded-l-full cursor-pointer"
+                :class="{ 'bg-white text-black': activeGroupId === 'system' }"
+                @click="onGroupChange('system')"
+              >
+                <MessageOutlined class="mr-[6px] text-black" />
+                <span>系统通知</span>
+                <span
+                  class="text-[12px] ml-[4px] inline-block leading-none font-medium bg-red-500 min-w-[16px] text-center py-[2px] rounded-full text-white"
+                  v-if="notificationStore?.unreadCountGroups['system'] > 0"
+                >
+                  {{ notificationStore?.unreadCountGroups['system'] }}
+                </span>
+              </div>
+              <div
+                class="flex items-center font-medium text-[15px] px-[16px] py-[4px] rounded-r-full cursor-pointer"
+                :class="{ 'bg-white text-black': activeGroupId === 'mention' }"
+                @click="onGroupChange('mention')"
+              >
+                <img class="w-[16px] h-[16px] mr-[6px]"
+                  src="@/assets/images/icon-mention.png" />
+                <span>提到我的</span>
+                <span
+                  class="text-[12px] ml-[4px] inline-block leading-none  font-medium bg-red-500 min-w-[16px] text-center py-[2px] rounded-full text-white"
+                  v-if="notificationStore?.unreadCountGroups['mention'] > 0"
+                >
+                  {{ notificationStore?.unreadCountGroups['mention'] }}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <ul role="list" class="divide-y divide-gray-100 mt-[12px] border-t border-gray-100" v-if="list.length">
-            <li
-              class="relative flex justify-between gap-x-6 p-[12px] cursor-pointer hover:bg-gray-50"
-              @click="itemClicked(item)"
-              v-for="(item, index) in list" :key="index"
-            >
-              <div class="flex flex-1 gap-x-4">
-                <img class="size-11 flex-none rounded-full bg-gray-50 object-cover"
-                  :src="item.sender.avatar || DEFAULT_AVATAR_URL"
-                  alt="">
-                <div class="flex-1">
-                  <div class="flex justify-between items-center">
-                    <div class="flex items-center text-[14px] font-medium text-gray-700">
-                      <span class="text-blue-500 mr-[6px]" v-if="item.sender">{{ item.sender.name }}</span>
-                      <span v-html="item.title"></span>
-                      <div class="rounded-full bg-red-500/20 p-1 ml-[8px]" v-if="!item.is_read">
-                        <div class="size-1.5 rounded-full bg-red-500"></div>
+          <div
+            class="h-[calc(100vh-150px)] overflow-auto"
+            v-loadmore="loadMore"
+            :loadMore-disabled="!hasNextPage"
+            :loadmore-distance="100"
+          >
+            <ul role="list" class="divide-y divide-gray-100 border-gray-100" v-if="list.length">
+              <li
+                class="relative flex justify-between gap-x-6 p-[12px] cursor-pointer hover:bg-gray-50"
+                @click="itemClicked(item)"
+                v-for="(item, index) in list" :key="index"
+              >
+                <div class="flex flex-1 gap-x-4">
+                  <img class="size-11 flex-none rounded-full bg-gray-50 object-cover"
+                    :src="item.sender.avatar || DEFAULT_AVATAR_URL"
+                    alt="" v-if="item.sender">
+                  <div class="flex-1">
+                    <div class="flex justify-between items-center">
+                      <div
+                        class="flex items-center text-[14px] font-medium text-gray-700"
+                      >
+                        <span class="text-blue-500 mr-[6px]" v-if="item.sender">{{ item.sender.name }}</span>
+                        <span v-html="item.title"></span>
+                        <div class="rounded-full bg-red-500/20 p-[3px] ml-[8px]" v-if="!item.is_read">
+                          <div class="size-[6px] rounded-full bg-red-500"></div>
+                        </div>
                       </div>
+                      <p class="text-[12px] text-gray-400">
+                        <span>{{ item.created_at }}</span>
+                        <span class="ml-[8px]">{{ formatTimeAgo(item.created_at) }}</span>
+                      </p>
                     </div>
-                    <p class="text-[12px] text-gray-400">{{ item.created_at }}</p>
+                    <p class="mt-[2px] text-[13px] text-gray-500">{{ item.content }}</p>
                   </div>
-                  <p class="mt-[4px] text-[13px] text-gray-500">{{ item.content }}</p>
                 </div>
-              </div>
-            </li>
-          </ul>
+              </li>
+            </ul>
+
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" v-if="totalCount === 0">
+              <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" description="你还没有消息通知哦~" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -73,6 +110,8 @@ import ClientProfile from '@/components/client/Profile.vue'
 import HouseProfile from '@/components/house/Profile.vue'
 import { useNotificationStore } from '@/stores/notification'
 import { DEFAULT_AVATAR_URL } from '@/config'
+import { MessageOutlined } from '@ant-design/icons-vue';
+import { formatTimeAgo } from '@/utils/helper';
 
 const notificationStore = useNotificationStore()
 
@@ -86,6 +125,20 @@ const houseProfileState = ref({
   show: false,
   id: null
 })
+const activeGroupId = ref('system')
+const page = ref(1)
+
+const onGroupChange = (id) => {
+  activeGroupId.value = id
+  page.value = 1
+  fetchList()
+}
+const hasNextPage = ref(false)
+
+const loadMore = () => {
+  page.value += 1
+  fetchList()
+}
 
 const showClientProfile = (id) => {
   clientProfileState.value.show = true
@@ -113,18 +166,22 @@ const itemClicked = async (item) => {
 
 const fetchList = async () => {
   const loading = Loading.show({
-    text: '加载中...',
-    mask: false
+    mask: false,
+    offsetX: 115
   })
-  const res = await notificationsApi.list()
+  const res = await notificationsApi.list({
+    type: activeGroupId.value,
+    page: page.value
+  })
   if (res && res.code === 0) {
-    const { results, count } = res.data
+    const { results, count, next } = res.data
     list.value = results.map(item => {
       item.title =
-        item.title.replace(/<related>(.*?)<\/related>/g, '<span style="border-bottom: 1px solid #333;margin:0 4px;">$1</span>')
+        item.title.replace(/\u200B(.*?)\u200B/g, '<span style="border-bottom: 1px solid #333;margin:0 4px;">$1</span>')
       return item
     })
     totalCount.value = count
+    hasNextPage.value = !!next
   }
   loading.close()
 }
@@ -140,8 +197,8 @@ const markReadAll = async () => {
     cancelText: '取消',
     onOk: async () => {
       const loading = Loading.show({
-        text: '加载中...',
-        mask: false
+        mask: false,
+        offsetX: 115
       })
       const res = await notificationsApi.markReadAll()
       if (res && res.code === 0) {

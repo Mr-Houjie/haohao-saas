@@ -607,7 +607,7 @@ const fetchList = async () => {
         'other_imgs'
       ].reduce((total, key) => total + item[key].length, 0)
 
-      if (item.latest_tracking_at && !item.is_open && !([0, 4].includes(item.status))) {
+      if (item.latest_tracking_at && !item.is_open && item.publish_status === 2) {
         const duration = 14
         const remain = formatTimeRemaining(item.latest_tracking_at, duration, 'dd天hh小时')
         item.public_at = remain.label
