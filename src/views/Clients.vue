@@ -182,6 +182,14 @@
             @click="handleRefresh" title="刷新">
             <ReloadOutlined />
           </div>
+          <!-- <div
+            class="flex text-[14px] ml-[12px] items-center gap-x-[4px] text-red-500 border-b border-red-400 p-[4px] cursor-pointer"
+            :class="{ '!border-solid !border-red-200 !bg-red-100': activeGroup['pools'] === 5 }"
+            @click="activeGroupToggle('pools', 5)"
+          >
+            <ExceptionOutlined />
+            <span>你有10个客户今日转公</span>
+          </div> -->
         </div>
         <div class="flex items-center gap-x-[12px] text-[14px] mt-[-4px]" v-if="counters">
           <div
@@ -378,8 +386,8 @@ import AssignForm from '@/components/client/AssignForm.vue'
 import {
   FieldNumberOutlined, ClearOutlined, CheckCircleOutlined,
   FileSearchOutlined, ReloadOutlined, DeploymentUnitOutlined,
-  DownCircleFilled, CheckOutlined, ClockCircleOutlined, AppstoreAddOutlined,
-  MessageOutlined
+  DownCircleFilled, CheckOutlined, ClockCircleOutlined,
+  MessageOutlined, AppstoreAddOutlined
 } from '@ant-design/icons-vue'
 import {
   statusConst, priceConst, demandConst, areaConst,

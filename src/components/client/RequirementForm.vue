@@ -90,7 +90,7 @@
       </a-row>
       <a-row :gutter="16">
         <a-col :span="24">
-          <a-form-item label="需求备注" name="remark">
+          <a-form-item label="其它" name="remark">
             <a-textarea v-model:value="formState.remark" :autoSize="{ minRows: 2, maxRows: 6 }" placeholder="请输入备注内容" />
           </a-form-item>
         </a-col>
