@@ -153,21 +153,26 @@
                 allowClear></a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="房源标签" name="marks">
               <a-select v-model:value="formState.marks" mode="multiple" :maxTagCount="1" :options="houseTags"
                 placeholder="请选择房源标签" allowClear></a-select>
             </a-form-item>
           </a-col>
+          <a-col :span="6">
+            <a-form-item label="贝壳房源编号" name="ke_house_id">
+              <a-input v-model:value="formState.ke_house_id" placeholder="请输入贝壳房源编号" />
+            </a-form-item>
+          </a-col>
         </a-row>
         <a-row :gutter="16">
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item label="房源备注" name="remark">
               <a-textarea v-model:value="formState.remark" :autoSize="{ minRows: 2, maxRows: 5 }"
                 placeholder="请输入房源备注" />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item label="房源推荐语(用户可见)" name="evaluation">
               <a-textarea v-model:value="formState.evaluation" :autoSize="{ minRows: 2, maxRows: 5 }"
                 placeholder="请输入房源推荐语" />
@@ -256,42 +261,42 @@
           <span class=" text-blue-500 py-[2px] px-[4px] font-medium text-[15px]">【交易相关】</span>
         </div>
         <a-row :gutter="16">
-          <a-col :span="6">
+          <a-col :span="5">
             <a-form-item label="核验码" name="verify_code">
               <a-input v-model:value="formState.verify_code" placeholder="请输入核验码" />
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+          <a-col :span="5">
             <a-form-item label="房本年限" name="holding_years">
               <a-select v-model:value="formState.holding_years" :options="propertyYearConst.options"
-                placeholder="请选择房本年限" allowClear></a-select>
+                placeholder="请选择" allowClear></a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+          <a-col :span="4">
             <a-form-item label="是否唯一" name="is_unique">
-              <a-select v-model:value="formState.is_unique" :options="boolConst.options" placeholder="请选择是否唯一"
+              <a-select v-model:value="formState.is_unique" :options="boolConst.options" placeholder="请选择"
+                allowClear></a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="4">
+            <a-form-item label="有无贷款" name="is_loan">
+              <a-select v-model:value="formState.is_loan" :options="boolConst.options" placeholder="请选择"
                 allowClear></a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="有无贷款" name="is_loan">
-              <a-select v-model:value="formState.is_loan" :options="boolConst.options" placeholder="请选择有无贷款"
+            <a-form-item label="是否抵押" name="is_mortgage">
+              <a-select v-model:value="formState.is_mortgage" :options="boolConst.options" placeholder="请选择"
                 allowClear></a-select>
             </a-form-item>
           </a-col>
         </a-row>
         <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="是否抵押" name="is_mortgage">
-              <a-select v-model:value="formState.is_mortgage" :options="boolConst.options" placeholder="请选择是否抵押"
-                allowClear></a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="18">
+          <a-col :span="24">
             <a-form-item label="出售原因" name="sell_reason">
               <a-textarea
                 v-model:value="formState.sell_reason"
-                :autoSize="{ minRows: 1, maxRows: 6 }"
+                :autoSize="{ minRows: 2, maxRows: 6 }"
                 :maxLength="200"
                 placeholder="请输入出售原因" />
             </a-form-item>

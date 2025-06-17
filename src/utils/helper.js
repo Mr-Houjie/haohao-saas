@@ -99,7 +99,7 @@ export function formatDate(date, format = 'yyyy-MM-dd HH:mm:ss') {
 
 export function fileType(url) {
   // 图片格式
-  const imgType = ['jpg', 'jpeg', 'png', 'gif', 'bmp']
+  const imgType = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'pic']
   // 视频格式
   const videoType = ['mp4', 'avi', 'rmvb', 'mov', 'wmv', 'flv', 'mkv']
   // 音频格式

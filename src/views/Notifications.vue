@@ -59,7 +59,7 @@
           >
             <ul role="list" class="divide-y divide-gray-100 border-gray-100" v-if="list.length">
               <li
-                class="relative flex justify-between gap-x-6 p-[12px] cursor-pointer hover:bg-gray-50"
+                class="relative flex justify-between gap-x-6 p-[12px] cursor-pointer hover:bg-gray-50/70"
                 @click="itemClicked(item)"
                 v-for="(item, index) in list" :key="index"
               >
@@ -71,16 +71,17 @@
                     <div class="flex justify-between items-center">
                       <div
                         class="flex items-center text-[14px] font-medium text-gray-700"
+                        :class="{ '!text-gray-500': item.is_read }"
                       >
                         <span class="text-blue-500 mr-[6px]" v-if="item.sender">{{ item.sender.name }}</span>
                         <span v-html="item.title"></span>
                         <div class="rounded-full bg-red-500/20 p-[3px] ml-[8px]" v-if="!item.is_read">
-                          <div class="size-[6px] rounded-full bg-red-500"></div>
+                          <div class="size-[6px] rounded-full bg-red-400"></div>
                         </div>
                       </div>
                       <p class="text-[12px] text-gray-400">
                         <span>{{ item.created_at }}</span>
-                        <span class="ml-[8px]">{{ formatTimeAgo(item.created_at) }}</span>
+                        <span class="ml-[6px]">({{ formatTimeAgo(item.created_at) }})</span>
                       </p>
                     </div>
                     <p class="mt-[2px] text-[13px] text-gray-500">{{ item.content }}</p>
@@ -177,7 +178,7 @@ const fetchList = async () => {
     const { results, count, next } = res.data
     list.value = results.map(item => {
       item.title =
-        item.title.replace(/\u200B(.*?)\u200B/g, '<span style="border-bottom: 1px solid #333;margin:0 4px;">$1</span>')
+        item.title.replace(/\u200B(.*?)\u200B/g, '<span style="border-bottom: 1px solid;margin:0 4px;">$1</span>')
       return item
     })
     totalCount.value = count

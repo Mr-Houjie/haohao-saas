@@ -209,3 +209,6 @@ dd {
 .active-table-row .ant-table-cell {
     background: rgb(243, 248, 255)!important;
 }
+.ant-modal-confirm-content {
+    white-space: pre-line;
+}

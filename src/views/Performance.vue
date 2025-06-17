@@ -15,11 +15,11 @@
           <div
             class="flex border text-[13px] border-[#d9d9d9] bg-white text-gray-500 rounded cursor-pointer font-medium overflow-hidden">
             <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-1)"
-              :class="{ '!text-white bg-gray-700': activeRangeTab === -1 }">昨天</span>
+              :class="{ '!text-white bg-gray-900': activeRangeTab === -1 }">昨天</span>
             <span class="py-[9px] px-[12px] border-r border-[#d9d9d9]" @click="setDateRange(-7)"
-              :class="{ '!text-white bg-gray-700': activeRangeTab === -7 }">过去7天</span>
+              :class="{ '!text-white bg-gray-900': activeRangeTab === -7 }">过去7天</span>
             <span class="py-[9px] px-[12px]" @click="setDateRange(-30)"
-              :class="{ '!text-white bg-gray-700': activeRangeTab === -30 }">过去30天</span>
+              :class="{ '!text-white bg-gray-900': activeRangeTab === -30 }">过去30天</span>
           </div>
           <a-range-picker style="width:250px;" v-model:value="formState.dateRange"
             :disabled-date="(current) => current && current > dayjs().endOf('day')" @change="onPickerChange" />
@@ -28,9 +28,16 @@
     </nav>
     <div class="bg-white rounded p-[20px] min-h-[calc(100vh-120px)] border border-1 border-gray-100">
       <div class="flex items-center justify-center">
-        <ul class="divide-y divide-gray-50">
-          <li class="p-[12px] leading-none" v-for="(item, index) in userList" :key="index">
-            <div class="flex items-center justify-between gap-x-[24px]">
+        <ul class="flex flex-wrap gap-x-[16px] gap-y-[8px] items-center justify-center">
+          <li class="min-w-[500px] relative p-[12px] leading-none bg-gray-50/50 rounded border border-gray-100 overflow-hidden hover:border-gray-200" v-for="(item, index) in userList" :key="index">
+            <div
+              class="absolute top-0 left-0 leading-none rounded-br font-medium px-[4px] py-[2px] text-[10px] bg-gray-400 text-white"
+              :class="{'!bg-red-400': index === 0, '!bg-green-500': index === 1, '!bg-blue-400': index === 2}"
+              v-if="index < 3 && userList.length > 3 && item.total_count > 0"
+            >
+              Top {{ index + 1 }}
+            </div>
+            <div class="flex items-center justify-between gap-x-[12px]">
               <div class="flex flex-col items-center min-w-[60px]">
                 <div class="w-[42px] h-[42px] flex-none rounded-full bg-gray-100">
                   <Avatar class="w-full h-full rounded-full object-cover" :src="item.avatar" />
@@ -41,9 +48,9 @@
               </div>
               <div class="flex-1">
                 <div class="flex gap-x-[24px]">
-                  <div class="flex items-center gap-x-[16px]">
-                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.created > 0 }"
+                  <div class="flex items-center gap-x-[12px]">
+                    <div class="border border-transparent py-[8px] px-[12px] rounded text-gray-600"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer': item.clients.created > 0 }"
                       @click="itemDetailClicked(item.id, 'client_create', item.clients.created)">
                       <div class="text-[15px]">客户录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -56,8 +63,8 @@
                         </div>
                       </div>
                     </div>
-                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.clients.tracking > 0 }"
+                    <div class="border border-transparent py-[8px] px-[12px] rounded text-gray-600"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer': item.clients.tracking > 0 }"
                       @click="itemDetailClicked(item.id, 'client_tracking', item.clients.tracking)">
                       <div class="text-[15px]">客户跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -70,8 +77,8 @@
                         </div>
                       </div>
                     </div>
-                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.created > 0 }"
+                    <div class="border border-transparent py-[8px] px-[12px] rounded text-gray-600"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer': item.houses.created > 0 }"
                       @click="itemDetailClicked(item.id, 'house_create', item.houses.created)">
                       <div class="text-[15px]">房源录入</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -84,8 +91,8 @@
                         </div>
                       </div>
                     </div>
-                    <div class="border border-gray-100 py-[8px] px-[12px] rounded text-gray-400"
-                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer text-gray-600': item.houses.tracking > 0 }"
+                    <div class="border border-transparent py-[8px] px-[12px] rounded text-gray-600"
+                      :class="{ 'bg-blue-50 !border-blue-200 cursor-pointer': item.houses.tracking > 0 }"
                       @click="itemDetailClicked(item.id, 'house_tracking', item.houses.tracking)">
                       <div class="text-[15px]">房源跟进</div>
                       <div class="flex items-baseline justify-between mt-[8px]">
@@ -103,6 +110,8 @@
               </div>
             </div>
           </li>
+          <li class="min-w-[500px]" v-if="userList.length >= 3"></li>
+          <li class="min-w-[500px]" v-if="userList.length >= 3"></li>
         </ul>
       </div>
     </div>
