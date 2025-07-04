@@ -763,10 +763,12 @@ const fetchHousesByFilter = async () => {
     hasNext.value = !!next
     houseList.value = results.map(item => {
       item.totalImgCount = [
-        'layout_imgs',
         'livingroom_imgs',
         'bedroom_imgs',
         'diningroom_imgs',
+        'kitchen_imgs',
+        'bathroom_imgs',
+        'balcony_imgs',
         'exterior_imgs',
         'other_imgs'
       ].reduce((total, key) => total + item[key].length, 0)

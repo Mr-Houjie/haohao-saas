@@ -144,12 +144,16 @@
                                 </div>
                                 <div class="hao-btn-outline flex gap-x-[4px] !text-[#c57efc] !bg-purple-50/50 !px-[8px]" @click="transToPublic" v-if="editable">
                                     <LogoutOutlined />
-                                    <span>转公客</span>
+                                    <span>转为公客</span>
                                 </div>
-                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50/50 !px-[8px]" v-if="editable && client.status !== 2"
+                                <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50/50 !px-[8px]" v-if="editable && client.status !== 2"
                                     @click="showDisableStatusForm">
                                     <WarningOutlined />
                                     <span>无效客户</span>
+                                </div> -->
+                                <div class="hao-btn-outline flex gap-x-[4px] !text-gray-500 !bg-gray-50 !px-[8px]" @click="onDuplicateClicked" v-if="duplicatable">
+                                    <SnippetsOutlined />
+                                    <span>重复录入❗️</span>
                                 </div>
                                 <!-- <div class="hao-btn-outline flex gap-x-[4px] !text-gray-600" @click="onSubmit">
                                     <HistoryOutlined />
@@ -360,7 +364,7 @@ import { ref, watch, computed, onMounted, h } from 'vue';
 import { genderConst } from '@/constants/form';
 import { message, Modal } from 'ant-design-vue';
 import {
-    WarningOutlined, StarOutlined, StarFilled, PhoneOutlined,
+    SnippetsOutlined, StarOutlined, StarFilled, PhoneOutlined,
     SwapOutlined, FormOutlined, InfoCircleOutlined, CheckCircleOutlined,
     LogoutOutlined, UserSwitchOutlined, MessageOutlined
 } from '@ant-design/icons-vue'
@@ -395,6 +399,7 @@ const client = ref(null)
 const tracking = ref([])
 const statusFormPayload = ref({})
 const editable = ref(false)
+const duplicatable = ref(false)
 const isAssignOpen = ref(false)
 const assignFormPayload = ref({})
 const currentTrackingPage = ref(1)
@@ -409,12 +414,13 @@ const showStatusForm = () => {
     }
     isStatusOpen.value = true
 }
-const showDisableStatusForm = () => {
-    statusFormPayload.value = {
-        status: 2
-    }
-    isStatusOpen.value = true
-}
+// const showDisableStatusForm = () => {
+//     statusFormPayload.value = {
+//         status: 2
+//     }
+//     isStatusOpen.value = true
+// }
+
 const showTrackingForm = () => {
     isTrackingOpen.value = true
 }
@@ -433,6 +439,25 @@ const clientBasicFromStore = useClientFormStore()
 const showBasicFormModal = () => {
     clientBasicFromStore.show({
         ...client.value
+    })
+}
+
+const onDuplicateClicked = () => {
+    Modal.confirm({
+        title: '提示',
+        content: '是否将该客户标记为重复录入客户？该操作不可撤销，请谨慎操作',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+            const res = await clientsApi.duplicate({
+                client_id: props.id
+            })
+            if (res?.code === 0) {
+                message.success('操作成功')
+                emit('update')
+                close()
+            }
+        }
     })
 }
 
@@ -490,6 +515,7 @@ const fetchClientInfo = async () => {
                 canEdit = owners.some(item => item.id === userInfo.id)
             }
             editable.value = canEdit
+            duplicatable.value = userInfo.isAdmin || userInfo.id === creator?.id
         } else {
             close()
         }
@@ -565,13 +591,21 @@ const onFavoriteChange = async () => {
 }
 
 const transToPublic = async () => {
-    const res = await clientsApi.release({
-        client_id: props.id,
+    Modal.confirm({
+        title: '提示',
+        content: '是否确认将该客户转为公客？',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+            const res = await clientsApi.release({
+                client_id: props.id,
+            })
+            if (res?.code === 0) {
+                message.success('转公客成功')
+                emit('update', 'transToPublic')
+            }
+        }
     })
-    if (res?.code === 0) {
-        message.success('转公客成功')
-        emit('update', 'transToPublic')
-    }
 }
 
 const showContent = (title, content) => {

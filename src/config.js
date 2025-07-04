@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-undef
 export const API_BASE_URL = process.env.NODE_ENV === 'development' 
-  ? '//127.0.0.1:8000/api'
+  ? '//saas.amillion.cn/__test/api'
   : '//saas.amillion.cn/api'
 
 export const CDN_BASE_URL = 'https://cdn.amillion.cn/saas'

@@ -891,10 +891,10 @@ const showPriceHistory = () => {
         const [created_at, price] = item
         const timedate = formatDate(created_at)
         const timeAgo = formatTimeAgo(created_at)
-        return `<div style="display:flex;margin-bottom:4px;">
+        return `<div style="display:flex;margin-bottom:4px;white-space:nowrap;justify-content:space-between;">
             <div style="color:#888;">
-               <span style="display:inline-block;min-width:145px;">${timedate}</span>
-               <span style="display:inline-block;min-width:70px;">(${timeAgo})</span>
+               <span style="display:inline-block;">${timedate}</span>
+               <span style="display:inline-block;margin-left:4px;">(${timeAgo})</span>
             </div>
             <div style="font-weight:medium;"><span>【${price}万】</span></div>
         </div>`

@@ -96,6 +96,9 @@ export const clientsApi = {
     assign: async (payload) => {
         return request.post(`/clients/assign/`, payload).catch(() => {});
     },
+    duplicate: async (payload) => {
+        return request.post(`/clients/duplicate/`, payload).catch(() => {});
+    }
 }
 
 export const housesApi = {
