@@ -25,7 +25,7 @@
                 @addfilestart="handleUploadStart"
             />
         </div>
-        <div class="fixed left-1/2 top-1/2 -translate-1/2 text-center" v-if="!files.length && !isUploading">
+        <div class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center" v-if="!files.length && !isUploading">
             <div>
                 <img src="@/assets/images/placeholder.svg" class="w-[150px]" />
             </div>
@@ -55,7 +55,7 @@
             </div>
         </div>
     </div>
-    <div class="p-[24px] fixed left-1/2 top-1/2 -translate-1/2" v-if="isVerifed === false">
+    <div class="p-[24px] fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" v-if="isVerifed === false">
         <div class="border-1 border-red-200 px-[32px] py-[18px] rounded bg-red-100 leading-none whitespace-nowrap">
             <div class="font-bold text-[18px] text-red-400 flex items-center gap-x-[8px]">
                 <MehOutlined />
