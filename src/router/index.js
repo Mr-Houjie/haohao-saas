@@ -94,6 +94,18 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   Loading.closeAll()
   document.title = to.meta?.title || '好好选房SaaS系统 | 一站式房产中介系统'
+  
+  // 检查是否需要登录权限
+  if (to.meta?.layout === 'app') {
+    // 检查是否有token
+    const token = localStorage.getItem('token')
+    if (!token) {
+      // 没有token，跳转到登录页面
+      next({ path: '/login' })
+      return
+    }
+  }
+  
   next()
 })
 

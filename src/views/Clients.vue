@@ -266,7 +266,7 @@
             <template v-if="column.dataIndex === 'no'">
               <div class="relative flex gap-x-[4px] text-gray-500">
                 <span
-                  class="leading-none absolute top-[-27px] left-[-17px] whitespace-nowrap text-white text-[11px] bg-red-400 py-[2px] px-[3px] rounded-r-[2px]"
+                  class="leading-none absolute top-[-27px] left-[-17px] whitespace-nowrap text-white text-[11px] bg-purple-400/75 py-[2px] px-[3px] rounded-r-[2px]"
                   v-if="record.is_open"
                 >公客</span>
                 <FieldNumberOutlined style="font-size:16px;color:#333;" />
@@ -617,8 +617,12 @@ const columns = [
   {
     title: '等级',
     dataIndex: 'level',
+    width: 95,
     customRender: ({ text }) => {
-      return text ? clientLevelConst.get(text)?.label : '-'
+      return text ? h('div', {}, [
+        h('span', {}, clientLevelConst.get(text)?.value),
+        h('span', {class: 'text-[11px] text-gray-500'}, `(${clientLevelConst.get(text)?.text})`),
+      ]) : ''
     },
   },
   {

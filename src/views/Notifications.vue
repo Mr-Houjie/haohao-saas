@@ -27,7 +27,7 @@
                 <MessageOutlined class="mr-[6px] text-black" />
                 <span>系统通知</span>
                 <span
-                  class="text-[12px] ml-[4px] inline-block leading-none font-medium bg-red-500 min-w-[16px] text-center py-[2px] rounded-full text-white"
+                  class="text-[12px] ml-[4px] inline-block leading-none font-medium bg-red-500 min-w-[16px] text-center p-[2px] rounded-full text-white"
                   v-if="notificationStore?.unreadCountGroups['system'] > 0"
                 >
                   {{ notificationStore?.unreadCountGroups['system'] }}
@@ -176,11 +176,17 @@ const fetchList = async () => {
   })
   if (res && res.code === 0) {
     const { results, count, next } = res.data
-    list.value = results.map(item => {
+    const currentList = results.map(item => {
       item.title =
         item.title.replace(/\u200B(.*?)\u200B/g, '<span style="border-bottom: 1px solid;margin:0 4px;">$1</span>')
       return item
     })
+
+    if (page.value === 1) {
+      list.value = currentList
+    } else {
+      list.value = [...list.value, ...currentList]
+    }
     totalCount.value = count
     hasNextPage.value = !!next
   }

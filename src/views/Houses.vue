@@ -44,7 +44,10 @@
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">小区</div>
-                    <XiaoquPicker style="width: 100%;" placeholder="搜索小区：名字/拼音/首字母" v-model="filterState.xiaoqu_id" />
+                    <div class="flex gap-[12px] items-center">
+                      <XiaoquPicker style="width: 350px;" placeholder="搜索小区：名字/拼音/首字母" v-model:value="filterState.xiaoqu_id" />
+                      <a-input-number v-model:value="filterState.building_no" :precision="0" addonAfter="栋" />
+                    </div>
                   </div>
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">相关方</div>
@@ -793,12 +796,14 @@ const hasActiveFilters = () => {
     filterState.value.owner_id ||
     filterState.value.creator_id ||
     filterState.value.inspector_id ||
-    filterState.value.keyholder_id
+    filterState.value.keyholder_id ||
+    filterState.value.xiaoqu_id ||
+    filterState.value.building_no
   ) return true
 
   // 检查数组类型的筛选条件是否有值
   const arrayFilters = [
-    'status', 'xiaoqu_id', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
+    'status', 'ower_id', 'prices', 'areas', 'rooms', 'floors',
     'directions', 'decorations', 'marks', 'publish_status', 'level', 'price_change'
   ]
 

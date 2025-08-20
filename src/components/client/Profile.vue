@@ -8,6 +8,7 @@
                 <div class="flex gap-x-[12px] items-start" v-if="client">
                     <div class="sticky top-0 left-0 p-[18px] leading-[20px] rounded bg-white w-[260px] bg-gradient-to-b from-[#f0f5ffc0] to-30% to-[transparent] border border-gray-100"
                         :class="{ 'from-[#fff6fead]': client.gender === 1 }">
+                        <div class="leading-none absolute top-0 left-0 whitespace-nowrap text-white text-[11px] bg-purple-400/75 py-[2px] px-[4px] rounded-[2px] rounded-bl-none" v-if="client.is_open">公客</div>
                         <div class="flex items-start justify-between">
                             <div class="text-[18px] font-medium">
                                 <span class="highlight">{{ client.name }}</span>

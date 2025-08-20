@@ -677,23 +677,28 @@ export const clientLevelConst = {
     options: [
         {
             label: "A(急迫)",
-            value: 'A'
+            value: 'A',
+            text: '急迫'
         },
         {
             label: "B(较强)",
-            value: 'B'
+            value: 'B',
+            text: '较强'
         },
         {
             label: "C(一般)",
-            value: 'C'
+            value: 'C',
+            text: '一般'
         },
         {
             label: "D(较弱)",
-            value: 'D'
+            value: 'D',
+            text: '较弱'
         },
         {
             label: "E(暂不关注)",
-            value: 'E'
+            value: 'E',
+            text: '暂不关注'
         }
     ],
     get: (val) => _get.call(clientLevelConst, val)
