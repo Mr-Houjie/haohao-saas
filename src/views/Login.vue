@@ -14,7 +14,7 @@
           <div class="w-full">
             <a-form ref="loginForm" :model="loginFormState" layout="vertical" :hide-required-mark="true">
               <a-form-item label="企业码" name="orgid" :rules="[{ required: true, message: '请输入企业码' }]">
-                <a-input size="middle" v-model:value="loginFormState.orgid" />
+                <a-input v-model:value="loginFormState.orgid" />
               </a-form-item>
 
               <a-form-item label="账号" name="userid" :rules="[{ required: true, message: '请输入账号' }]">
@@ -25,10 +25,17 @@
                 <a-input-password autocomplete="current-password" v-model:value="loginFormState.password"
                   @pressEnter="onLogin" />
               </a-form-item>
-              <div
-                class="w-full bg-[var(--color-primary)] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
-                @click="onLogin">
-                登录
+              <div class="flex gap-[8px]">
+                <div
+                  class="bg-green-600/85 flex items-center justify-center w-[60px] text-[var(--color-primary)] rounded-lg cursor-pointer hover:bg-green-600"
+                  @click="onWechatLogin">
+                  <img src="https://cdn.amillion.cn/saas/icon-wechat.png" class="w-[26px] h-[26px]" />
+                </div>
+                <div
+                  class="w-full bg-[var(--color-primary)] text-center text-white py-[10px] pb-[10px] rounded-lg cursor-pointer font-bold"
+                  @click="onLogin">
+                  登录
+                </div>
               </div>
             </a-form>
             <!-- <div class="text-[14px] text-black pt-2">
@@ -38,7 +45,7 @@
           </div>
         </div>
       </div>
-      <img src="https://cdn.amillion.cn/saas/assets/footer.png" class="w-[120px] h-[40px] m-auto mt-[24px]" />
+      <img src="https://cdn.amillion.cn/saas/assets/footer.png" class="w-[120px] h-[40px] absolute bottom-[30px] left-1/2 ml-[-60px] z-[0]" />
     </div>
   </div>
   <a-modal v-model:open="registerModalVisible" :footer="null" @close="closeRegisterModal" :width="450" :centered="true">
@@ -51,7 +58,7 @@
           <a-form ref="registerForm" :model="registerFormState" layout="vertical"
             :label-col="{ style: { width: '80px' } }" :hide-required-mark="true">
             <a-form-item label="企业名称" name="orgname" :rules="[{ required: true, message: '请输入你的组织名称' }]">
-              <a-input v-model:value="registerFormState.orgname" />
+              <a-input size="large" v-model:value="registerFormState.orgname" />
             </a-form-item>
             <a-form-item label="用户名" name="username" :rules="[
               { required: true, message: '请输入用户名' },
@@ -81,14 +88,24 @@
       </div>
     </div>
   </a-modal>
+  <a-modal v-model:open="wechatLoginModalVisible" title="微信登录" :footer="null" @cancel="closeWechatLoginModal" :maskClosable="false" :keyboard="false" :width="360" :centered="true">
+    <div class="w-[240px] h-[240px] my-[30px] mx-auto relative">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" v-if="wechatLoginModalData.loading">
+        <a-spin></a-spin>
+      </div>
+      <img :src="wechatLoginModalData.qrcode" class="w-full h-full" v-else />
+    </div>
+    <div class="text-center text-[16px] font-bold min-h-[26px]">{{ wechatLoginStatusText }}</div>
+    <div class="text-center text-[15px] mt-[12px]">请使用微信扫码登录</div>
+  </a-modal>
 </template>
 
 <script setup>
 import { useRouter, useRoute } from "vue-router";
 import { reactive, ref, onMounted } from "vue";
-import { accountApi } from "@/services";
-import { message } from "ant-design-vue";
-import { organizationStorage, authedUsersStorage } from "@/utils/storage";
+import { accountApi, wechatApi } from "@/services";
+import { message, Modal } from "ant-design-vue";
+import { organizationStorage, authedUsersStorage, authStorage } from "@/utils/storage";
 import Loading from '@/components/loading'
 
 const loginFormState = reactive({
@@ -132,9 +149,9 @@ const onLogin = async () => {
       const res = await accountApi.login(values);
       if (res && res.code === 0) {
         message.success('登录成功');
-        organizationStorage.set(res.data.user.org_info)
+        const { user } = res.data
+        organizationStorage.set(user.org_info)
         authedUsersStorage.set(res.data)
-        const { user } = res.data;
         // 去完善个人信息
         if (!user.avatar || !user.phone) {
           router.replace("/settings?setup=1");
@@ -145,6 +162,86 @@ const onLogin = async () => {
       loading.close()
     }).catch(() => {});
 };
+
+const wechatLoginModalVisible = ref(false);
+const wechatLoginModalData = ref({})
+const wechatLoginCheckTimer = ref(null)
+const wechatLoginStatusText = ref('')
+const closeWechatLoginModal = () => {
+  wechatLoginModalVisible.value = false;
+  clearInterval(wechatLoginCheckTimer.value)
+}
+
+const statusTextMap = {
+  'pending': '等待扫码...',
+  'scanned': '已扫码',
+  'canceled': '已取消登录',
+  'confirm': '确认登录',
+  'expired': '登录码已过期',
+}
+
+const fetchWechatLoginStatus = async (payload) => {
+  const res = await wechatApi.loginStatus(payload)
+  if (res && res.code === 0) {
+    const { status, code, msg } = res.data
+    if (code !== 1) {
+      clearInterval(wechatLoginCheckTimer.value)
+      closeWechatLoginModal()
+      
+      if (code !== 0) {
+        Modal.error({
+          title: '微信登录',
+          content: msg
+        })
+      }
+    }
+
+    wechatLoginStatusText.value = statusTextMap[status]
+    
+    // 登录成功
+    if (code === 0) {
+      message.success('登录成功')
+      closeWechatLoginModal()
+
+      const { access, refresh, user } = res.data
+      authStorage.save(access, refresh, user.id)
+      organizationStorage.set(user.org_info)
+      authedUsersStorage.set(res.data)
+
+      if (!user.avatar || !user.phone) {
+        router.replace("/settings?setup=1");
+        return
+      }
+      router.replace("/");
+    }
+  }
+}
+
+const onWechatLogin = async () => {
+  wechatLoginModalVisible.value = true;
+  wechatLoginModalData.value = {
+    loading: true
+  }
+  const res = await wechatApi.loginQrCode()
+  if (res && res.code === 0) {
+    wechatLoginModalData.value = {
+      loading: false,
+      qrcode: res.data.qrcode
+    }
+    wechatLoginCheckTimer.value && clearInterval(wechatLoginCheckTimer.value)
+    // 轮询登录状态
+    wechatLoginCheckTimer.value = setInterval(async () => {
+      fetchWechatLoginStatus({
+        ticket: res.data.ticket
+      })
+    }, 1500)
+    return
+  }
+
+  wechatLoginModalData.value = {
+    loading: false
+  }
+}
 
 // const showRegisterModal = () => {
 //   registerModalVisible.value = true;

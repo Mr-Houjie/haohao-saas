@@ -255,3 +255,12 @@ export const notificationsApi = {
         return request.post(`/notifications/mark_all_read/`).catch(() => {});
     },
 }
+
+export const wechatApi = {
+    loginQrCode: async () => {
+        return request.get(`/wechat/login_qrcode/`).catch(() => {});
+    },
+    loginStatus: async (payload) => {
+        return request.post(`/wechat/login_status/`, payload).catch(() => {});
+    },
+}

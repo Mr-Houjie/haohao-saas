@@ -39,7 +39,7 @@ export const authedUsersStorage = {
             return null
         }
         const users = JSON.parse(values)
-        return users.find(elem => elem.user.id === id)
+        return users.find(elem => elem.user?.id === id)
     },
     getAll: () => {
         const values = localStorage.getItem(authedUsersStorage._key)
@@ -51,7 +51,7 @@ export const authedUsersStorage = {
     set: (item) => {
         const values = localStorage.getItem(authedUsersStorage._key)
         const users = JSON.parse(values) || []
-        const index = users.findIndex(elem => elem.user.id === item.user.id)
+        const index = users.findIndex(elem => elem.user?.id === item.user.id)
         if (index === -1) {
             users.push(item)
         } else {
@@ -62,7 +62,7 @@ export const authedUsersStorage = {
     setUserInfo: (user) => {
         const values = localStorage.getItem(authedUsersStorage._key)
         const users = JSON.parse(values) || []
-        const index = users.findIndex(elem => elem.user.id === user.id)
+        const index = users.findIndex(elem => elem.user?.id === user.id)
         if (index === -1) {
             return
         }
@@ -72,7 +72,7 @@ export const authedUsersStorage = {
     remove: (id) => {
         const values = localStorage.getItem(authedUsersStorage._key)
         const users = JSON.parse(values) || []
-        const index = users.findIndex(elem => elem.user.id === id)
+        const index = users.findIndex(elem => elem.user?.id === id)
         if (index === -1) {
             return
         }
