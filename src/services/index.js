@@ -233,6 +233,9 @@ export const dashboardApi = {
     performanceDetail: async (payload) => {
         return request.get(`/dashboard/performance_detail/`, { params: payload }).catch(() => {});
     },
+    news: async () => {
+        return request.get(`/dashboard/news/`).catch(() => {});
+    },
 }
 
 export const callsApi = {
