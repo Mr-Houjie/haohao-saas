@@ -15,7 +15,15 @@
               :class="{ '!bg-[var(--color-primary)] text-white shadow-none': isActive }">
               <IconBase width="24" height="24" :name="item.icon" />
             </div>
-            <div class="ml-[20px] leading-none">{{ item.name }}</div>
+            <div class="relative ml-[20px] leading-none">
+              <span>{{ item.name }}</span>
+              <span
+                class="absolute top-[50%] right-[-32px] translate-y-[-50%] rounded-full text-white bg-red-500 px-[4px] text-[11px] min-w-[24px] h-[16px] text-center leading-[16px]"
+                v-if="item.path === '/houses' && notificationStore?.houseAditCount > 0"
+              >
+                {{ notificationStore.houseAditCount }}
+              </span>
+            </div>
           </div>
         </router-link>
       </div>

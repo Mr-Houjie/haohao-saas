@@ -27,7 +27,7 @@
                 <MessageOutlined class="mr-[6px] text-black" />
                 <span>系统通知</span>
                 <span
-                  class="text-[12px] ml-[4px] inline-block leading-none font-medium bg-red-500 min-w-[16px] text-center p-[2px] rounded-full text-white"
+                  class="text-[12px] ml-[4px] inline-block leading-none font-medium bg-red-500 min-w-[16px] text-center py-[2px] px-[4px] rounded-full text-white"
                   v-if="notificationStore?.unreadCountGroups['system'] > 0"
                 >
                   {{ notificationStore?.unreadCountGroups['system'] }}
