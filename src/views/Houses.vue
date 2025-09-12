@@ -670,11 +670,11 @@ const columns = [
     dataIndex: 'floor',
     width: 80
   },
-  {
-    title: '倒计时',
-    dataIndex: 'public_at',
-    width: 120
-  },
+  // {
+  //   title: '倒计时',
+  //   dataIndex: 'public_at',
+  //   width: 120
+  // },
   {
     title: '标签',
     dataIndex: 'marks_info',

@@ -299,18 +299,18 @@
         <div class="text-[18px] font-medium text-[var(--color-text)] relative">
           最新动态
         </div>
-        <div class="mt-[18px] flex flex-col divide-y divide-gray-100/50">
-          <div class="py-[8px]" v-for="(item, index) in newsList" :key="index">
+        <div class="mt-[12px] flex flex-col divide-y divide-gray-100/50">
+          <div class="py-[12px]" v-for="(item, index) in newsList" :key="index">
             <div class="flex text-gray-600 text-[13px]">
               <div class="w-[32px] h-[32px] shrink-0">
                 <Avatar class="w-full h-full rounded-full object-cover" :src="item.creator.avatar" />
               </div>
               <div class="ml-[8px] overflow-hidden">
                 <div class="text-[13px] text-gray-500">
-                  <span class="font-medium">{{ item.creator.name }}<span class="text-[12px] text-gray-400">({{ item.creator.alias }})</span></span>
+                  <span class="font-medium">{{ item.creator.name }}<span class="text-[12px] text-gray-400" v-if="item.creator.alias">({{ item.creator.alias }})</span></span>
                   <span class="ml-[12px] text-[12px]">{{ formatTimeAgo(item.created_at) }}</span>
                 </div>
-                <div class="text-[12px] mt-[5px] text-gray-700 leading-[1.2] font-medium">{{ item.content }}</div>
+                <div class="text-[12px] mt-[6px] text-gray-700 leading-[1.2] font-medium">{{ item.content }}</div>
               </div>
             </div>
           </div>

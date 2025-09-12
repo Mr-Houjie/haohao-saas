@@ -709,11 +709,11 @@ export const houseLevelConst = {
     key: "houseLevels",
     options: [
         {
-            label: "A(急迫)",
+            label: "A(优质)",
             value: 'A'
         },
         {
-            label: "B(较强)",
+            label: "B(较好)",
             value: 'B'
         },
         {
@@ -721,7 +721,7 @@ export const houseLevelConst = {
             value: 'C'
         },
         {
-            label: "D(较弱)",
+            label: "D(较差)",
             value: 'D'
         }
     ],
