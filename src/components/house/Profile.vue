@@ -186,7 +186,7 @@
                                                 </div>
                                                 <div class="flex">
                                                     <div class="flex flex-1 gap-x-[6px]">
-                                                        <span class="text-gray-400 min-w-[55px]">等级:</span>
+                                                        <span class="text-gray-400 min-w-[55px]">优质等级:</span>
                                                         <span class="font-medium"
                                                             v-if="house.selectedLabel.level">{{
                                                                 house.selectedLabel.level }}</span>

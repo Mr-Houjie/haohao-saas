@@ -5,7 +5,7 @@
         <span>客源中心</span>
       </div>
       <div class="flex gap-x-[12px] items-center whitespace-nowrap">
-        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入客源名字/电话/微信/备注信息"
+        <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入姓名/电话/微信/备注信息"
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
           allowClear popupClassName="search-result-popup">
           <template #option="{ name, id, status }">

@@ -108,6 +108,9 @@ export const housesApi = {
     detail: async (id) => {
         return request.get(`/houses/${id}/`).catch(() => {});
     },
+    search: async (payload) => {
+        return request.get(`/houses/search/`, { params: payload }).catch(() => {});
+    },
     create: async (payload) => {
         return request.post('/houses/', payload).catch(() => {});
     },

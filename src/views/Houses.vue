@@ -5,18 +5,38 @@
         <span>房源中心</span>
       </div>
       <div class="flex gap-x-[20px] items-center whitespace-nowrap">
-        <!-- <a-auto-complete style="width: 250px" v-model:value="searchKeyword" placeholder="请输入房源名字/电话/备注信息"
+        <a-auto-complete style="width:300px" v-model:value="searchKeyword" placeholder="请输入小区/房号/完整房号(如3-2-1203)"
           :options="suggestResults" @search="handleSearch" @select="onSeachResultSelected" class="rounded-autocomplete"
-          allowClear popupClassName="search-result-popup">
-          <template #option="{ name, id, status }">
-            <div class="flex justify-between items-center py-[2px] gap-x-[4px]" @click="onSeachResultSelected(id)">
-              <span class="text-gray-600 font-medium text-ellipsis overflow-hidden">{{ name }}</span>
-              <span :class="'house-status-' + status">
-                {{ houseStatusConst.get(status)?.label }}
-              </span>
+          allowClear popupClassName="search-result-popup" listHeight="400">
+          <template #option="record">
+            <div
+              class="cursor-pointer items-center flex gap-x-[12px] overflow-hidden rounded-sm"
+              @click="showProfile(record)">
+              <div class="relative w-[72px] h-[50px] rounded bg-gray-100 text-center">
+                <img class="w-full h-full block rounded object-cover"
+                :src="record.cover_img + '?imageMogr2/thumbnail/500x'" v-if="record.cover_img" />
+                <span class="text-gray-300 leading-[50px] text-[12px]" v-else>无封面</span>
+              </div>
+              <div class="flex-1 overflow-hidden text-[12px]">
+                <div class="font-bold text-blue-500 ml-[-6px] whitespace-nowrap overflow-hidden text-ellipsis">
+                  <span>【{{record.xiaoqu_name }}】</span>
+                  <span :class="'house-status-' + record.status + ' text-[10px] p-[2px] rounded-sm'">
+                    {{ houseStatusConst.get(record.status || 0)?.label }}
+                  </span>
+                </div>
+                <div class="inline-flex leading-none text-black border-black border-b whitespace-nowrap">
+                  <span><span class="font-medium mx-[2px]">{{ record.building_no }}</span>栋</span>
+                  <span><span class="font-medium mx-[2px]">{{ record.unit_no }}</span>单元</span>
+                  <span v-if="record.room_no"><span class="font-medium mx-[2px]">{{ record.room_no }}</span>号</span>
+                </div>
+                <div class="flex gap-[8px] items-center">
+                  <span class="font-medium text-[#c00] rounded-sm whitespace-nowrap">{{ record.price }}<span class="ml-[1px] font-normal text-[11px]">万</span></span>
+                  <span class="font-medium text-[#333] rounded-sm whitespace-nowrap">{{ record.area }}<span class="ml-[1px] font-normal text-[11px]">m²</span></span>
+                </div>
+              </div>
             </div>
           </template>
-        </a-auto-complete> -->
+        </a-auto-complete>
         <a-popover trigger="click" placement="topRight">
           <template #content>
             <div class="w-[535px] px-[10px] max-h-[calc(100vh-120px)] overflow-scroll mr-[-10px] pr-[20px]">
@@ -45,8 +65,9 @@
                   <div class="flex gap-[24px] items-center">
                     <div class="font-medium min-w-[45px]">小区</div>
                     <div class="flex gap-[12px] items-center">
-                      <XiaoquPicker style="width: 350px;" placeholder="搜索小区：名字/拼音/首字母" v-model:value="filterState.xiaoqu_id" />
-                      <a-input-number v-model:value="filterState.building_no" :precision="0" addonAfter="栋" />
+                      <XiaoquPicker style="width: 205px;" placeholder="小区名字/拼音/首字母" v-model:value="filterState.xiaoqu_id" />
+                      <a-input-number style="width: 100px;"  v-model:value="filterState.building_no" :precision="0" addonAfter="栋" />
+                      <a-input-number style="width: 110px;" v-model:value="filterState.unit_no" :precision="0" addonAfter="单元" />
                     </div>
                   </div>
                   <div class="flex gap-[24px] items-center">
@@ -503,26 +524,27 @@ const filterState = ref({
   ...defaultFilterValues
 })
 
-// const suggestResults = ref([])
-// const searchKeyword = ref('')
+const suggestResults = ref([])
+const searchKeyword = ref('')
 
-// const handleSearch = async (val) => {
-//   if (!val) {
-//     setTimeout(() => {
-//       suggestResults.value = []
-//     }, 0)
-//     return
-//   }
-//   const res = await housesApi.search({
-//     keyword: val
-//   })
-//   if (res?.code === 0) {
-//     suggestResults.value = res.data.results
-//   }
-// }
-// const onSeachResultSelected = (id) => {
-//   showProfile({ id })
-// }
+const handleSearch = async (val) => {
+  val = val?.trim()
+  if (!val) {
+    setTimeout(() => {
+      suggestResults.value = []
+    }, 0)
+    return
+  }
+  const res = await housesApi.search({
+    keyword: val
+  })
+  if (res?.code === 0) {
+    suggestResults.value = res.data.results
+  }
+}
+const onSeachResultSelected = (id) => {
+  showProfile({ id })
+}
 tagsStore.$subscribe((_, state) => {
   if (state.tags && state.tags['house']) {
     houseTags.value = state.tags['house'].map(item => ({
@@ -798,7 +820,8 @@ const hasActiveFilters = () => {
     filterState.value.inspector_id ||
     filterState.value.keyholder_id ||
     filterState.value.xiaoqu_id ||
-    filterState.value.building_no
+    filterState.value.building_no ||
+    filterState.value.unit_no
   ) return true
 
   // 检查数组类型的筛选条件是否有值
